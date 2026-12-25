@@ -845,7 +845,7 @@ function setupTutor(root,lessons,current,download){
   label.textContent='';queued=''
   const idx=current(),i=idx%lessons.length,drill=drills[idx]
   const ticket=revision
-  const source=n=>'Curso · '+lessons[n][0]+' · Pág. '+lessons[n][1]
+  const source=n=>'Curso · '+lessons[n][0]+(lessons[n][1]?' · Pág. '+lessons[n][1]:' · Contenido extra')
   if(drill&&/^(dame una |otra )?(pista|ayuda|reto)\W*$/i.test(question))return reply(question,drill[2],source(i))
   const hit=lookupTutor(lessons,question)
   const custom=hit&&imported.includes(hit)
@@ -907,7 +907,7 @@ function setupTutor(root,lessons,current,download){
  }
  const show=(text,i)=>{
   output.textContent=text
-  label.textContent=Number.isInteger(i)?'Lección '+(i+1)+' · '+lessons[i][0]+' · Pág. '+lessons[i][1]:'Tutor local'
+  label.textContent=Number.isInteger(i)?'Lección '+(i+1)+' · '+lessons[i][0]+(lessons[i][1]?' · Pág. '+lessons[i][1]:' · Contenido extra'):'Tutor local'
  }
  get('.mentor-form').onsubmit=e=>{e.preventDefault();aiSend.onclick()}
  input.onkeydown=e=>{
@@ -1220,7 +1220,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
     const [,goal,hint,result,starter,solution]=free?[drills.length,'Prueba tu propio programa. Usa print() para mostrar el resultado.','','',"print('Hola, Marte')",'']:drills[idx]
     find('.guided').setAttribute('aria-pressed',String(level===0))
     find('.extra').setAttribute('aria-pressed',String(level===1))
-    find('.lesson-ref').textContent=free?'Modo libre':'Reto '+(idx+1)+' · Pág. '+lessons[idx%lessons.length][1]
+    find('.lesson-ref').textContent=free?'Modo libre':'Reto '+(idx+1)+(lessons[idx%lessons.length][1]?' · Pág. '+lessons[idx%lessons.length][1]:' · Contenido extra')
     find('.solution-msg').textContent=solution
     find('#result-text').value=''
     find('.checked-msg').textContent=''

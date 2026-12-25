@@ -240,7 +240,10 @@ function preview(source,inputs=[]){
     if(row.indent!==depth)fail('IndentationError','Alinea esta línea con su bloque.')
     if(['if','elif','else','for','while','def','class','try','except','with'].includes(row.t[0])){
      if(row.t.pop()!==':')fail('SyntaxError','Termina la cabecera del bloque con dos puntos.')
-     if(!(lines[pos]?.indent>depth))fail('IndentationError','Añade una línea con sangría debajo de la cabecera.')
+     if(!(lines[pos]?.indent>depth)){
+      line=lines[pos]?.start??row.start
+      fail('IndentationError','Añade una línea con sangría debajo de la cabecera.')
+     }
      row.body=group(lines[pos].indent)
     }
     out.push(row)

@@ -10,7 +10,7 @@ assert.equal(modules.length*4,lessons.length)
 for(let i=24;i<32;i++){
  assert.equal(bank[i].length,8)
  for(const [p,t,q,options,answer,why] of bank[i]){
-  assert.ok(highlights[p+'|'+t],t)
+  if(p!==null)assert.ok(highlights[p+'|'+t],t)
   assert.ok(q&&why&&options[answer])
   assert.equal(new Set(options).size,3)
  }
@@ -29,6 +29,7 @@ for(const [i,inputs] of [[34,[]],[37,[]],[39,['3','9','7']]]){
 }
 assert.equal(bank.flat().length,256)
 for(const [page,topic] of bank.flat()){
+ if(page===null)continue
  assert.ok(page>=1&&page<=262)
  assert.ok(highlights[page+'|'+topic]?.length)
 }
@@ -38,8 +39,23 @@ for(const [i, rows] of bank.entries()){
   assert.ok(topic && question && why)
   assert.equal(new Set(options).size,3)
   assert.ok(Number.isInteger(right) && right>=0 && right<options.length)
-  assert.ok(page>=1 && page<=262)
+  assert.ok(page===null || (page>=1 && page<=262))
   if(hint!==undefined)assert.equal(typeof hint,'string')
  }
  if(i<16)assert.ok(rows[7][6]?.length>0)
+}
+
+for(const i of [18,22]){
+ assert.equal(lessons[i][1],null)
+ assert.ok(bank[i].every(([p])=>p===null))
+}
+for(const [source,line] of [
+ ['for i in range(2):\nprint(i)',2],
+ ['for i in range(2):\n# comentario\n\nprint(i)',4],
+ ['for i in range(2):',1],
+ ['if True:\n    for i in range(2):\n    print(i)',3],
+]){
+ const error=ctx.preview(source).error
+ assert.equal(error.kind,'IndentationError')
+ assert.equal(error.line,line)
 }
