@@ -7,6 +7,9 @@ const tutor = vm.createContext({})
 vm.runInContext(fs.readFileSync('consola.js','utf8'), tutor)
 const lookup = question => tutor.lookupTutor(lessons, question)?.[1]
 const cases = [
+ ['¿Qué función permite obtener el valor absoluto de un número negativo?', /abs/],
+ ['¿Cómo puedo repetir una acción tres veces en Python?', /range/],
+ ['¿Cómo puedo calcular el área de un círculo en Python?', /math.pi/],
  ['¿Cómo funciona range?', /range\(inicio/],
  ['IndexError: list index out of range', /índices/],
  ['NameError: name x is not defined', /asignación/],

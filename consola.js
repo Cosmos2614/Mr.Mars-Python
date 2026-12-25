@@ -445,6 +445,9 @@ const exampleModel={format:'mars-knn-1',examples:[
  {question:'¿Cuántas lunas tiene Marte?',answer:"Tiene dos, Fobos y Deimos. Prueba lunas = ['Fobos', 'Deimos'] y después print(len(lunas)).",lesson:5}
 ]}
 const faqCurso = [
+ ['abs valor absoluto numero negativo', 'abs() calcula el valor absoluto. Prueba print(abs(-7)) para obtener 7.',2],
+ ['repetir accion veces varias tres', 'Usa for con range(n) para repetir una acción n veces. Prueba este ejemplo.\nfor i in range(3):\n    print(i)',7],
+ ['area circulo calcular radio', 'El área de un círculo es π por el radio al cuadrado. Prueba con un radio de 3.\nimport math\nradio = 3\nprint(math.pi * radio ** 2)',2],
  ['int entero enteros', 'int() convierte un texto como "42" en el entero 42. Al convertir un número decimal, trunca hacia cero.', 2],
  ['str string cadena texto', 'Una cadena es texto entre comillas, como "Marte". str(42) convierte el número 42 en la cadena "42".', 10],
  ['sumar suma numeros sum', 'Para sumar dos números usa 2 + 3. Para sumar una colección prueba sum([2, 3]). Ambos dan 5.', 2],
@@ -509,29 +512,92 @@ function lookupTutor(lessons,query){
  if(best<.21||best-second<.025&&best<.65)return null
  return match
 }
+function cpuTutor(status,lessons){
+ const cards=[...faqCurso,...notes,...lessons.map(([title,,body],i)=>[title,body,i])]
+ const topics=cards.map(([q,a])=>q+' · '+a.slice(0,90))
+ const worker=new Worker('./tutor-cpu.mjs',{type:'module'})
+ let pending,timer,terminated=false
+ function close(){
+  if(terminated)return
+  clearTimeout(timer)
+  terminated=true
+  worker.terminate()
+  pending?.reject(Error('CPU no disponible'))
+  pending=null
+ }
+ function request(data){
+  return new Promise((resolve,reject)=>{
+   if(terminated||pending)return reject(Error())
+   pending={resolve,reject}
+   timer=setTimeout(close,180000)
+   worker.postMessage(data)
+  })
+ }
+ worker.onerror=close
+ worker.onmessageerror=close
+ worker.onmessage=({data})=>{
+  if(data.failed)return close()
+  if(data.index!=null)return status('CPU · Preparando fichas… '+data.index+' %')
+  if(data.progress!=null)return status('CPU · Descargando modelo… '+data.progress+' %')
+  clearTimeout(timer)
+  pending?.resolve(data)
+  pending=null
+ }
+ return {
+  ready:request({type:'load',topics}),
+  async search(question){return cards[(await request({type:'ask',question})).match]},
+  async unload(){close()}
+ }
+}
 function setupTutor(root,lessons,current,download){
  const get=s=>root.querySelector(s),box=get('.mentor'),q=get('#tutor-query')
  const output=get('.mentor-output'), label=get('.mentor-label')
  let engine,history=[],revision=0,busy=false,closed=false
  const aiStatus=get('.ai-status'),aiLoad=get('.ai-load'),aiSend=get('.ai-send'),aiAnswer=get('.ai-answer')
  const input=get('.ai-question'),release=get('.ai-release')
+ const lowMemory=navigator.deviceMemory>0&&navigator.deviceMemory<=2
+ let loadingCPU
+ const status=text=>{if(!closed)aiStatus.textContent=text}
+ if(lowMemory){
+  aiLoad.hidden=true
+  status('Fichas del curso · El navegador indica poca memoria. No se descargará ningún modelo.')
+ }
  aiLoad.onclick=async()=>{
+  if(lowMemory||engine||aiLoad.disabled||closed)return
   aiLoad.disabled=true
+  status('Comprobando WebGPU…')
+  let mode='WebGPU'
   try{
-   const adapter=await navigator.gpu?.requestAdapter()
-   if(!adapter)throw Error('WebGPU no está disponible.')
-   const precision=adapter.features.has('shader-f16')?'f16':'f32'
-   const webllm=await import('./webllm.mjs')
-   engine=await webllm.CreateMLCEngine('SmolLM2-360M-Instruct-q4'+precision+'_1-MLC',{initProgressCallback:r=>{aiStatus.textContent=r.text}})
+   try{
+    const adapter=await navigator.gpu?.requestAdapter()
+    if(closed)return
+    if(!adapter||adapter.isFallbackAdapter)throw Error()
+    const precision=adapter.features.has('shader-f16')?'f16':'f32'
+    const webllm=await import('./webllm.mjs')
+    if(closed)return
+    engine=await webllm.CreateMLCEngine('SmolLM2-360M-Instruct-q4'+precision+'_1-MLC',{initProgressCallback:r=>status(r.text)})
+   }catch(error){
+    if(closed)return
+    if(/out of memory|allocation failed/i.test(error.message))throw error
+    mode='CPU · WASM'
+    status('WebGPU no disponible. Cargando el modelo para CPU…')
+    loadingCPU=cpuTutor(status,lessons)
+    await loadingCPU.ready
+    engine=loadingCPU
+    loadingCPU=null
+   }
    if(closed){await engine.unload();engine=null;return}
-   aiStatus.textContent='IA lista en este dispositivo. Las respuestas generadas pueden contener errores.'
+   status(engine.search?mode+' · Búsqueda inteligente en las fichas del curso.':mode+' · IA lista en este dispositivo. Puede equivocarse.')
    aiLoad.hidden=true;release.hidden=false
-  }catch(e){aiStatus.textContent='Solo fichas locales. Comprueba WebGPU, memoria y conexión. '+String(e.message||e).slice(0,160)}
-  finally{aiLoad.disabled=false}
+  }catch{
+   await loadingCPU?.unload()
+   loadingCPU=null
+   status('Fichas del curso · No se pudo cargar la IA. Comprueba la conexión y la memoria antes de reintentar.')
+  }finally{aiLoad.disabled=false}
  }
  function clearChat(){
   revision++;history=[];input.value='';aiAnswer.textContent=''
-  if(busy)engine?.interruptGenerate()
+  if(busy)engine?.interruptGenerate?.()
  }
  get('.ai-clear').onclick=()=>{clearChat();aiAnswer.textContent='Conversación borrada.'}
  release.onclick=async()=>{
@@ -558,13 +624,20 @@ function setupTutor(root,lessons,current,download){
   if(drill&&/^(dame una |otra )?(pista|ayuda|reto)\W*$/i.test(question))return reply(question,drill[2],source(i))
   const hit=lookupTutor(lessons,question)
   const custom=hit&&imported.includes(hit)
-  if(hit&&(custom||!engine||/\b\w+Error\b/i.test(question)||(!/[0-9]|\n|\b(ejemplo|codigo|código|otra|más|problema)\b/i.test(question)&&tutorWords(question).length<=3))){
+  if(hit&&(custom||!engine||engine.search||/\b\w+Error\b/i.test(question)||(!/[0-9]|\n|\b(ejemplo|codigo|código|otra|más|problema)\b/i.test(question)&&tutorWords(question).length<=3))){
    return reply(question,hit[1],custom?'Ficha de tu archivo':source(hit[2]))
   }
   const clarify='Indica el tema, el código que probaste y el mensaje de error exacto.'
-  if(!engine){aiAnswer.textContent='No encontré una ficha clara. '+clarify+' También puedes activar la IA.';return}
+  if(!engine){aiAnswer.textContent='No encontré una ficha clara. '+clarify+(lowMemory||aiLoad.disabled?'':' También puedes activar la IA.');return}
   busy=true;aiSend.disabled=true;release.disabled=true;aiAnswer.textContent='Pensando…'
   try{
+   if(engine.search){
+    const card=await engine.search(question)
+    if(ticket!==revision)return
+    if(card)return reply(question,card[1],'IA · Ficha relacionada · '+source(card[2]))
+    aiAnswer.textContent='No encontré una ficha suficientemente cercana. '+clarify
+    return
+   }
    const context=drill?'Tema: '+lesson[0]+'. '+lesson[2].slice(0,360)+' Reto: '+drill[1]+' Pista: '+drill[2]:'Práctica libre.'
    const faq=hit?'\nFicha: '+hit[1]:''
    const response=await engine.chat.completions.create({messages:[
@@ -575,11 +648,18 @@ function setupTutor(root,lessons,current,download){
    if(ticket!==revision)return
    const choice=response.choices[0],answer=choice?.message.content?.trim()
    if(!answer||choice.finish_reason==='length'||/(.{16,})\1{2}/s.test(answer)){
-    aiAnswer.textContent='La respuesta quedó incompleta. '+clarify
+    if(hit)return reply(question,hit[1],source(hit[2]))
+    if(drill&&/\b(reto|ejercicio|pista)\b/i.test(question))return reply(question,drill[2],source(i))
+    aiAnswer.textContent='No obtuve una respuesta clara. '+clarify
     return
    }
    reply(question,answer,'IA local · Comprueba el resultado en la consola')
   }catch{
+   const failed=engine
+   engine=null
+   await failed?.unload().catch(()=>{})
+   release.hidden=true;aiLoad.hidden=false
+   status('Fichas del curso · La IA se detuvo. Puedes volver a activarla.')
    if(ticket===revision)aiAnswer.textContent=hit?source(hit[2])+'\n'+hit[1]:'No se pudo responder. Prueba una pregunta más breve.'
   }finally{busy=false;aiSend.disabled=false;release.disabled=false}
  }
@@ -635,6 +715,7 @@ function setupTutor(root,lessons,current,download){
   clearChat()
   if(dispose){
    closed=true
+   loadingCPU?.unload()
    engine?.unload().catch(()=>{})
    engine=null
    return
@@ -669,7 +750,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
        <summary>Tutor local <span>Preguntas frecuentes de Python 3</span></summary>
        <div class="mentor-inner">
         <details class="ai-tutor"><summary>Tutor IA experimental</summary>
-        <p>Puedes consultar fichas del curso sin descargar nada más. Para preguntas abiertas, activa SmolLM2 360M en tu dispositivo. La primera carga descarga el modelo y requiere WebGPU. Puede equivocarse. Consulta la página indicada y prueba los ejemplos.</p>
+        <p>Puedes consultar fichas del curso sin descargar nada más. Al activar la IA, el tutor elige WebGPU (SmolLM2 360M) o el procesador (WASM, MiniLM multilingüe para buscar fichas por significado). La primera descarga puede ocupar cientos de MB. Con poca memoria se mantienen las fichas. La IA puede equivocarse.</p>
         <button class="ai-load">Activar tutor IA</button> <button class="ai-release" hidden>Liberar memoria</button>
         <p class="ai-status" role="status">Aún no se ha descargado.</p>
         <textarea class="ai-question" aria-label="Pregunta al tutor IA" maxlength="800" placeholder="Escribe tu pregunta de Python" rows="3"></textarea>
