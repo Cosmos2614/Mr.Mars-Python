@@ -35,7 +35,7 @@ practices = {
 native = re.sub(r'EJERCICIOS = .*',lambda _: 'EJERCICIOS = '+repr(practices),native,count=1)
 license_notice = re.search(r'<p id="licencias">.*?</p>', html, re.S)[0]
 license_text = re.sub(r'<a [^>]*href="([^"]*)"[^>]*>([^<]*)</a>', r'\2 (\1)', license_notice)
-license_text = re.sub(r'<[^>]+>', '', license_text)
+license_text = re.sub(r'<[^>]+>', '', license_text.replace('<br>', '\n'))
 readme = readme.split('Web y ejercicios de Mr.Mars.')[0] + (
     'Web y ejercicios de Mr.Mars.\n' + license_text + '\n'
     'Edición española publicada en https://es.py4e.com/book. '
