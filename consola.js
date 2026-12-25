@@ -490,7 +490,29 @@ function buildTutorIndex(lessons){
  const norm=row=>Math.sqrt(row.reduce((n,w)=>n+weight(w),0))||1
  return {lessons,imported,items,rows,weight,norm,lengths:rows.map(norm)}
 }
+function reviewPrint(query){
+ const code=query.trim().replace(/^[¿¡]?\s*(?:(?:est[áa] bien|es correcto|funciona|por qu[ée] no funciona|revisa)(?: esto)?\s*[:?]?\s*)?/i,'')
+  .replace(/\s*\?+$/,'').replace(/^`([^`]+)`$/,'$1').trim()
+ const call=code.match(/^(print\s*)?\(\s*([^()\n]+?)\s*\)$/)
+ const greeting=/^(?:hello,? world|hola,? mundo)!?$/i
+ const help=text=>['print',text,0,'print-review']
+ if(!call)return greeting.test(code)?help('Para mostrar el saludo en Python 3, escribe print("'+code+'"). Las comillas indican que es texto.'):null
+ const [,print,arg]=call
+ if(/^(?:"[^"\\\n]*"|'[^'\\\n]*')$/.test(arg)){
+  return help(print?'Sí, está bien. print() muestra el texto sin las comillas.':'Es una cadena válida. Para mostrarla al ejecutar un programa, escribe print('+arg+').')
+ }
+ const pair=arg.match(/^([a-zA-Z_]\w*)\s*,\s*([a-zA-Z_]\w*)$/)
+ if(pair&&pair.slice(1).every(name=>!'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ').includes(name))){
+  const names=pair[1]+' y '+pair[2]
+  return help('Si quieres mostrar el texto, escribe print("'+arg+'"). Sin comillas, Python busca dos variables llamadas '+names+'. Si alguna no está definida, aparece NameError. '+(print?'Con ambas definidas, print() muestra sus valores separados por un espacio.':'Con ambas definidas, la coma forma una tupla. Los paréntesis por sí solos no imprimen nada en un programa.'))
+ }
+ if(greeting.test(arg))return help('Para mostrar el saludo, escribe print("'+arg+'"). Pon todo el texto entre comillas, incluidos los espacios y signos.')
+ return null
+}
+
 function lookupTutor(lessons,query){
+ const review=reviewPrint(query)
+ if(review)return review
  if(tutorIndex?.lessons!==lessons||tutorIndex.imported!==imported)tutorIndex=buildTutorIndex(lessons)
  const {items,rows,weight,norm,lengths}=tutorIndex
  const terms=tutorWords(query)
@@ -624,7 +646,7 @@ function setupTutor(root,lessons,current,download){
   if(drill&&/^(dame una |otra )?(pista|ayuda|reto)\W*$/i.test(question))return reply(question,drill[2],source(i))
   const hit=lookupTutor(lessons,question)
   const custom=hit&&imported.includes(hit)
-  if(hit&&(custom||!engine||engine.search||/\b\w+Error\b/i.test(question)||(!/[0-9]|\n|\b(ejemplo|codigo|código|otra|más|problema)\b/i.test(question)&&tutorWords(question).length<=3))){
+  if(hit&&(hit[3]==='print-review'||custom||!engine||engine.search||/\b\w+Error\b/i.test(question)||(!/[0-9]|\n|\b(ejemplo|codigo|código|otra|más|problema)\b/i.test(question)&&tutorWords(question).length<=3))){
    return reply(question,hit[1],custom?'Ficha de tu archivo':source(hit[2]))
   }
   const clarify='Indica el tema, el código que probaste y el mensaje de error exacto.'
