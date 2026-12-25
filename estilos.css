@@ -522,3 +522,7 @@ details.outline summary{cursor:pointer;color:#bdcbe3;margin-bottom:10px;font-siz
 
 .bar .links .small-down{display:none}
 @media(max-width:860px){.bar .links.shown .small-down{display:block}}
+
+.page-window{position:relative}
+.book-highlight{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.book-highlight rect{fill:#ffd84d38;stroke:#e5a817;stroke-width:.35;vector-effect:non-scaling-stroke}

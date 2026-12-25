@@ -1,6 +1,6 @@
 'use strict';
 const $=selector=>document.querySelector(selector);
-const {lessons,modules,bank,pages,icons,pdf}=JSON.parse($('#data').textContent);
+const {lessons,modules,bank,pages,icons,pdf,highlights}=JSON.parse($('#data').textContent);
 const dlg=$('#win'),key='mr-mars-1';
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pad=n=>String(n).padStart(2,'0');
@@ -71,6 +71,22 @@ function book(n,from=false){
 }
 const clamp=n=>Math.min(147,Math.max(1,Math.floor(n)));
 const chunks=new Map()
+function highlightPage(img,n,topic){
+ const view=img.parentElement,old=view.querySelector('.book-highlight')
+ if(old)old.remove()
+ if(n!==bank[idx][step][0])return
+ const marks=highlights[String(n)+'|'+topic]
+ if(!marks?.length)return
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.classList.add('book-highlight');svg.setAttribute('viewBox','0 0 100 141.42')
+ svg.setAttribute('aria-hidden','true')
+ for(const [x,y,w,h] of marks){
+  const r=document.createElementNS(svg.namespaceURI,'rect')
+  r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',h)
+  r.setAttribute('rx','.55');svg.append(r)
+ }
+ view.append(svg)
+}
 async function showPage(img,n){
  img.alt='Página '+n
  img.dataset.page=String(n)
@@ -94,9 +110,10 @@ function lesson(i){
 }
 function task(j){step=j;answer=-1;leaf=bank[idx][j][0];study();if(j>0)requestAnimationFrame(()=>$('.study-notes .quiz')?.scrollIntoView({block:'nearest'}))}
 function pagePanel(n){
- leaf=clamp(n);const p=bank[idx][step][0];
+ leaf=clamp(n);const [p,topic]=bank[idx][step];
+
  $('.leafbar').innerHTML='<button data-act="left" aria-label="Página anterior" '+(leaf===1?'disabled':'')+'>‹</button><span>Pág. '+leaf+' <span>de 147</span></span><button data-act="right" aria-label="Página siguiente" '+(leaf===147?'disabled':'')+'>›</button>'+(leaf!==p?'<button class="sync-page" data-act="sync">Volver a pág. '+p+'</button>':'')+'<button class="expand-page" data-act="expand" aria-label="Ampliar página">Ampliar</button>';
- const img=$('.page-window img');showPage(img,leaf);$('.page-window').scrollTo(0,0)
+ const img=$('.page-window img');showPage(img,leaf);highlightPage(img,leaf,topic);$('.page-window').scrollTo(0,0)
 }
 function study(){
  const [title,,desc,code]=lessons[idx];
