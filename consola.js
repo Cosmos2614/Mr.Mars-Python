@@ -576,6 +576,7 @@ function cpuTutor(status){
   async unload(){close()}
  }
 }
+const cloudEndpoint=''
 function setupTutor(root,lessons,current,download){
  const get=s=>root.querySelector(s),box=get('.mentor'),q=get('#tutor-query')
  const output=get('.mentor-output'), label=get('.mentor-label')
@@ -583,6 +584,42 @@ function setupTutor(root,lessons,current,download){
  const aiStatus=get('.ai-status'),aiLoad=get('.ai-load'),aiSend=get('.ai-send'),aiAnswer=output
  const input=q,release=get('.ai-release'),stop=get('.ai-stop')
  const lowMemory=navigator.deviceMemory>0&&navigator.deviceMemory<=2
+ const cloud=get('.cloud-send'),include=get('.cloud-code')
+ let activeRequest
+ if(cloudEndpoint)cloud.onclick=async()=>{
+  if(busy)return
+  const question=input.value.trim()
+  if(!question)return input.focus()
+  const ticket=revision
+  queued=''
+  const controller=activeRequest=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),45000)
+  const code=include.checked?get('#draft').value.slice(0,600):''
+  include.checked=false
+  busy=true;stop.hidden=false;aiSend.disabled=cloud.disabled=release.disabled=true
+  label.textContent='Cloudflare Workers AI'
+  output.textContent='Preparando respuesta…'
+  try{
+   const response=await fetch(cloudEndpoint,{
+    method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+    headers:{'Content-Type':'application/json'},signal:controller.signal,
+    body:JSON.stringify(code?{question,code}:{question})
+   })
+   if(response.status===429)throw Error('limit')
+   if(!response.ok)throw Error()
+   const {answer}=await response.json()
+   if(typeof answer!=='string'||!answer.trim())throw Error()
+   if(ticket===revision)output.textContent=answer
+  }catch(error){
+   if(ticket!==revision)return
+   const card=lookupTutor(lessons,question)
+   label.textContent=error.message==='limit'?'Límite de consultas. Espera un minuto.':'IA en línea no disponible'
+   output.textContent=card?'Ficha local · '+card[1]:'Puedes consultar las fichas o volver a intentarlo en unos instantes.'
+  }finally{
+   clearTimeout(timeout)
+   activeRequest=null;busy=false;stop.hidden=true;aiSend.disabled=cloud.disabled=release.disabled=false
+  }
+ }
  let loadingCPU,queued=''
  const status=text=>{if(!closed)aiStatus.textContent=text}
  if(lowMemory){
@@ -627,12 +664,15 @@ function setupTutor(root,lessons,current,download){
  }
  function clearChat(){
   revision++;history=[];queued='';input.value='';aiAnswer.textContent='';label.textContent=''
-  if(busy)engine?.interruptGenerate?.()
+  if(include)include.checked=false
+  if(busy&&!activeRequest)engine?.interruptGenerate?.()
+  activeRequest?.abort()
  }
  stop.onclick=()=>{
   if(!busy)return
   revision++
-  engine?.interruptGenerate?.()
+  if(activeRequest)activeRequest.abort()
+  else engine?.interruptGenerate?.()
   label.textContent='Respuesta detenida'
   aiAnswer.textContent='Puedes editar la pregunta y volver a intentarlo.'
   stop.hidden=true
@@ -671,11 +711,13 @@ function setupTutor(root,lessons,current,download){
   const clarify='Indica el tema, el código que probaste y el mensaje de error exacto.'
   if(!engine){
    queued=question
-   aiAnswer.textContent=lowMemory?'Solo hay fichas disponibles. '+clarify:
+   aiAnswer.textContent=lowMemory&&!cloudEndpoint?'Solo hay fichas disponibles. '+clarify:
     aiLoad.disabled?'Enviaré tu pregunta cuando termine de cargar la IA.':
+    cloudEndpoint?'Pulsa «Preguntar en línea» para usar Cloudflare o activa la IA local.':
     'Esta pregunta necesita una respuesta nueva. Pulsa «Activar IA» para descargar el modelo y enviarle tu pregunta en este dispositivo.'
    return
   }
+  if(cloud)cloud.disabled=true
   busy=true;stop.hidden=false;aiSend.disabled=true;release.disabled=true;aiAnswer.textContent='Pensando…'
   try{
    const aboutTask=/\b(reto|ejercicio|pista|lección)\b/i.test(question)
@@ -711,7 +753,7 @@ function setupTutor(root,lessons,current,download){
     label.textContent=hit?source(hit[2]):'Fichas del curso'
     aiAnswer.textContent=hit?hit[1]:'No se pudo responder. Prueba una pregunta más breve.'
    }
-  }finally{busy=false;stop.hidden=true;aiSend.disabled=false;release.disabled=false}
+  }finally{if(cloud)cloud.disabled=false;busy=false;stop.hidden=true;aiSend.disabled=false;release.disabled=false}
  }
  const show=(text,i)=>{
   output.textContent=text
@@ -791,15 +833,21 @@ function mountPractice(root, lessons, initial, localFile = "") {
        <button class="check-now">Comparar salida</button><p class="checked-msg" role="status"></p></details>
      </section>`
   const mentor=`<details class="mentor">
-       <summary>Tutor de Python <span>Fichas e IA local</span></summary>
+       <summary>Tutor de Python <span>${cloudEndpoint?'IA en línea y local':'Fichas e IA local'}</span></summary>
        <div class="mentor-inner">
-        <p>Las fichas están disponibles al instante. Para preguntas nuevas, activa Qwen2.5 Coder 0.5B. La primera descarga ocupa unos 500 MB en CPU y puede variar con WebGPU. La IA funciona en tu dispositivo y puede equivocarse.</p>
+        <p>Las fichas están disponibles al instante. Para usar IA local, activa Qwen2.5 Coder 0.5B. La primera descarga ocupa unos 500 MB en CPU y puede variar con WebGPU. La IA funciona en tu dispositivo y puede equivocarse.</p>
         <div class="quick-ask"><button class="ai-load">Activar IA</button><button class="ai-release" hidden>Liberar memoria</button><button class="ai-clear">Nueva conversación</button><button class="ai-stop" hidden>Detener respuesta</button></div>
         <p class="ai-status" role="status">Modo fichas · IA desactivada</p>
         <form class="mentor-form" autocomplete="off">
          <textarea id="tutor-query" class="ai-question" aria-label="Pregunta al tutor" maxlength="800" placeholder="Pregunta sobre Python o escribe «revisa mi código» para incluir el editor" rows="3"></textarea>
-         <button type="button" class="ai-send">Consultar</button>
+         <button type="button" class="ai-send">Consultar aquí</button>
         </form>
+        ${cloudEndpoint?`<section class="cloud-tutor">
+         <strong>IA en línea · Sin descargar modelos</strong>
+         <p>Al pulsar «Preguntar en línea» envías tu pregunta a Cloudflare. Evita incluir datos personales o claves. La IA puede equivocarse.</p>
+         <label><input type="checkbox" class="cloud-code"> Incluir los primeros 600 caracteres del editor en esta consulta</label>
+         <div class="quick-ask"><button class="cloud-send" type="button">Preguntar en línea</button></div>
+        </section>`:''}
         <div role="status"><strong class="mentor-label"></strong><p class="mentor-output ai-answer"></p></div>
         <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button></div>
 

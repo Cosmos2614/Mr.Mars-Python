@@ -29,3 +29,13 @@ Para probar la web en tu equipo, abre una terminal en la carpeta y ejecuta `pyth
 ## Créditos
 
 Web y ejercicios de Mr.Mars. *Python para todos*, de Raúl González Duque, se distribuye con licencia [CC BY 2.5 España](https://creativecommons.org/licenses/by/2.5/es/). La fotografía de la cubierta del libro es de Ian Chien, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). El PDF se conserva íntegro. El libro utiliza Python 2 y los ejercicios de la web emplean Python 3.
+
+## Cloudflare Workers AI
+
+El botón de consultas en línea se activa cuando se configura la URL pública del Worker. Usa el enlace AI de Cloudflare y el modelo Llama 3.1 8B Instruct Fast. La web no necesita claves. Cada consulta remota contiene la pregunta actual y, si el alumno lo marca, hasta 600 caracteres del editor. No se envía el historial.
+
+1. Desde la raíz del repositorio, una persona autorizada en la cuenta de Cloudflare puede ejecutar `npx wrangler@4 login` y `npx wrangler@4 deploy`. Comprueba la cuota de Workers AI antes de publicar.
+2. Ejecuta `node cloudflare/connect.mjs https://mr-mars-tutor.SUBDOMINIO.workers.dev` con el subdominio real. Esto configura el destino y la política de conexión de la página.
+3. Ejecuta `node tests/cloud.mjs`, guarda los cambios de consola.js e index.html en Git y publica en main. Verifica una pregunta desde GitHub Pages.
+
+El Worker comprueba el origen de GitHub Pages y aplica un límite de seis solicitudes por minuto por IP y ubicación de Cloudflare. El origen no autentica a quien llama y el límite no garantiza un máximo de gasto. Supervisa el consumo si usas un plan de pago.

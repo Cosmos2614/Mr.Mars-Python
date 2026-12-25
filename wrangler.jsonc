@@ -1,0 +1,11 @@
+{
+  "name": "mr-mars-tutor",
+  "main": "cloudflare/tutor.mjs",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "ai": {"binding":"AI"},
+  "ratelimits": [
+    {"name":"LIMIT","namespace_id":"261401","simple":{"limit":6,"period":60}}
+  ],
+  "observability": {"enabled":false}
+}

@@ -27,7 +27,7 @@ async function check(gpu){
  q.value='¿Cómo intercalo dos secuencias sin perder sus sobrantes?'
  assert.equal(ctx.lookupTutor(lessons,q.value),null)
  await el('.ai-send').onclick()
- assert.match(out.textContent,/Activar IA/)
+ assert.match(out.textContent,/Activar IA|Preguntar en línea/)
  await el('.ai-load').onclick()
  await new Promise(resolve=>setImmediate(resolve))
  assert.equal(out.textContent,'Respuesta 1')

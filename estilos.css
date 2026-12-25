@@ -530,3 +530,7 @@ details.outline summary{cursor:pointer;color:#bdcbe3;margin-bottom:10px;font-siz
 .lab .mentor-form .ai-question{flex:1 1 220px;min-width:0;min-height:84px;resize:vertical;padding:12px;border:1px solid #465574;border-radius:10px;background:#0a101d;color:white;font:inherit}
 .lab .mentor-form .ai-send:disabled{opacity:.6}
 .lab .mentor-inner .ai-status{color:#b6c8e8;font-size:14px}
+.lab .cloud-tutor{border:1px solid #465574;border-radius:12px;padding:14px;margin:12px 0;background:#101b30}
+.lab .cloud-tutor label{display:flex;align-items:flex-start;gap:8px;font-size:14px}
+.lab .cloud-tutor .cloud-code{width:auto;accent-color:#e53e46}
+.lab .cloud-tutor .cloud-send{background:#d53941;color:white}
