@@ -608,7 +608,7 @@ details.outline summary{cursor:pointer;color:#bdcbe3;margin-bottom:10px;font-siz
  .study-grid .study-notes{padding-bottom:24px}
 }
 @media(max-width:730px){
- .flight.scroll-scrub{--mobile-art-height:clamp(170px,33svh,290px)}
+ .flight.scroll-scrub{--mobile-art-height:clamp(135px,26svh,225px)}
  .flight .scroll-scrub__stage{position:absolute;inset:0 0 auto;height:var(--mobile-art-height);z-index:0}
  .flight .scroll-scrub__media{height:100%}
  .flight .scroll-scrub__story{margin-top:0;z-index:1}
