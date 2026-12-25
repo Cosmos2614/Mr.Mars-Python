@@ -19,7 +19,7 @@
  <circle cx="42" cy="15" r="4.3" fill="var(--night)"/>
  <path d="M36 6Q38 2 42 -1Q46 2 48 6Z" fill="var(--red)"/>
  </g></svg><span>Mr<span>.</span>Mars</span></a>
-<nav class="links" aria-label="Principal"><a href="#inicio" aria-current="location">Inicio</a><a href="#curso">Curso</a><button data-act="round">Repaso</button><button data-act="book">Libro PDF</button><button class="shell-nav" data-act="practice">Consola</button></nav>
+<nav class="links" aria-label="Principal"><a href="#inicio" aria-current="location">Inicio</a><a href="#curso">Curso</a><button data-act="round">Repaso</button><button data-act="book">Libro</button><button class="shell-nav" data-act="practice">Consola</button></nav>
 
 <button class="progress" data-act="progress">Mi progreso</button><button class="hamb" aria-label="Menú" data-act="menu" aria-expanded="false">☰</button></div></header>
 <p id="alert" hidden class="app-alert" role="status">No se pudo guardar en el navegador. Usa «Exportar» en Mi progreso antes de cerrar.</p>
@@ -33,6 +33,10 @@
  </div></div></article></div></section><a class="down" href="#curso" aria-label="Ir al curso">↓</a></div>
 <section class="wrap syllabus" id="curso">
  <div class="route-heading"><h2>Ruta de aprendizaje</h2><span>32 lecciones · 256 preguntas · 64 retos</span></div>
+ <section id="libro-del-curso" class="course-book" aria-label="Libro del curso">
+  <div><h3>Python para todos</h3><p>Explorando la información con Python 3 · Charles R. Severance</p></div>
+  <div class="course-book-actions"><a href="pythonlearn.pdf" target="_blank" rel="noopener">Abrir PDF original</a><button type="button" data-act="book">Leer en el curso</button></div>
+ </section>
  <div class="meter"><progress aria-label="Progreso del curso" max="256" value="0"></progress><span></span><small id="checkpoint"></small></div>
  <div class="filters"><label><input id="query" type="search" aria-label="Buscar lecciones" placeholder="Buscar por tema, código o página"></label><button data-act="pending" aria-pressed="false">Solo lecciones por completar</button></div>
  <div id="modules"></div>

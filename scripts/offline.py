@@ -46,6 +46,10 @@ standalone = re.sub(r'(<video[^>]+? src=")data:video/mp4;base64,[^"]+',lambda m:
 # Share the syllabus and hero introduction with the web edition.
 syllabus = html[html.index('<section class="wrap syllabus"'):html.index('</section></main>')]
 syllabus = syllabus[:syllabus.index('<section class="offline-download"')]
+syllabus = syllabus.replace(
+    '<a href="pythonlearn.pdf" target="_blank" rel="noopener">Abrir PDF original</a>',
+    '<button type="button" data-act="pdf">Descargar PDF original</button>',
+)
 start = standalone.index('<section class="wrap syllabus"')
 end = standalone.index('</section></main>', start)
 standalone = standalone[:start] + syllabus + standalone[end:]
