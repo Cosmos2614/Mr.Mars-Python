@@ -18,14 +18,6 @@ Escribe «revisa mi código» para incluir los primeros 600 caracteres del edito
 
 El directorio vendor/wllama incluye el módulo y el binario de un hilo de @wllama/wllama 2.3.7 con su licencia MIT. El módulo usa self.location.href en el trabajador web.
 
-## GitHub Pages
-
-Sube el contenido de esta carpeta a la raíz del repositorio. Deben quedar juntos index.html, la carpeta vendor, los archivos JS, MJS, CSS y JSON, el vídeo, la imagen de portada, el libro y el ZIP del curso.
-
-En **Settings → Pages**, elige **Deploy from a branch**, selecciona **main** y **/(root)** y pulsa **Save**. GitHub mostrará la dirección cuando termine de publicar.
-
-Para probar la web en tu equipo, abre una terminal en la carpeta y ejecuta `python3 -m http.server 8080 --bind 127.0.0.1`. Visita <http://127.0.0.1:8080/>. Las páginas del lector se cargan en grupos de siete por HTTP. Para abrir el curso directamente desde un archivo utiliza la edición offline.
-
 ## Créditos
 
 Web y ejercicios de Mr.Mars. *Python para todos. Explorando la información con Python 3*, de Charles R. Severance, se distribuye con licencia [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/deed.es). El PDF conserva los créditos de la edición en español y se publica íntegro. El lector subraya pasajes relacionados. Los temas que amplían el libro marcan la lectura como preparación. [Edición oficial en español](https://es.py4e.com/book).
