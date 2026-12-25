@@ -163,7 +163,7 @@ function updateReview(){
  const btn=$('[data-act="errors"]')
  btn.textContent='Repasar fallos · '+mistakes.size
  btn.disabled=!mistakes.size
- $('#checkpoint').textContent=solved()+' de 256 aciertos'
+ $('#checkpoint').textContent=solved()+' aciertos'
 }
 function remember(id,ok,exam=false){
  const i=Math.floor(id/8),j=id%8

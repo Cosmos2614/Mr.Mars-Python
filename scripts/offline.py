@@ -43,6 +43,14 @@ standalone = template[:template.index('<script id="worker-source"')]
 standalone = re.sub(r'<style>.*?</style>',lambda _: '<style>'+Path('estilos.css').read_text()+'</style>',standalone,flags=re.S)
 standalone = standalone.replace('Raúl González Duque','Charles R. Severance').replace('CC BY 2.5 ES','CC BY-NC-SA 3.0').replace('https://creativecommons.org/licenses/by/2.5/es/','https://creativecommons.org/licenses/by-nc-sa/3.0/deed.es').replace('Python-para-todos.pdf','pythonlearn.pdf')
 standalone = re.sub(r'(<video[^>]+? src=")data:video/mp4;base64,[^"]+',lambda m:m[1]+'data:video/mp4;base64,'+base64.b64encode(Path('viaje.mp4').read_bytes()).decode(),standalone)
+# Share the syllabus and hero introduction with the web edition.
+syllabus = html[html.index('<section class="wrap syllabus"'):html.index('</section></main>')]
+syllabus = syllabus[:syllabus.index('<section class="offline-download"')]
+start = standalone.index('<section class="wrap syllabus"')
+end = standalone.index('</section></main>', start)
+standalone = standalone[:start] + syllabus + standalone[end:]
+intro = re.search(r'<p class="scroll-scrub__body">.*?</p>', html)[0]
+standalone = re.sub(r'<p class="scroll-scrub__body">.*?</p>', lambda _: intro, standalone)
 local_console = console.replace('const lowMemory=navigator.deviceMemory>0&&navigator.deviceMemory<=2','const lowMemory=true').replace('El navegador indica poca memoria. No se descargará ningún modelo.','Modo sin conexión.').replace('Fichas e IA local','Fichas del curso')
 local_console = re.sub(r'Para usar IA local, activa Qwen.*?equivocarse\.', 'Consulta los temas y las pistas sin conexión.',local_console)
 local_course = Path('curso.js').read_text().replace('lessons,from?idx:last);','lessons,from?idx:last,localPython);')

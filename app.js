@@ -50,7 +50,7 @@
     })
    }
    await navigator.serviceWorker.ready
-   state.textContent='Curso guardado · 32 lecciones, 256 preguntas y 64 retos'
+   state.textContent='Ya puedes abrir las lecciones, el libro y la práctica rápida sin conexión.'
    state.classList.add('ready')
   }catch{
    state.textContent='No se pudo guardar la aplicación. Comprueba la conexión y el espacio disponible o descarga el ZIP.'
