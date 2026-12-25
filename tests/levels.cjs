@@ -32,3 +32,14 @@ for(const [page,topic] of bank.flat()){
  assert.ok(page>=1&&page<=262)
  assert.ok(highlights[page+'|'+topic]?.length)
 }
+for(const [i, rows] of bank.entries()){
+ assert.equal(rows.length,8)
+ for(const [page,topic,question,options,right,why,hint] of rows){
+  assert.ok(topic && question && why)
+  assert.equal(new Set(options).size,3)
+  assert.ok(Number.isInteger(right) && right>=0 && right<options.length)
+  assert.ok(page>=1 && page<=262)
+  if(hint!==undefined)assert.equal(typeof hint,'string')
+ }
+ if(i<16)assert.ok(rows[7][6]?.length>0)
+}

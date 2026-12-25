@@ -33,12 +33,20 @@ const solved=()=>lessons.reduce((t,_,i)=>t+score(i),0);
 const first=()=>lessons.findIndex((_,i)=>score(i)<8);
 const perModule=m=>[0,1,2,3].filter(j=>score(4*m+j)===8).length;
 const startLabel=()=>count()===lessons.length?'Repasar curso':solved()||last>=0?'Continuar curso':'Empezar curso';
-function pickModule(){expanded=new Set([Math.floor(Math.max(0,last>=0&&score(last)<8?last:first())/4)])}
+function nextLesson(){return last>=0&&score(last)<8?last:Math.max(0,first())}
+function pickModule(){expanded=new Set([Math.floor(nextLesson()/4)])}
 expanded=new Set(modules.map((_,i)=>i));
 function home(){
  picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.i)===selectedTier)))
  updateReview();
  $('.launch').textContent=startLabel()+' →';
+ const resume=$('#study-resume')
+ if(resume){
+  const next=nextLesson()
+  resume.querySelector('strong').textContent=lessons[next][0]
+  resume.querySelector('small').textContent=count()===lessons.length?'Curso completo':('Lección '+(next+1)+' · '+score(next)+' de 8 aciertos')
+  resume.querySelector('button').textContent=startLabel()
+ }
  $('progress').value=solved();$('.meter span').textContent=Math.round(100*solved()/256)+'% completado';
  const q=normalize($('#query').value);let html='',n=0;
  $('[data-act="pending"]').setAttribute('aria-pressed',String(pending));
@@ -54,7 +62,7 @@ function home(){
  });
  $('#modules').innerHTML=((selectedTier!==-1||pending||q)?'<div class="results" role="status">'+(n===0?'Sin coincidencias':n===1?'1 lección':n+' lecciones')+'<button data-act="clear">Quitar filtros</button></div>':'')+html
 }
-function filter(){expanded=new Set(selectedTier!==-1||pending||$('#query').value?modules.map((_,i)=>i):[Math.floor(Math.max(0,first())/4)]);home()}
+function filter(){expanded=new Set(modules.map((_,i)=>i));home()}
 $('#query').oninput=filter;
 function show(type,title,html){
  view=type;dlg.className=type;dlg.setAttribute('aria-label',title);
@@ -126,7 +134,14 @@ function go(n){
 function lesson(i){
  idx=i;last=i;save();review=score(i)===8;expanded.add(Math.floor(i/4));task(review?0:bank[i].findIndex((_,j)=>!has(i,j)))
 }
-function task(j){step=j;answer=-1;leaf=bank[idx][j][0];study();if(j>0)requestAnimationFrame(()=>$('.study-notes .quiz')?.scrollIntoView({block:'nearest'}))}
+function task(j){
+ const continuing=view==='classroom'
+ step=j;answer=-1;leaf=bank[idx][j][0];study()
+ if(continuing||j>0)requestAnimationFrame(()=>{
+  $('.question-title')?.focus({preventScroll:true})
+  $('.study-notes .quiz')?.scrollIntoView({block:'nearest'})
+ })
+}
 function pagePanel(n){
  leaf=clamp(n);const [p,topic]=bank[idx][step];
 
@@ -135,7 +150,7 @@ function pagePanel(n){
 }
 function study(){
  const [title,,desc,code]=lessons[idx];
- show('classroom','Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos','<div class="study-grid"><section class="book-side"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Python para todos · Charles R. Severance</button></section><div class="content study-notes"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+(extensions.includes(idx)?'<p class="extension-note">Ampliación del curso. El subrayado señala un concepto previo del libro.</p>':'')+'<div class="study-label"><strong>Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3>'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div></div>');
+ show('classroom','Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos','<div class="study-grid"><section class="book-side"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Python para todos · Charles R. Severance</button></section><div class="content study-notes"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+(extensions.includes(idx)?'<p class="extension-note">Ampliación del curso. El subrayado señala un concepto previo del libro.</p>':'')+'<div class="study-label"><strong>Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div></div>');
  if(step===3&&drills.some(d=>d[0]===idx)){
   const labButton=document.createElement('button');labButton.className='try-shell';labButton.dataset.act='challenge';labButton.textContent='Practicar en la consola';
   $('.snippet').after(labButton);
@@ -144,12 +159,30 @@ function study(){
 }
 const upcoming=()=>review?(step===7?-1:step+1):[1,2,3,4,5,6,7].map(k=>(step+k)%8).find(j=>!has(idx,j))??-1;
 function renderQuiz(){
- const [p,name,q,choices,k,why]=bank[idx][step],ok=answer===k;
+ const [p,name,q,choices,k,why,hint]=bank[idx][step],ok=answer===k;
  $('.dialog-top span').textContent='Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos';
  $('.topic-list').innerHTML=bank[idx].map(([n,t],j)=>'<button class="topic" data-act="task" data-i="'+j+'" '+(step===j?'aria-current="step"':'')+'><span class="'+(has(idx,j)?'earned':'')+'">'+(has(idx,j)?'✓':j+1)+'</span><span>'+esc(t)+'</span><small>Pág. '+n+'</small></button>').join('');
  $('.options').innerHTML=choices.map((opt,j)=>'<button data-act="answer" data-i="'+j+'" class="'+(j===answer?ok?'yes':'no':'')+'" '+(ok?'disabled':'')+'><b>'+'ABC'[j]+'</b><span>'+esc(opt)+'</span></button>').join('');
  $('.explain').innerHTML=answer<0?'':ok?'<p class="feedback"><strong>¡Correcto! </strong>'+esc(why)+'</p><button class="forward" data-act="forward">'+(upcoming()>=0?'Siguiente pregunta':first()<0&&(!review||idx===lessons.length-1)?'Ver resultado':'Siguiente lección')+' →</button>':'<p class="feedback">Revisa «'+esc(name)+'» en la página '+p+' y vuelve a intentarlo. Podrás practicarla en «Repasar fallos».</p>';
- if(answer>=0)$('.explain').scrollIntoView({block:'nearest',behavior:'instant'})
+ if(answer>=0){
+  if(!ok){
+   const feedback=$('.explain')
+   feedback.classList.add('try-again')
+   if(hint){
+    const text=feedback.querySelector('.feedback')
+    text.textContent='Pista. '+hint
+   }
+   const link=document.createElement('button')
+   link.type='button'
+   link.className='reading-jump'
+   link.textContent='Ver la página '+p+' del libro'
+   link.dataset.act='reading'
+   feedback.append(link)
+  }else $('.explain').classList.remove('try-again')
+  const target=ok?$('.forward'):$('.options .no')
+  target?.focus({preventScroll:true})
+  $('.explain').scrollIntoView({block:'nearest',behavior:'instant'})
+ }else $('.explain').classList.remove('try-again')
 }
 function progress(){
  show('panel','Mi progreso','<div class="content stats"><h2>'+(count()===lessons.length?'¡Misión cumplida!':Math.round(100*solved()/256)+'% completado')+'</h2><p>Llevas '+solved()+' de 256 preguntas correctas y '+count()+' de 32 lecciones completas.</p>'+modules.map((n,m)=>'<button class="summary" data-act="jump" data-i="'+m+'">'+esc(n)+'<small>'+perModule(m)+' / 4</small>›</button>').join('')+'<button class="resume" data-act="start">'+startLabel()+' →</button><h3>Copia de progreso</h3><div class="transfer"><div><button data-act="export">Exportar</button><label>Importar<input type="file" accept=".json,application/json" aria-label="Importar progreso"></label></div><p role="status">Exporta tu avance antes de cambiar de navegador o mover el archivo. Importar combina los aciertos de ambas versiones. Los fallos se retiran al acertar en una ronda de repaso.</p></div>'+(solved()?'<button class="reset" data-act="reset">Reiniciar progreso</button>':'')+'</div>');
@@ -193,7 +226,7 @@ function showCard(){
  const result=done?'<div role="status" class="round-feedback"><b>'+(choice===right?'¡Correcto!':'La respuesta es la '+ 'ABC'[right]+'.')+'</b> '+esc(why)+'</div><button data-act="advance" class="forward">'+(turn+1===round.length?'Ver resultado':'Siguiente pregunta →')+'</button>':''
  const snippet=j===3?'<pre><code>'+esc(lessons[i][3])+'</code></pre>':''
  show('panel round',reviewing?'Repasar fallos':'Prueba rápida','<div class="content"><div class="round-line"><span>'+(turn+1)+' de '+round.length+'</span><span>Pág. '+pg+'</span></div><progress max="'+round.length+'" value="'+(turn+Number(done))+'"></progress><p class="round-sub">'+esc(lessons[i][0])+' · '+esc(topic)+'</p>'+snippet+'<h3>'+esc(q)+'</h3><div class="options">'+optionList+'</div>'+result+'</div>')
- if(done)$('.round-feedback').scrollIntoView({block:'nearest'})
+ if(done){$('.round .forward').focus({preventScroll:true});$('.round-feedback').scrollIntoView({block:'nearest'})}
 }
 function endRound(){
  const bad=round.filter((id,t)=>replies[t]!==card(id)[4])
@@ -218,7 +251,7 @@ document.addEventListener('click',async e=>{
  case 'practice':openShell(false);break;
  case 'challenge':openShell(true);break;
  case 'menu':toggleMenu(!$('.links').classList.contains('shown'));break;
- case 'start':lesson(last>=0&&score(last)<8?last:Math.max(0,first()));break;
+ case 'start':lesson(nextLesson());break;
  case 'book':book(page);break;
  case 'module':if(expanded.has(i))expanded.delete(i);else expanded.add(i);home();break;
  case 'tier':selectedTier=i;filter();break;
@@ -233,6 +266,8 @@ document.addEventListener('click',async e=>{
  case 'next':go(page+1);break;
  case 'left':pagePanel(leaf-1);break;
  case 'right':pagePanel(leaf+1);break;
+ case 'reading':
+  pagePanel(bank[idx][step][0]);$('.page-window').focus({preventScroll:true});$('.book-side').scrollIntoView({block:'nearest'});break;
  case 'sync':pagePanel(bank[idx][step][0]);break;
  case 'zoom':zoom=!zoom;go(page);break;
  case 'pdf':$('#pdf').click();break;
