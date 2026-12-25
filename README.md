@@ -39,3 +39,11 @@ El botón de consultas en línea se activa cuando se configura la URL pública d
 3. Ejecuta `node tests/cloud.mjs`, guarda los cambios de consola.js e index.html en Git y publica en main. Verifica una pregunta desde GitHub Pages.
 
 El Worker comprueba el origen de GitHub Pages y aplica un límite de seis solicitudes por minuto por IP y ubicación de Cloudflare. El origen no autentica a quien llama y el límite no garantiza un máximo de gasto. Supervisa el consumo si usas un plan de pago.
+
+## Aplicación instalable
+
+Abre [Instalar aplicación](https://cosmos2614.github.io/Mr.Mars-Python/#instalar) en una ventana normal de Chrome en Android, Windows o Linux, o en Edge de escritorio. Espera al aviso «Curso guardado» antes de desconectarte. La primera visita guarda unos 18 MB de contenido en el navegador. El progreso se conserva en ese perfil y se puede exportar desde «Mi progreso».
+
+La aplicación web progresiva incluye las lecciones, el lector del libro, el PDF, las fichas y la práctica rápida sin conexión. El ZIP, la consola completa y la descarga de modelos requieren internet. Al cambiar los recursos guardados, incrementa la versión en sw.js para actualizar la caché. Cierra todas las ventanas del curso y vuelve a entrar para aplicar una actualización.
+
+La prueba tests/app.cjs usa Playwright y Chromium en perfiles temporales. Configura MARS_URL con la dirección de la aplicación acabada en barra y ejecuta `node tests/app.cjs`.

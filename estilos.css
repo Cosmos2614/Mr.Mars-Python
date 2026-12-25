@@ -534,3 +534,18 @@ details.outline summary{cursor:pointer;color:#bdcbe3;margin-bottom:10px;font-siz
 .lab .cloud-tutor label{display:flex;align-items:flex-start;gap:8px;font-size:14px}
 .lab .cloud-tutor .cloud-code{width:auto;accent-color:#e53e46}
 .lab .cloud-tutor .cloud-send{background:#d53941;color:white}
+#install-guide{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:10px 0;color:#dce7fa;font-size:15px;font-weight:550;background:transparent}
+#install-guide:hover,#install-dialog a:hover{color:white;text-decoration:underline}
+#install-dialog{width:min(450px,94vw);padding:26px;line-height:1.55}
+#install-dialog .dismiss{position:absolute;right:10px;top:10px;font-size:26px;width:42px;height:42px;color:white;background:transparent}
+.app-id{display:flex;align-items:center;gap:14px;padding-right:25px}
+.app-id img{border-radius:16px}
+#install-title{font-size:clamp(18px,5vw,24px);margin:0;line-height:1.2}
+#install-dialog p,.app-id small{color:#c6d1e4;font-size:15px}
+#install-dialog b{color:white}
+#install-dialog p{margin:18px 0}
+#install-dialog #offline-state{border-radius:12px;background:#1a2539;padding:12px 15px}
+#install-dialog #offline-state.ready{background:#123233;color:#9ae6cb}
+#install-now{background:#ce303d;color:white;border-radius:12px;padding:12px;width:100%;font-weight:600}
+#install-dialog a{color:#fba6a8;font-size:15px}
+#install-dialog [hidden]{display:none}

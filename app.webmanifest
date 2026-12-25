@@ -1,0 +1,22 @@
+{
+ "id":"./",
+ "name":"Mr.Mars Python",
+ "short_name":"Mr.Mars",
+ "description":"Aprende Python 3 con 24 lecciones, el libro Python para todos y una consola de práctica.",
+ "lang":"es",
+ "scope":"./",
+ "start_url":"./",
+ "display":"standalone",
+ "theme_color":"#090d19",
+ "background_color":"#090d19",
+ "icons":[
+  {"src":"mars-192.png","sizes":"192x192","type":"image/png"},
+  {"src":"mars-512.png","sizes":"512x512","type":"image/png"},
+  {"src":"mars-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ],
+ "shortcuts":[
+  {"name":"Ruta de aprendizaje","url":"./#curso"},
+  {"name":"Consola de Python","url":"./#consola"},
+  {"name":"Leer el libro","url":"./#libro"}
+ ]
+}
