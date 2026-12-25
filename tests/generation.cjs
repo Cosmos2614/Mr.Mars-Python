@@ -22,7 +22,7 @@ async function check(gpu){
  })
  vm.runInContext(code,ctx)
  const fields={},el=s=>fields[s]??={}
- const reset=ctx.setupTutor({querySelector:el},lessons,()=>48)
+ const reset=ctx.setupTutor({querySelector:el},lessons,()=>64)
  const q=el('#tutor-query'),out=el('.mentor-output')
  q.value='¿Cómo intercalo dos secuencias sin perder sus sobrantes?'
  assert.equal(ctx.lookupTutor(lessons,q.value),null)

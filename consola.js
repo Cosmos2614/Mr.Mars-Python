@@ -195,6 +195,70 @@ const drills = [
  ],
  [
   24,
+  "Suma todas las parejas consecutivas sin saltarte la última.",
+  "El último inicio es len(r) - 2. El límite de range no se incluye.",
+  "[12, 11, 8]",
+  "r = [4, 8, 3, 5]\nsalida = []\nfor i in range(len(r) - 2):\n    salida.append(r[i] + r[i + 1])\nprint(salida)",
+  "r = [4, 8, 3, 5]\nsalida = []\nfor i in range(len(r) - 1):\n    salida.append(r[i] + r[i + 1])\nprint(salida)"
+ ],
+ [
+  25,
+  "Cuenta las etiquetas sin distinguir mayúsculas y muestra cuántas veces aparece fe.",
+  "Convierte cada etiqueta con lower antes de usarla como clave.",
+  "2",
+  "d = {}\nfor etiqueta in \"Fe O FE\".split():\n    k = etiqueta\n    d[k] = d.get(k, 0) + 1\nprint(d.get(\"fe\", 0))",
+  "d = {}\nfor etiqueta in \"Fe O FE\".split():\n    k = etiqueta.lower()\n    d[k] = d.get(k, 0) + 1\nprint(d.get(\"fe\", 0))"
+ ],
+ [
+  26,
+  "Conserva todos los enteros no negativos, incluido el cero.",
+  "Revisa qué pasa justo en el límite inferior.",
+  "[7, 0]",
+  "validos = []\nfor texto in [\"7\", \"?\", \"-2\", \"0\"]:\n    try:\n        n = int(texto)\n    except ValueError:\n        continue\n    if n > 0:\n        validos.append(n)\nprint(validos)",
+  "validos = []\nfor texto in [\"7\", \"?\", \"-2\", \"0\"]:\n    try:\n        n = int(texto)\n    except ValueError:\n        continue\n    if n >= 0:\n        validos.append(n)\nprint(validos)"
+ ],
+ [
+  27,
+  "Guarda la suma de cada fila en lugar de su longitud.",
+  "sum acepta la fila completa.",
+  "[15, 12]",
+  "mapa = [[2, 5, 8], [4, 1, 7]]\ncargas = []\nfor fila in mapa:\n    cargas.append(len(fila))\nprint(cargas)",
+  "mapa = [[2, 5, 8], [4, 1, 7]]\ncargas = []\nfor fila in mapa:\n    cargas.append(sum(fila))\nprint(cargas)"
+ ],
+ [
+  28,
+  "Encuentra la racha más larga de unos. Corrige el efecto de los ceros.",
+  "Cuando termina una racha, borra su longitud actual y conserva el récord.",
+  "3",
+  "actual = 0\nrecord = 0\nfor x in [1, 1, 0, 1, 1, 1, 0]:\n    if x == 1:\n        actual += 1\n        record = max(record, actual)\n    else:\n        pass\nprint(record)",
+  "actual = 0\nrecord = 0\nfor x in [1, 1, 0, 1, 1, 1, 0]:\n    if x == 1:\n        actual += 1\n        record = max(record, actual)\n    else:\n        actual = 0\nprint(record)"
+ ],
+ [
+  29,
+  "Rechaza un cierre prematuro aunque el saldo final sea cero.",
+  "Un saldo negativo no se puede reparar.",
+  "False",
+  "def valido(texto):\n    saldo = 0\n    for c in texto:\n        if c == \"(\":\n            saldo += 1\n        else:\n            saldo -= 1\n        if saldo < -1:\n            return False\n    return saldo == 0\nprint(valido(\"())(\"))",
+  "def valido(texto):\n    saldo = 0\n    for c in texto:\n        if c == \"(\":\n            saldo += 1\n        else:\n            saldo -= 1\n        if saldo < 0:\n            return False\n    return saldo == 0\nprint(valido(\"())(\"))"
+ ],
+ [
+  30,
+  "Repara la búsqueda para que revise incluso el último candidato.",
+  "Prueba con un solo dato. Cuando los dos límites coinciden aún queda una posición.",
+  "3\n4",
+  "def buscar(datos, x):\n    bajo = 0\n    alto = len(datos) - 1\n    while bajo < alto:\n        medio = (bajo + alto) // 2\n        if datos[medio] == x:\n            return medio\n        if datos[medio] < x:\n            bajo = medio + 1\n        else:\n            alto = medio - 1\n    return -1\ndatos = [2, 5, 8, 11, 14]\nprint(buscar(datos, 11))\nprint(buscar(datos, 14))",
+  "def buscar(datos, x):\n    bajo = 0\n    alto = len(datos) - 1\n    while bajo <= alto:\n        medio = (bajo + alto) // 2\n        if datos[medio] == x:\n            return medio\n        if datos[medio] < x:\n            bajo = medio + 1\n        else:\n            alto = medio - 1\n    return -1\ndatos = [2, 5, 8, 11, 14]\nprint(buscar(datos, 11))\nprint(buscar(datos, 14))"
+ ],
+ [
+  31,
+  "Corrige el cálculo para que el rover escoja la ruta de menor energía.",
+  "Compara los dos costes acumulados con min.",
+  "[0, 4, 1, 7, 3]",
+  "coste = [0, 4, 1, 6, 2]\ndp = [0, coste[1]]\nfor i in range(2, len(coste)):\n    dp.append(coste[i] + max(dp[i-1], dp[i-2]))\nprint(dp)",
+  "coste = [0, 4, 1, 6, 2]\ndp = [0, coste[1]]\nfor i in range(2, len(coste)):\n    dp.append(coste[i] + min(dp[i-1], dp[i-2]))\nprint(dp)"
+ ],
+ [
+  32,
   "Imprime las tres fases en una línea separadas por flechas.",
   "El parámetro sep indica qué va entre los argumentos de print.",
   "Base → Órbita → Marte",
@@ -202,7 +266,7 @@ const drills = [
   "print('Base', 'Órbita', 'Marte', sep=' → ')"
  ],
  [
-  25,
+  33,
   "Forma un saludo que incluya la variable piloto.",
   "Pon una f justo antes de la comilla inicial para interpolar el nombre.",
   "Hola, Ada",
@@ -210,15 +274,15 @@ const drills = [
   "piloto = 'Ada'\nprint(f'Hola, {piloto}')"
  ],
  [
-  26,
-  "Convierte 137 minutos en horas y minutos usando dos operadores.",
-  "Obtén las horas con // y los minutos que sobran con %.",
-  "2 h 17 min",
-  "total = 137\nhoras = total / 60\nminutos = total\nprint(horas, 'h', minutos, 'min')",
-  "total = 137\nhoras = total // 60\nminutos = total % 60\nprint(horas, 'h', minutos, 'min')"
+  34,
+  "Calculadora de misión. Completa la multiplicación y la división. Si el divisor es cero, devuelve «No se puede dividir».",
+  "Usa una condición para cada operación. En la división comprueba el divisor antes de calcular.",
+  "12\n4.0\nNo se puede dividir",
+  "def calcular(a, b, op):\n    if op == \"+\":\n        return a + b\n    # Completa las dos operaciones\n    return \"Sin calcular\"\nprint(calcular(6, 2, \"*\"))\nprint(calcular(8, 2, \"/\"))\nprint(calcular(8, 0, \"/\"))",
+  "def calcular(a, b, op):\n    if op == \"+\":\n        return a + b\n    if op == \"*\":\n        return a * b\n    if op == \"/\":\n        if b == 0:\n            return \"No se puede dividir\"\n        return a / b\n    return \"Operación desconocida\"\nprint(calcular(6, 2, \"*\"))\nprint(calcular(8, 2, \"/\"))\nprint(calcular(8, 0, \"/\"))"
  ],
  [
-  27,
+  35,
   "Exige que haya luz y que la puerta esté cerrada para salir.",
   "and exige las dos condiciones. or admite que solo se cumpla una.",
   "False",
@@ -226,7 +290,7 @@ const drills = [
   "luz = True\ncerrada = False\nprint(luz and cerrada)"
  ],
  [
-  28,
+  36,
   "Extrae las dos paradas centrales con un corte de lista.",
   "El límite derecho de un corte no se incluye.",
   "['Luna', 'Marte']",
@@ -234,15 +298,15 @@ const drills = [
   "ruta = ['Tierra', 'Luna', 'Marte', 'Fobos']\nprint(ruta[1:3])"
  ],
  [
-  29,
-  "Suma tres muestras a la cantidad ya guardada sin borrar las anteriores.",
-  "Usa += sobre el valor de la clave roca.",
-  "7",
-  "caja = {'roca': 4}\ncaja['roca'] = 3\nprint(caja['roca'])",
-  "caja = {'roca': 4}\ncaja['roca'] += 3\nprint(caja['roca'])"
+  37,
+  "Lista de tareas. Marca «Revisar sensores» como hecha e imprime solo las pendientes.",
+  "Guarda True para las tareas hechas. Recorre los pares de tareas.items() y muestra las que tienen False.",
+  "Cargar batería",
+  "tareas = {\"Revisar sensores\": False, \"Cargar batería\": False}\n# Actualiza una tarea y filtra las pendientes\n",
+  "tareas = {\"Revisar sensores\": False, \"Cargar batería\": False}\ntareas[\"Revisar sensores\"] = True\nfor tarea, hecha in tareas.items():\n    if not hecha:\n        print(tarea)"
  ],
  [
-  30,
+  38,
   "Incluye los extremos del intervalo seguro de 10 a 25 grados.",
   "Puedes encadenar dos comparaciones con <=.",
   "Seguro",
@@ -250,15 +314,15 @@ const drills = [
   "t = 25\nif 10 <= t <= 25:\n    print('Seguro')\nelse:\n    print('Alerta')"
  ],
  [
-  31,
-  "Suma las tres distancias en el bucle y muestra el total al final.",
-  "Acumula la distancia actual en total en vez de reemplazarlo.",
-  "18",
-  "total = 0\nfor km in [4, 6, 8]:\n    total = km\nprint(total)",
-  "total = 0\nfor km in [4, 6, 8]:\n    total += km\nprint(total)"
+  39,
+  "Adivina el número. Pide intentos hasta acertar. Di si el número buscado es mayor o menor. El secreto para practicar es 7.",
+  "Usa while. Convierte la entrada con int y termina el bucle al acertar.",
+  "Más alto\nMás bajo\n¡Acertaste!",
+  "secreto = 7\nintento = int(input(\"Tu número: \"))\n# Compara el intento y pide otro si hace falta\n",
+  "secreto = 7\nintento = int(input(\"Tu número: \"))\nwhile intento != secreto:\n    if intento < secreto:\n        print(\"Más alto\")\n    else:\n        print(\"Más bajo\")\n    intento = int(input(\"Tu número: \"))\nprint(\"¡Acertaste!\")"
  ],
  [
-  32,
+  40,
   "Devuelve la media de dos medidas.",
   "Suma primero con paréntesis y divide el resultado entre dos.",
   "9.0",
@@ -266,7 +330,7 @@ const drills = [
   "def media(a, b):\n    return (a + b) / 2\n\nprint(media(8, 10))"
  ],
  [
-  33,
+  41,
   "Cada llamada a avanzar debe sumar dos kilómetros al recorrido de ese vehículo.",
   "Incrementa self.km dentro del método. Dos llamadas deben sumar cuatro.",
   "4",
@@ -274,7 +338,7 @@ const drills = [
   "class Rover:\n    def __init__(self):\n        self.km = 0\n    def avanzar(self):\n        self.km += 2\nr = Rover()\nr.avanzar()\nr.avanzar()\nprint(r.km)"
  ],
  [
-  34,
+  42,
   "Separa la ruta por comas y vuelve a unirla con barras rodeadas de espacios.",
   "Aplica split a ruta y usa la cadena separadora con join.",
   "Base / Luna / Marte",
@@ -282,7 +346,7 @@ const drills = [
   "ruta = 'Base,Luna,Marte'\npartes = ruta.split(',')\nprint(' / '.join(partes))"
  ],
  [
-  35,
+  43,
   "Obtén los cuadrados de las lecturas positivas.",
   "Cambia la expresión de salida y añade un filtro al final de la comprensión.",
   "[4, 9]",
@@ -290,7 +354,7 @@ const drills = [
   "datos = [-1, 0, 2, 3]\nprint([n ** 2 for n in datos if n > 0])"
  ],
  [
-  36,
+  44,
   "Prueba la función con cero mediciones y captura la división por cero para mostrar «Sin datos».",
   "Usa la excepción específica ZeroDivisionError.",
   "Sin datos",
@@ -298,7 +362,7 @@ const drills = [
   "def media(total, n):\n    try:\n        return total / n\n    except ZeroDivisionError:\n        return 'Sin datos'\n\nprint(media(18, 0))"
  ],
  [
-  37,
+  45,
   "Calcula la longitud de la diagonal de un rectángulo de lados 3 y 4.",
   "math.hypot recibe las dos longitudes y aplica el teorema de Pitágoras.",
   "5.0",
@@ -306,7 +370,7 @@ const drills = [
   "import math\nx, y = 3, 4\nprint(math.hypot(x, y))"
  ],
  [
-  38,
+  46,
   "Calcula la suma de las tres lecturas del archivo en memoria.",
   "Recorre las líneas y convierte cada una a int antes de sumarlas.",
   "21",
@@ -314,7 +378,7 @@ const drills = [
   "from io import StringIO\nwith StringIO('5\\n7\\n9') as f:\n    print(sum(int(linea) for linea in f))"
  ],
  [
-  39,
+  47,
   "Recupera solo los códigos que empiezan por M y tienen dos dígitos completos.",
   "Usa M seguido de dos dígitos con {2} y un límite de palabra a cada lado.",
   "['M12', 'M04']",
@@ -322,7 +386,7 @@ const drills = [
   "import re\ntexto = 'M12 X10 M4 M04 M123'\nprint(re.findall(r'\\bM\\d{2}\\b', texto))"
  ],
  [
-  40,
+  48,
   "Separa los dos campos del mensaje después de decodificar los bytes.",
   "Usa split con la barra vertical como separador.",
   "['rover', 'OK']",
@@ -330,7 +394,7 @@ const drills = [
   "paquete = b'rover|OK'\ntexto = paquete.decode('utf-8')\nprint(texto.split('|'))"
  ],
  [
-  41,
+  49,
   "Extrae el valor de sol de la consulta.",
   "parse_qs entrega listas por clave. Accede al primer elemento de sol.",
   "42",
@@ -338,7 +402,7 @@ const drills = [
   "from urllib.parse import parse_qs\nparams = parse_qs('sol=42&base=A')\nprint(params['sol'][0])"
  ],
  [
-  42,
+  50,
   "En este registro simulado, enumera solo los hilos que siguen activos.",
   "Recorre los pares de items() y filtra por el segundo valor.",
   "['cámara']",
@@ -346,7 +410,7 @@ const drills = [
   "activos = {'radio': False, 'cámara': True}\nprint([k for k, v in activos.items() if v])"
  ],
  [
-  43,
+  51,
   "Muestra el segundo valor de la lista de temperaturas del JSON.",
   "Busca la clave temp y luego utiliza el índice 1.",
   "-12",
@@ -354,7 +418,7 @@ const drills = [
   "import json\ndatos = json.loads('{\"temp\":[-15,-12]}')\nprint(datos['temp'][1])"
  ],
  [
-  44,
+  52,
   "A partir de las filas de una consulta, suma solo las muestras de Ares.",
   "Desempaqueta cada fila en base y cantidad. Filtra por base antes de sumar.",
   "9",
@@ -362,7 +426,7 @@ const drills = [
   "filas = [('Ares', 4), ('Luna', 6), ('Ares', 5)]\nprint(sum(n for base, n in filas if base == 'Ares'))"
  ],
  [
-  45,
+  53,
   "Muestra la primera línea de la documentación sin incluir el ejemplo.",
   "Separa las líneas con splitlines() y elige la primera.",
   "Devuelve el doble.",
@@ -370,7 +434,7 @@ const drills = [
   "def doble(x):\n    '''Devuelve el doble.\n    Ejemplo: doble(3) devuelve 6.\n    '''\n    return x * 2\n\nprint(doble.__doc__.splitlines()[0])"
  ],
  [
-  46,
+  54,
   "Completa el segundo caso con la salida correcta para pasar ambas pruebas.",
   "El bucle compara el doble de cada entrada con la salida indicada.",
   "2 pruebas correctas",
@@ -378,12 +442,76 @@ const drills = [
   "casos = [(2, 4), (3, 6)]\naciertos = 0\nfor dato, esperado in casos:\n    if dato * 2 == esperado:\n        aciertos += 1\nprint(aciertos, 'pruebas correctas')"
  ],
  [
-  47,
+  55,
   "Separa el saludo de la impresión para que otra persona pueda reutilizar la función y su resultado.",
   "Devuelve la cadena usando return. La llamada a print ya está fuera de la función.",
   "Hola, Marte",
   "def saludo(nombre):\n    print('Hola, ' + nombre)\n\nprint(saludo('Marte'))",
   "def saludo(nombre):\n    return 'Hola, ' + nombre\n\nprint(saludo('Marte'))"
+ ],
+ [
+  56,
+  "Calcula las sumas de tres lecturas consecutivas. Actualiza la suma anterior sin volver a sumar el bloque entero.",
+  "Para cada i desde 3, quita r[i-3] y añade r[i].",
+  "[13, 17, 14]",
+  "r = [3, 8, 2, 7, 5]\ntotal = r[0] + r[1] + r[2]\nsalida = [total]\n# Desplaza la ventana\nprint(salida)",
+  "r = [3, 8, 2, 7, 5]\ntotal = r[0] + r[1] + r[2]\nsalida = [total]\nfor i in range(3, len(r)):\n    total = total - r[i - 3] + r[i]\n    salida.append(total)\nprint(salida)"
+ ],
+ [
+  57,
+  "Cuenta los materiales. Imprime el más frecuente y su cantidad. En un empate conserva el primero en aparecer.",
+  "Cuenta en una pasada y recorre d.items() en otra. Actualiza solo si superas el récord.",
+  "Fe 2",
+  "muestras = [\"Fe\", \"O\", \"O\", \"Fe\", \"Si\"]\nd = {}\n# Cuenta y busca el primer líder\n",
+  "muestras = [\"Fe\", \"O\", \"O\", \"Fe\", \"Si\"]\nd = {}\nfor k in muestras:\n    d[k] = d.get(k, 0) + 1\nrecord = 0\nfor k, n in d.items():\n    if n > record:\n        lider = k\n        record = n\nprint(lider, record)"
+ ],
+ [
+  58,
+  "Imprime la suma de enteros del intervalo 0 a 100 y el número de descartes. Incluye los extremos.",
+  "Separa los errores de conversión de los valores fuera de rango. No cuentes dos veces un descarte.",
+  "104 3",
+  "datos = [\"0\", \"4\", \"X\", \"101\", \"-1\", \"100\"]\ntotal = 0\nmalos = 0\n# Clasifica cada entrada\nprint(total, malos)",
+  "datos = [\"0\", \"4\", \"X\", \"101\", \"-1\", \"100\"]\ntotal = 0\nmalos = 0\nfor s in datos:\n    try:\n        n = int(s)\n    except ValueError:\n        malos += 1\n        continue\n    if n < 0 or n > 100:\n        malos += 1\n    else:\n        total += n\nprint(total, malos)"
+ ],
+ [
+  59,
+  "Suma por columnas en un mapa rectangular. Imprime una lista con los totales de izquierda a derecha.",
+  "Recorre los índices de la primera fila. Reinicia el total para cada columna.",
+  "[6, 6, 15]",
+  "mapa = [[2, 5, 8], [4, 1, 7]]\nsalida = []\n# Recorre columnas y filas\nprint(salida)",
+  "mapa = [[2, 5, 8], [4, 1, 7]]\nsalida = []\nfor c in range(len(mapa[0])):\n    total = 0\n    for fila in mapa:\n        total += fila[c]\n    salida.append(total)\nprint(salida)"
+ ],
+ [
+  60,
+  "Imprime la posición inicial y la duración de la primera racha máxima con señal de al menos 7. Cuenta desde cero.",
+  "Si el récord termina en i y mide n, su inicio es i - n + 1. No lo cambies en un empate.",
+  "1 2",
+  "senal = [1, 7, 8, 3, 9, 7]\ninicio = -1\nrecord = 0\n# Haz una sola pasada\nprint(inicio, record)",
+  "senal = [1, 7, 8, 3, 9, 7]\ninicio = -1\nactual = 0\nrecord = 0\nfor i in range(len(senal)):\n    if senal[i] >= 7:\n        actual += 1\n        if actual > record:\n            record = actual\n            inicio = i - actual + 1\n    else:\n        actual = 0\nprint(inicio, record)"
+ ],
+ [
+  61,
+  "Devuelve la profundidad máxima si los paréntesis son válidos. Devuelve −1 en cualquier otro caso.",
+  "Guarda el saldo más alto. Rechaza un saldo negativo durante el recorrido y un saldo no nulo al terminar.",
+  "2\n-1\n-1\n0",
+  "def fondo(s):\n    # Comprueba el orden y la profundidad\n    return 0\nfor s in [\"(())()\", \")(\", \"(()\", \"\"]:\n    print(fondo(s))",
+  "def fondo(s):\n    saldo = 0\n    mayor = 0\n    for c in s:\n        if c == \"(\":\n            saldo += 1\n            mayor = max(mayor, saldo)\n        else:\n            saldo -= 1\n            if saldo < 0:\n                return -1\n    if saldo != 0:\n        return -1\n    return mayor\nfor s in [\"(())()\", \")(\", \"(()\", \"\"]:\n    print(fondo(s))"
+ ],
+ [
+  62,
+  "Busca la primera posición del valor solicitado con búsqueda binaria. Devuelve −1 si falta.",
+  "En una coincidencia, guarda medio y sigue a la izquierda.",
+  "1 -1",
+  "def primera(datos, x):\n    # Evita recorrer la lista completa\n    return -1\ndatos = [2, 5, 5, 5, 8]\nprint(primera(datos, 5), primera(datos, 6))",
+  "def primera(datos, x):\n    bajo = 0\n    alto = len(datos) - 1\n    resultado = -1\n    while bajo <= alto:\n        medio = (bajo + alto) // 2\n        if datos[medio] < x:\n            bajo = medio + 1\n        else:\n            if datos[medio] == x:\n                resultado = medio\n            alto = medio - 1\n    return resultado\ndatos = [2, 5, 5, 5, 8]\nprint(primera(datos, 5), primera(datos, 6))"
+ ],
+ [
+  63,
+  "Calcula la energía mínima con solo dos costes anteriores. Funciona incluso si el rover ya está en el destino.",
+  "Para una sola casilla devuelve 0. Calcula el nuevo mínimo antes de desplazar los anteriores.",
+  "0\n8\n3\n7",
+  "def energia(c):\n    # Avanza uno o dos pasos sin crear otra lista\n    return 0\nfor c in [[0], [0, 8], [0, 4, 1, 6, 2], [0, 3, 2, 9, 1, 4]]:\n    print(energia(c))",
+  "def energia(c):\n    if len(c) == 1:\n        return 0\n    a = 0\n    b = c[1]\n    for i in range(2, len(c)):\n        nuevo = c[i] + min(a, b)\n        a = b\n        b = nuevo\n    return b\nfor c in [[0], [0, 8], [0, 4, 1, 6, 2], [0, 3, 2, 9, 1, 4]]:\n    print(energia(c))"
  ]
 ]
 const drafts = new Map()
@@ -482,7 +610,7 @@ function tutorWords(str){
 }
 let tutorIndex
 function buildTutorIndex(lessons){
- const items=[...imported,...faqCurso,...notes,...lessons.map(([title,,body],i)=>[title+' '+topicTerms[i],body,i])]
+ const items=[...imported,...faqCurso,...notes,...lessons.map(([title,,body],i)=>[title+' '+(topicTerms[i]??''),body,i])]
  const rows=items.map(([q])=>tutorWords(q))
  const frequency=new Map()
  for(const row of rows)for(const w of row)frequency.set(w,(frequency.get(w)||0)+1)
@@ -715,7 +843,7 @@ function setupTutor(root,lessons,current,download){
   if(!question)return input.focus()
   if(busy)return
   label.textContent='';queued=''
-  const idx=current(),i=idx%24,drill=drills[idx]
+  const idx=current(),i=idx%lessons.length,drill=drills[idx]
   const ticket=revision
   const source=n=>'Curso · '+lessons[n][0]+' · Pág. '+lessons[n][1]
   if(drill&&/^(dame una |otra )?(pista|ayuda|reto)\W*$/i.test(question))return reply(question,drill[2],source(i))
@@ -790,10 +918,10 @@ function setupTutor(root,lessons,current,download){
   box.scrollIntoView({block:'center'})
   q.focus({preventScroll:true})
  }
- get('.ask-hint').onclick=()=>show(drills[current()][2],current()%24)
- get('.ask-topic').onclick=()=>show(lessons[current()%24][2],current()%24)
+ get('.ask-hint').onclick=()=>show(drills[current()][2],current()%lessons.length)
+ get('.ask-topic').onclick=()=>show(lessons[current()%lessons.length][2],current()%lessons.length)
  get('.ask-example').onclick=()=>{
-  const i=current()%24
+  const i=current()%lessons.length
   show(lessons[i][3]+'\n\n'+lessons[i][7],i)
  }
  const info=get('.model-info'),reset=get('.model-reset'),file=get('.model-file')
@@ -813,7 +941,7 @@ function setupTutor(root,lessons,current,download){
    if(data?.format!=='mars-knn-1'||!Array.isArray(data.examples)||!data.examples.length||data.examples.length>100)throw Error()
    const valid=(v,n)=>typeof v==='string'&&v.trim().length>0&&v.length<=n
    const rows=data.examples.map(r=>{
-    if(!valid(r.question,180)||!valid(r.answer,900)||!Number.isInteger(r.lesson)||r.lesson<1||r.lesson>24)throw Error()
+    if(!valid(r.question,180)||!valid(r.answer,900)||!Number.isInteger(r.lesson)||r.lesson<1||r.lesson>lessons.length)throw Error()
     return [r.question,r.answer,r.lesson-1]
    })
    imported=rows;describe();show('Modelo cargado. Prueba una de sus preguntas.')
@@ -844,11 +972,11 @@ function mountPractice(root, lessons, initial, localFile = "") {
       <div class="stages"><button class="guided">01 · Guiado</button><button class="extra">02 · Desafío</button><button class="free">Libre</button></div>
       <div class="lab-tools"><strong class="lesson-ref"></strong><button class="jump-tutor">Consultar al tutor ↓</button></div><p class="challenge"></p>
       <div class="lab-tools"><label for="draft">Código editable</label><button class="restore-code">Restaurar ejemplo</button></div>
-      <div class="code-frame"><pre class="line-gutter" aria-hidden="true"></pre><textarea id="draft" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" maxlength="8000" aria-label="Código de Python"></textarea></div><div class="code-foot"><span class="cursor-pos"></span><span>Ctrl / ⌘ + Intro</span></div>
+      <div class="code-frame"><pre class="line-gutter" aria-hidden="true"></pre><textarea id="draft" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" maxlength="8000" aria-label="Código de Python"></textarea></div><div class="code-keys" aria-label="Atajos para escribir Python"><button type="button" data-key="0" aria-label="Sangría">Sangría</button><button type="button" data-key="1" aria-label="( )">( )</button><button type="button" data-key="2" aria-label="Comillas">Comillas</button><button type="button" data-key="3" aria-label="Dos puntos">Dos puntos</button><button type="button" data-key="4" aria-label="Corchetes">Corchetes</button><button type="button" data-key="5" aria-label="Borrar sangría">Borrar sangría</button></div><div class="code-foot"><span class="cursor-pos"></span><span>Ctrl / ⌘ + Intro</span></div>
       <div class="buffer-actions"><button class="play-run" title="Ctrl o ⌘ + Intro"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>Ejecutar</button><button class="copy-shell">Copiar comando</button><button class="save-code">Guardar .py</button></div>
       <p class="copy-msg" role="status"></p>
       <textarea class="fallback-copy" aria-label="Comando para copiar" rows="2" readonly hidden></textarea>
-      <div class="lab-help"><details><summary>Pista</summary><p class="hint-msg"></p></details><details><summary>Resultado esperado</summary><pre class="goal-msg"></pre></details><details><summary>Solución</summary><pre class="solution-msg"></pre></details></div>
+      <div class="lab-help"><details class="idea-step"><summary>1. Idea</summary><p class="hint-msg"></p><button type="button" class="next-hint">Ver una línea de ayuda</button></details><details class="code-step" hidden><summary>2. Fragmento de código</summary><pre class="code-hint"></pre><button type="button" class="next-solution">Ver la solución</button></details><details><summary>Resultado esperado</summary><pre class="goal-msg"></pre></details><details class="answer-step" hidden><summary>3. Solución</summary><pre class="solution-msg"></pre></details></div>
       <details class="check-output"><summary>Comprobar mi resultado</summary>
        <label for="result-text">Pega solo la salida de tu programa, sin &gt;&gt;&gt;.</label>
        <textarea id="result-text" maxlength="2000" rows="2" spellcheck="false"></textarea>
@@ -907,7 +1035,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
       '</section>'+mentor+'</section></div>'
 
   const select=find('#exercisePick'),editor=find('#draft'),feedback=find('.copy-msg'),fallback=find('.fallback-copy')
-  for(const [idx] of drills.slice(0,24))select.add(new Option(String(idx+1).padStart(2,'0')+'. '+lessons[idx][0],String(idx)))
+  for(const [idx] of drills.slice(0,lessons.length))select.add(new Option(String(idx+1).padStart(2,'0')+'. '+lessons[idx][0],String(idx)))
   const panel=find('.terminal-pane'),log=find('.run-log'),entry=find('#entry'),notice=find('.verdict')
   const board=find('.workbench'),state=find('.run-state'),inputBox=find('.stdin')
   const numbers=find('.line-gutter'),runButton=find('.play-run')
@@ -990,6 +1118,14 @@ function mountPractice(root, lessons, initial, localFile = "") {
     find('.ask-hint').click()
     box.scrollIntoView({block:'center'})
   }
+  const errorTips={
+    IndentationError:['Problema de sangría','Después de if, for, while o def, añade cuatro espacios a las líneas del bloque.'],
+    NameError:['Nombre sin definir','Comprueba que asignaste el valor antes de usarlo y que el nombre coincide, incluidas las mayúsculas.'],
+    SyntaxError:['Error de sintaxis','Revisa la línea indicada y la anterior. Comprueba los dos puntos, las comillas y los paréntesis.'],
+    TypeError:['Tipos incompatibles','Comprueba el tipo de cada valor antes de combinarlo. Para leer un entero con input, conviértelo con int.'],
+    ValueError:['Valor no válido','Comprueba el dato que estás convirtiendo. int necesita texto con un número entero.'],
+    IndexError:['Posición fuera de la lista','El último índice válido es len(lista) - 1.']
+  }
   function receive({output,error}){
     done()
     log.textContent=output
@@ -1005,9 +1141,11 @@ function mountPractice(root, lessons, initial, localFile = "") {
       errorLine=error.line
       find('.locate').hidden=!errorLine
       find('.locate').textContent='Ir a la línea '+errorLine
-      message(error.kind,error.message,'warn')
+      const tip=errorTips[error.kind]
+      message(tip?.[0]??error.kind,[error.message,tip?.[1]].filter(Boolean).join(' '),'warn')
+      find('.fix-help').hidden=selected()===drills.length
       log.textContent+=(output&&!output.endsWith('\n')?'\n':'')+(errorLine?'Línea '+errorLine+' · ':'')+error.kind
-    }else if(selected()===48){
+    }else if(selected()===drills.length){
       message(output?'Ejecutado':'Sin salida',output?'':'Usa print() para mostrar un valor.')
     }else{
       const target=drills[selected()][3].replace(/\n+$/,'')
@@ -1054,7 +1192,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
 
 
   let level=0
-  const selected=()=>level===2?48:Number(select.value)+level*24
+  const selected=()=>level===2?drills.length:Number(select.value)+level*lessons.length
   const resetTutor=setupTutor(root,lessons,selected,download)
   find('.model-load').onclick=()=>find('.model-file').click()
   find('.guided').onclick=()=>{if(level!==0){level=0;loadExercise()}}
@@ -1076,18 +1214,22 @@ function mountPractice(root, lessons, initial, localFile = "") {
   }
   function loadExercise(){
     const idx=selected()
-    const free=idx===48
+    const free=idx===drills.length
     board.classList.toggle('free-mode',free)
     find('.free').setAttribute('aria-pressed',String(free))
-    const [,goal,hint,result,starter,solution]=free?[48,'Prueba tu propio programa. Usa print() para mostrar el resultado.','','',"print('Hola, Marte')",'']:drills[idx]
+    const [,goal,hint,result,starter,solution]=free?[drills.length,'Prueba tu propio programa. Usa print() para mostrar el resultado.','','',"print('Hola, Marte')",'']:drills[idx]
     find('.guided').setAttribute('aria-pressed',String(level===0))
     find('.extra').setAttribute('aria-pressed',String(level===1))
-    find('.lesson-ref').textContent=free?'Modo libre':'Reto '+(idx+1)+' · Pág. '+lessons[idx%24][1]
+    find('.lesson-ref').textContent=free?'Modo libre':'Reto '+(idx+1)+' · Pág. '+lessons[idx%lessons.length][1]
     find('.solution-msg').textContent=solution
     find('#result-text').value=''
     find('.checked-msg').textContent=''
     resetTutor()
     find('.challenge').textContent=goal
+    const originalLines=new Set(starter.split('\n'))
+    find('.code-hint').textContent=solution.split('\n').find(line=>line.trim()&&!originalLines.has(line))||solution.split('\n')[0]
+    for(const step of board.querySelectorAll('.lab-help details'))step.open=false
+    find('.code-step').hidden=find('.answer-step').hidden=true
     find('.hint-msg').textContent=hint
     find('.goal-msg').textContent=result
     root.querySelectorAll('.exercise-pane details').forEach(d=>d.open=false)
@@ -1096,7 +1238,35 @@ function mountPractice(root, lessons, initial, localFile = "") {
     editor.rows=Math.max(7,Math.min(12,editor.value.split('\n').length+1))
     updateLines();wipe();clear()
   }
-  select.value=String(initial>=0&&initial<24?initial:0)
+  select.value=String(initial>=0&&initial<lessons.length?initial:0)
+  function revealHint(selector){
+   const step=find(selector)
+   step.hidden=false
+   step.open=true
+   step.querySelector('summary').focus()
+  }
+  find('.next-hint').onclick=()=>revealHint('.code-step')
+  find('.next-solution').onclick=()=>revealHint('.answer-step')
+  find('.code-keys').onpointerdown=event=>{
+   if(event.target.closest('button'))event.preventDefault()
+  }
+  find('.code-keys').onclick=event=>{
+   const button=event.target.closest('button')
+   if(!button)return
+   const key=Number(button.dataset.key)
+   let start=editor.selectionStart
+   const end=editor.selectionEnd
+   if(key===5){
+    const spaces=editor.value.slice(0,start).match(/ {1,4}$/)
+    if(spaces)start-=spaces[0].length
+   }
+   const insert=['    ','()', "''",':','[]',''][key]
+   const pair=[1,2,4].includes(key)
+   editor.setRangeText(pair?insert[0]+editor.value.slice(editor.selectionStart,end)+insert[1]:insert,start,end,'end')
+   if(pair&&start===end)editor.setSelectionRange(start+1,start+1)
+   editor.dispatchEvent(new Event('input'))
+   editor.focus()
+  }
   select.onchange=()=>{if(level===2)level=0;loadExercise()}
   editor.oninput=()=>{drafts.set(selected(),editor.value);clear();updateLines();wipe()}
   editor.onkeydown=e=>{

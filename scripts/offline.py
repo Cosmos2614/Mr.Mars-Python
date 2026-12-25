@@ -1,0 +1,61 @@
+"""Refresh the standalone ZIP using the current web course."""
+from pathlib import Path
+import base64
+import json
+import re
+import subprocess
+import sys
+import zipfile
+
+src = Path(sys.argv[1])
+dest = Path('MrMars-Offline.zip')
+pattern = r'(<script id="data" type="application/json">)(.*?)(</script>)'
+
+def encode(value):
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+
+with zipfile.ZipFile(src) as old:
+    template = old.read('MrMars.html').decode()
+    native = old.read('Consola-MrMars.py').decode()
+    readme = old.read('LEEME.txt').decode()
+
+html = Path('index.html').read_text()
+course = json.loads(re.search(pattern, html, re.S)[2])
+course['pages'] = [page for f in sorted(Path('.').glob('lectura-*.json')) for page in json.loads(f.read_text())]
+course['pdf'] = base64.b64encode(Path('pythonlearn.pdf').read_bytes()).decode()
+assert len(course['pages']) == course['bookPages']
+console = Path('consola.js').read_text()
+code = console + ';console.log(JSON.stringify(drills))'
+drills = json.loads(subprocess.check_output(['node','-e',code]))
+size = len(course['lessons'])
+practices = {
+    i+1:(course['lessons'][i%size][0]+(' · Guiado' if i<size else ' · Desafío'), start, goal, hint, expected, solution)
+    for i,(_,goal,hint,expected,start,solution) in enumerate(drills)
+}
+native = re.sub(r'EJERCICIOS = .*',lambda _: 'EJERCICIOS = '+repr(practices),native,count=1)
+readme = readme.split('Web y ejercicios de Mr.Mars.')[0] + (
+    'Web y ejercicios de Mr.Mars. Libro Python para todos, de Charles R. Severance. '
+    'Edición española publicada en https://es.py4e.com/book. '
+    'CC BY-NC-SA 3.0 https://creativecommons.org/licenses/by-nc-sa/3.0/deed.es. '
+    'El PDF conserva sus créditos originales. Los subrayados se aplican en el lector del curso.\n'
+)
+standalone = template[:template.index('<script id="worker-source"')]
+standalone = re.sub(r'<style>.*?</style>',lambda _: '<style>'+Path('estilos.css').read_text()+'</style>',standalone,flags=re.S)
+standalone = standalone.replace('Raúl González Duque','Charles R. Severance').replace('CC BY 2.5 ES','CC BY-NC-SA 3.0').replace('https://creativecommons.org/licenses/by/2.5/es/','https://creativecommons.org/licenses/by-nc-sa/3.0/deed.es').replace('Python-para-todos.pdf','pythonlearn.pdf')
+standalone = re.sub(r'(<video[^>]+? src=")data:video/mp4;base64,[^"]+',lambda m:m[1]+'data:video/mp4;base64,'+base64.b64encode(Path('viaje.mp4').read_bytes()).decode(),standalone)
+local_console = console.replace('const lowMemory=navigator.deviceMemory>0&&navigator.deviceMemory<=2','const lowMemory=true').replace('El navegador indica poca memoria. No se descargará ningún modelo.','Modo sin conexión.').replace('Fichas e IA local','Fichas del curso')
+local_console = re.sub(r'Para usar IA local, activa Qwen.*?equivocarse\.', 'Consulta los temas y las pistas sin conexión.',local_console)
+local_course = Path('curso.js').read_text().replace('lessons,from?idx:last);','lessons,from?idx:last,localPython);')
+worker = Path('practica-worker.js').read_text()
+standalone += (
+    '<script id="worker-source" type="text/plain">'+worker+'</script>'
+    '<script id="data" type="application/json">'+encode(course)+'</script>'
+    '<script>\n'+local_console+'\nconst localPython='+encode(native)+';\n'+local_course+'\n</script></body></html>'
+)
+with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
+    out.writestr('MrMars.html',standalone)
+    out.writestr('Consola-MrMars.py',native)
+    out.writestr('LEEME.txt',readme)
+    out.write('pythonlearn.pdf')
+    for i,lesson in enumerate(course['lessons'],1):
+        out.writestr('Ejemplos/Leccion-'+str(i).zfill(2)+'.py',lesson[3]+'\n')

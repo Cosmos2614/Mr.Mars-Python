@@ -1,6 +1,6 @@
 # Python con Mr.Mars
 
-Curso de Python 3 en español creado por **Mr.Mars**. Incluye 24 lecciones junto a las páginas del libro, 192 preguntas explicadas y 48 retos.
+Curso de Python 3 en español creado por **Mr.Mars**. Incluye 32 lecciones junto a las páginas del libro, 256 preguntas explicadas y 64 retos.
 
 ## Cómo estudiar
 
@@ -28,7 +28,7 @@ Para probar la web en tu equipo, abre una terminal en la carpeta y ejecuta `pyth
 
 ## Créditos
 
-Web y ejercicios de Mr.Mars. *Python para todos*, de Raúl González Duque, se distribuye con licencia [CC BY 2.5 España](https://creativecommons.org/licenses/by/2.5/es/). La fotografía de la cubierta del libro es de Ian Chien, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). El PDF se conserva íntegro. El libro utiliza Python 2 y los ejercicios de la web emplean Python 3.
+Web y ejercicios de Mr.Mars. *Python para todos. Explorando la información con Python 3*, de Charles R. Severance, se distribuye con licencia [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/deed.es). El PDF conserva los créditos de la edición en español y se publica íntegro. El lector subraya pasajes relacionados. Los temas que amplían el libro marcan la lectura como preparación. [Edición oficial en español](https://es.py4e.com/book).
 
 ## Cloudflare Workers AI
 
@@ -42,7 +42,7 @@ El Worker comprueba el origen de GitHub Pages y aplica un límite de seis solici
 
 ## Aplicación instalable
 
-Abre [Instalar aplicación](https://cosmos2614.github.io/Mr.Mars-Python/#instalar) en una ventana normal de Chrome en Android, Windows o Linux, o en Edge de escritorio. Espera al aviso «Curso guardado» antes de desconectarte. La primera visita guarda unos 18 MB de contenido en el navegador. El progreso se conserva en ese perfil y se puede exportar desde «Mi progreso».
+Abre [Instalar aplicación](https://cosmos2614.github.io/Mr.Mars-Python/#instalar) en una ventana normal de Chrome en Android, Windows o Linux, o en Edge de escritorio. Espera al aviso «Curso guardado» antes de desconectarte. La primera visita guarda unos 36 MB de contenido en el navegador. El progreso se conserva en ese perfil y se puede exportar desde «Mi progreso».
 
 La aplicación web progresiva incluye las lecciones, el lector del libro, el PDF, las fichas y la práctica rápida sin conexión. El ZIP, la consola completa y la descarga de modelos requieren internet. Al cambiar los recursos guardados, incrementa la versión en sw.js para actualizar la caché. Cierra todas las ventanas del curso y vuelve a entrar para aplicar una actualización.
 

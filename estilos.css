@@ -549,3 +549,25 @@ details.outline summary{cursor:pointer;color:#bdcbe3;margin-bottom:10px;font-siz
 #install-now{background:#ce303d;color:white;border-radius:12px;padding:12px;width:100%;font-weight:600}
 #install-dialog a{color:#fba6a8;font-size:15px}
 #install-dialog [hidden]{display:none}
+.difficulty{display:block;width:fit-content;margin-top:5px;font:600 12px/1.35 system-ui;letter-spacing:.02em;color:#9be3c2}
+.tier-1{color:#91ceff}.tier-2{color:#c3b4ff}.tier-3{color:#ffcb84}.tier-4,.module h3 .expert{color:#ff9698}
+.level-filter{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.level-filter button{padding:8px 14px;border:1px solid #354057;border-radius:20px;font-size:14px;color:#cbd6e8;background:#111726}
+.level-filter button:hover{border-color:#aab8cf}
+.level-filter button[aria-pressed=true]{background:#f5f7ff;color:#101626;border-color:#f5f7ff}
+@media(max-width:540px){.level-filter button{font-size:13px;padding:7px 10px}.classroom .dialog-top span{font-size:13px}}
+.book-highlight{height:auto;bottom:auto}
+.book-highlight rect{fill:#bf7b09;stroke:none}
+.hero-tutor{display:grid;gap:4px;margin:17px 0 0;font-size:14px;color:#c6d1e4}
+.hero-tutor button{color:#ffd49a;font-weight:650;width:fit-content;padding:0;text-align:left}
+.hero-tutor button:hover{text-decoration:underline}
+.extension-note{border-left:2px solid #e6ad58;padding-left:12px;color:#e6c79c;font-size:14px}
+.project-list{margin:30px 0 20px}
+.project-list>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.project-list button{border:1px solid #354057;border-radius:12px;padding:12px 14px;text-align:left;background:#151e30;color:#f8f9ff}
+.project-list button:hover{border-color:#fba6a8}
+.project-list small{display:block;color:#aab8cf;margin-top:3px}
+.code-keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.code-keys button,.next-hint,.next-solution{border:1px solid #465574;border-radius:8px;padding:8px;color:#e1eaf9;background:#152034}
+.lab-help details[hidden]{display:none}
+@media(max-width:730px){.code-keys button{min-height:44px;font-size:14px}.scroll-scrub__copy .hero-tutor{font-size:13px}}

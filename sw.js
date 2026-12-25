@@ -1,10 +1,10 @@
 // Change the version whenever the files in the offline course change.
 const prefix='mr-mars-python-course-'
-const version=prefix+'2'
+const version=prefix+'4'
 const root=self.registration.scope
 const assets=['index.html','estilos.css','curso.js','consola.js','app.js','app.webmanifest',
- 'mars-192.png','mars-512.png','marte.png','viaje.mp4','practica-worker.js','Python-para-todos.pdf',
- ...Array.from({length:21},(_,i)=>'lectura-'+String(i+1).padStart(2,'0')+'.json')]
+ 'mars-192.png','mars-512.png','marte.png','practica-worker.js','pythonlearn.pdf',
+ ...Array.from({length:38},(_,i)=>'lectura-'+String(i+1).padStart(2,'0')+'.json')]
 const paths=new Set(assets.map(name=>new URL(name,root).href))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)

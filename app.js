@@ -50,7 +50,7 @@
     })
    }
    await navigator.serviceWorker.ready
-   state.textContent='Curso guardado · 24 lecciones, 192 preguntas y 48 retos'
+   state.textContent='Curso guardado · 32 lecciones, 256 preguntas y 64 retos'
    state.classList.add('ready')
   }catch{
    state.textContent='No se pudo guardar la aplicación. Comprueba la conexión y el espacio disponible o descarga el ZIP.'

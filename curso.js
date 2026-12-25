@@ -1,19 +1,29 @@
 'use strict';
 const $=selector=>document.querySelector(selector);
-const {lessons,modules,bank,pages,icons,pdf,highlights}=JSON.parse($('#data').textContent);
+const {lessons,modules,bank,pages,icons,pdf,highlights,bookPages,extensions}=JSON.parse($('#data').textContent);
 const dlg=$('#win'),key='mr-mars-1';
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pad=n=>String(n).padStart(2,'0');
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-const terms=lessons.map(([title,,body,code],i)=>normalize([modules[Math.floor(i/4)],title,body,code,...bank[i].flatMap(([p,name,q])=>[p,name,q])].join(' ')));
+const levels=['Inicial','Intermedio','Avanzado','Difícil','Experto']
+const tier=m=>m<6?Math.floor(m/2):m-3
+const difficulty=m=>levels[tier(m)]
+let selectedTier=-1
+const picker=document.createElement('div')
+picker.className='level-filter'
+picker.setAttribute('role','group')
+picker.setAttribute('aria-label','Filtrar por dificultad')
+picker.innerHTML=['Todos',...levels].map((name,i)=>'<button data-act="tier" data-i="'+(i-1)+'">'+name+'</button>').join('')
+$('#modules').before(picker)
+const terms=lessons.map(([title,,body,code],i)=>normalize([difficulty(Math.floor(i/4)),modules[Math.floor(i/4)],title,body,code,...bank[i].flatMap(([p,name,q])=>[p,name,q])].join(' ')));
 let mistakes=new Set(),marks=Array(8).fill(0),page=1,last=-1,view='',pending=false,expanded=new Set(),idx=0,step=0,leaf=1,answer=-1,review=false,back=false,zoom=false;
 function validate(d){
- if(!d||d.course!==key||!Array.isArray(d.marks)||![4,8].includes(d.marks.length)||!d.marks.every(n=>Number.isInteger(n)&&n>=0&&n<=16777215)||!Number.isInteger(d.page)||d.page<1||d.page>147||!Number.isInteger(d.last)||d.last< -1||d.last>23)throw Error('Datos inválidos');
- if(d.mistakes!==undefined&&(!Array.isArray(d.mistakes)||d.mistakes.length>192||!d.mistakes.every(n=>Number.isInteger(n)&&n>=0&&n<192)))throw Error();
+ if(!d||d.course!==key||!Array.isArray(d.marks)||![4,8].includes(d.marks.length)||!d.marks.every(n=>Number.isInteger(n)&&n>=0&&n<=4294967295)||!Number.isInteger(d.page)||d.page<1||d.page>bookPages||!Number.isInteger(d.last)||d.last< -1||d.last>=lessons.length)throw Error('Datos inválidos');
+ if(d.mistakes!==undefined&&(!Array.isArray(d.mistakes)||d.mistakes.length>256||!d.mistakes.every(n=>Number.isInteger(n)&&n>=0&&n<256)))throw Error();
  for(const n of d.mistakes||[])mistakes.add(n)
- marks=marks.map((m,i)=>m|(d.marks[i]||0));page=d.page;last=d.last
+ marks=marks.map((m,i)=>(m|(d.marks[i]||0))>>>0);page=d.edition==='py4e-es'?d.page:1;last=d.last
 }
-const serialize=()=>JSON.stringify({course:key,marks,page,last,mistakes:[...mistakes]});
+const serialize=()=>JSON.stringify({course:key,edition:'py4e-es',marks,page,last,mistakes:[...mistakes]});
 function save(){try{localStorage.setItem(key,serialize())}catch{$('#alert').hidden=false}}
 try{const initial=localStorage.getItem(key);if(initial)validate(JSON.parse(initial))}catch{$('#alert').hidden=false}
 const has=(i,s)=>!!(marks[s]&(1<<i));
@@ -22,27 +32,29 @@ const count=()=>lessons.filter((_,i)=>score(i)===8).length;
 const solved=()=>lessons.reduce((t,_,i)=>t+score(i),0);
 const first=()=>lessons.findIndex((_,i)=>score(i)<8);
 const perModule=m=>[0,1,2,3].filter(j=>score(4*m+j)===8).length;
-const startLabel=()=>count()===24?'Repasar curso':solved()||last>=0?'Continuar curso':'Empezar curso';
+const startLabel=()=>count()===lessons.length?'Repasar curso':solved()||last>=0?'Continuar curso':'Empezar curso';
 function pickModule(){expanded=new Set([Math.floor(Math.max(0,last>=0&&score(last)<8?last:first())/4)])}
-pickModule();
+expanded=new Set(modules.map((_,i)=>i));
 function home(){
+ picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.i)===selectedTier)))
  updateReview();
  $('.launch').textContent=startLabel()+' →';
- $('progress').value=solved();$('.meter span').textContent=Math.round(100*solved()/192)+'% completado';
+ $('progress').value=solved();$('.meter span').textContent=Math.round(100*solved()/256)+'% completado';
  const q=normalize($('#query').value);let html='',n=0;
  $('[data-act="pending"]').setAttribute('aria-pressed',String(pending));
  modules.forEach((name,m)=>{
+  if(selectedTier!==-1&&tier(m)!==selectedTier)return;
   const ids=[0,1,2,3].map(j=>m*4+j).filter(i=>(!pending||score(i)<8)&&q.split(/\s+/).every(w=>terms[i].includes(w)));
   if(!ids.length)return;
   n+=ids.length;
   const open=expanded.has(m);
-  html+='<article class="module"><h3><button data-act="module" data-i="'+m+'" aria-expanded="'+open+'"><img alt="" src="'+icons[m]+'"><span>'+pad(m+1)+'. '+esc(name)+'</span><small>'+perModule(m)+' / 4</small>'+(open?'⌃':'⌄')+'</button></h3>';
+  html+='<article class="module"><h3><button data-act="module" data-i="'+m+'" aria-expanded="'+open+'"><img alt="" src="'+icons[m]+'"><span>'+pad(m+1)+'. '+esc(name)+'<em class="difficulty tier-'+tier(m)+'">'+difficulty(m)+'</em></span><small>'+perModule(m)+' / 4</small>'+(open?'⌃':'⌄')+'</button></h3>';
   if(open)html+='<ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessons[i][0])+'<small class="row-info">'+score(i)+'/8 <span>· Pág. '+lessons[i][1]+'</span></small>›</button></li>').join('')+'</ol>';
   html+='</article>'
  });
- $('#modules').innerHTML=((pending||q)?'<div class="results" role="status">'+(n===0?'Sin coincidencias':n===1?'1 lección':n+' lecciones')+'<button data-act="clear">Quitar filtros</button></div>':'')+html
+ $('#modules').innerHTML=((selectedTier!==-1||pending||q)?'<div class="results" role="status">'+(n===0?'Sin coincidencias':n===1?'1 lección':n+' lecciones')+'<button data-act="clear">Quitar filtros</button></div>':'')+html
 }
-function filter(){expanded=new Set(pending||$('#query').value?[0,1,2,3,4,5]:[Math.floor(Math.max(0,first())/4)]);home()}
+function filter(){expanded=new Set(selectedTier!==-1||pending||$('#query').value?modules.map((_,i)=>i):[Math.floor(Math.max(0,first())/4)]);home()}
 $('#query').oninput=filter;
 function show(type,title,html){
  view=type;dlg.className=type;dlg.setAttribute('aria-label',title);
@@ -65,21 +77,24 @@ function closeView(){
 dlg.oncancel=e=>{e.preventDefault();closeView()};
 function book(n,from=false){
  back=from;zoom=from;
- show('reader','Python para todos','<div class="book-head"><span>Raúl González Duque · 147 páginas</span><div>'+(from?'<button data-act="close">‹ Lección</button>':'')+'<button data-act="pdf">PDF ↓</button></div></div><div class="paper"><img alt=""></div><div class="tools"><button data-act="prev" aria-label="Página anterior">‹</button><label><input id="page" type="number" min="1" max="147" aria-label="Página"> / 147</label><button data-act="next" aria-label="Página siguiente">›</button><button data-act="zoom"></button><select aria-label="Índice del libro"><option value="">Índice</option><option value="1">Portada</option>'+lessons.map(([name,p])=>'<option value="'+p+'">'+p+'. '+esc(name)+'</option>').join('')+'<option value="141">Índice analítico</option></select></div>');
+ show('reader','Python para todos','<div class="book-head"><span>Charles R. Severance · '+bookPages+' páginas</span><div>'+(from?'<button data-act="close">‹ Lección</button>':'')+'<button data-act="pdf">PDF ↓</button></div></div><div class="paper"><img alt=""></div><div class="tools"><button data-act="prev" aria-label="Página anterior">‹</button><label><input id="page" type="number" min="1" max="'+bookPages+'" aria-label="Página"> / '+bookPages+'</label><button data-act="next" aria-label="Página siguiente">›</button><button data-act="zoom"></button><select aria-label="Índice del libro"><option value="">Índice</option><option value="1">Portada</option>'+lessons.map(([name,p])=>'<option value="'+p+'">'+p+'. '+esc(name)+'</option>').join('')+'<option value="258">Índice analítico</option></select></div>');
  $('#page').onchange=e=>go(+e.target.value||page);$('#page').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
  $('.tools select').onchange=e=>{if(e.target.value)go(+e.target.value);e.target.value=''};go(n)
 }
-const clamp=n=>Math.min(147,Math.max(1,Math.floor(n)));
+const clamp=n=>Math.min(bookPages,Math.max(1,Math.floor(n)));
 const chunks=new Map()
 function highlightPage(img,n,topic){
+ if(!img.complete||!img.naturalWidth)return
  const view=img.parentElement,old=view.querySelector('.book-highlight')
  if(old)old.remove()
  if(n!==bank[idx][step][0])return
  const marks=highlights[String(n)+'|'+topic]
  if(!marks?.length)return
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
- svg.classList.add('book-highlight');svg.setAttribute('viewBox','0 0 100 141.42')
+ svg.classList.add('book-highlight');svg.setAttribute('viewBox','0 0 100 100')
  svg.setAttribute('aria-hidden','true')
+ svg.setAttribute('preserveAspectRatio','none')
+ svg.style.aspectRatio=img.naturalWidth+' / '+img.naturalHeight
  for(const [x,y,w,h] of marks){
   const r=document.createElementNS(svg.namespaceURI,'rect')
   r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',h)
@@ -101,9 +116,9 @@ async function showPage(img,n){
 }
 function go(n){
  page=clamp(n);save();$('#page').value=page;
- const img=$('.paper img');showPage(img,page);img.className=zoom?'zoom':'';
+ const img=$('.paper img');if(back)img.onload=()=>highlightPage(img,n,bank[idx][step][1]);showPage(img,page);img.className=zoom?'zoom':'';
  $('.paper').scrollTo(0,0);$('[data-act="zoom"]').textContent=zoom?'A−':'A+';
- $('[data-act="prev"]').disabled=page===1;$('[data-act="next"]').disabled=page===147
+ $('[data-act="prev"]').disabled=page===1;$('[data-act="next"]').disabled=page===bookPages
 }
 function lesson(i){
  idx=i;last=i;save();review=score(i)===8;expanded.add(Math.floor(i/4));task(review?0:bank[i].findIndex((_,j)=>!has(i,j)))
@@ -112,12 +127,12 @@ function task(j){step=j;answer=-1;leaf=bank[idx][j][0];study();if(j>0)requestAni
 function pagePanel(n){
  leaf=clamp(n);const [p,topic]=bank[idx][step];
 
- $('.leafbar').innerHTML='<button data-act="left" aria-label="Página anterior" '+(leaf===1?'disabled':'')+'>‹</button><span>Pág. '+leaf+' <span>de 147</span></span><button data-act="right" aria-label="Página siguiente" '+(leaf===147?'disabled':'')+'>›</button>'+(leaf!==p?'<button class="sync-page" data-act="sync">Volver a pág. '+p+'</button>':'')+'<button class="expand-page" data-act="expand" aria-label="Ampliar página">Ampliar</button>';
- const img=$('.page-window img');showPage(img,leaf);highlightPage(img,leaf,topic);$('.page-window').scrollTo(0,0)
+ $('.leafbar').innerHTML='<button data-act="left" aria-label="Página anterior" '+(leaf===1?'disabled':'')+'>‹</button><span>Pág. '+leaf+' <span>de '+bookPages+'</span></span><button data-act="right" aria-label="Página siguiente" '+(leaf===bookPages?'disabled':'')+'>›</button>'+(leaf!==p?'<button class="sync-page" data-act="sync">Volver a pág. '+p+'</button>':'')+'<button class="expand-page" data-act="expand" aria-label="Ampliar página">Ampliar</button>';
+ const img=$('.page-window img');img.onload=()=>highlightPage(img,leaf,topic);showPage(img,leaf);$('.page-window').scrollTo(0,0)
 }
 function study(){
  const [title,,desc,code]=lessons[idx];
- show('classroom','Lección '+pad(idx+1)+' de 24 · '+score(idx)+'/8 aciertos','<div class="study-grid"><section class="book-side"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Python para todos · Raúl González Duque</button></section><div class="content study-notes"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p><div class="study-label"><strong>Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3>'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div></div>');
+ show('classroom','Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos','<div class="study-grid"><section class="book-side"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Python para todos · Charles R. Severance</button></section><div class="content study-notes"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+(extensions.includes(idx)?'<p class="extension-note">Ampliación del curso. El subrayado señala un concepto previo del libro.</p>':'')+'<div class="study-label"><strong>Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3>'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div></div>');
  if(step===3&&drills.some(d=>d[0]===idx)){
   const labButton=document.createElement('button');labButton.className='try-shell';labButton.dataset.act='challenge';labButton.textContent='Practicar en la consola';
   $('.snippet').after(labButton);
@@ -127,14 +142,14 @@ function study(){
 const upcoming=()=>review?(step===7?-1:step+1):[1,2,3,4,5,6,7].map(k=>(step+k)%8).find(j=>!has(idx,j))??-1;
 function renderQuiz(){
  const [p,name,q,choices,k,why]=bank[idx][step],ok=answer===k;
- $('.dialog-top span').textContent='Lección '+pad(idx+1)+' de 24 · '+score(idx)+'/8 aciertos';
+ $('.dialog-top span').textContent='Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos';
  $('.topic-list').innerHTML=bank[idx].map(([n,t],j)=>'<button class="topic" data-act="task" data-i="'+j+'" '+(step===j?'aria-current="step"':'')+'><span class="'+(has(idx,j)?'earned':'')+'">'+(has(idx,j)?'✓':j+1)+'</span><span>'+esc(t)+'</span><small>Pág. '+n+'</small></button>').join('');
  $('.options').innerHTML=choices.map((opt,j)=>'<button data-act="answer" data-i="'+j+'" class="'+(j===answer?ok?'yes':'no':'')+'" '+(ok?'disabled':'')+'><b>'+'ABC'[j]+'</b><span>'+esc(opt)+'</span></button>').join('');
- $('.explain').innerHTML=answer<0?'':ok?'<p class="feedback"><strong>¡Correcto! </strong>'+esc(why)+'</p><button class="forward" data-act="forward">'+(upcoming()>=0?'Siguiente pregunta':first()<0&&(!review||idx===23)?'Ver resultado':'Siguiente lección')+' →</button>':'<p class="feedback">Revisa «'+esc(name)+'» en la página '+p+' y vuelve a intentarlo. Podrás practicarla en «Repasar fallos».</p>';
+ $('.explain').innerHTML=answer<0?'':ok?'<p class="feedback"><strong>¡Correcto! </strong>'+esc(why)+'</p><button class="forward" data-act="forward">'+(upcoming()>=0?'Siguiente pregunta':first()<0&&(!review||idx===lessons.length-1)?'Ver resultado':'Siguiente lección')+' →</button>':'<p class="feedback">Revisa «'+esc(name)+'» en la página '+p+' y vuelve a intentarlo. Podrás practicarla en «Repasar fallos».</p>';
  if(answer>=0)$('.explain').scrollIntoView({block:'nearest',behavior:'instant'})
 }
 function progress(){
- show('panel','Mi progreso','<div class="content stats"><h2>'+(count()===24?'¡Misión cumplida!':Math.round(100*solved()/192)+'% completado')+'</h2><p>Llevas '+solved()+' de 192 preguntas correctas y '+count()+' de 24 lecciones completas.</p>'+modules.map((n,m)=>'<button class="summary" data-act="jump" data-i="'+m+'">'+esc(n)+'<small>'+perModule(m)+' / 4</small>›</button>').join('')+'<button class="resume" data-act="start">'+startLabel()+' →</button><h3>Copia de progreso</h3><div class="transfer"><div><button data-act="export">Exportar</button><label>Importar<input type="file" accept=".json,application/json" aria-label="Importar progreso"></label></div><p role="status">Exporta tu avance antes de cambiar de navegador o mover el archivo. Importar combina los aciertos de ambas versiones. Los fallos se retiran al acertar en una ronda de repaso.</p></div>'+(solved()?'<button class="reset" data-act="reset">Reiniciar progreso</button>':'')+'</div>');
+ show('panel','Mi progreso','<div class="content stats"><h2>'+(count()===lessons.length?'¡Misión cumplida!':Math.round(100*solved()/256)+'% completado')+'</h2><p>Llevas '+solved()+' de 256 preguntas correctas y '+count()+' de 32 lecciones completas.</p>'+modules.map((n,m)=>'<button class="summary" data-act="jump" data-i="'+m+'">'+esc(n)+'<small>'+perModule(m)+' / 4</small>›</button>').join('')+'<button class="resume" data-act="start">'+startLabel()+' →</button><h3>Copia de progreso</h3><div class="transfer"><div><button data-act="export">Exportar</button><label>Importar<input type="file" accept=".json,application/json" aria-label="Importar progreso"></label></div><p role="status">Exporta tu avance antes de cambiar de navegador o mover el archivo. Importar combina los aciertos de ambas versiones. Los fallos se retiran al acertar en una ronda de repaso.</p></div>'+(solved()?'<button class="reset" data-act="reset">Reiniciar progreso</button>':'')+'</div>');
  $('.transfer input').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{if(f.size>4096)throw Error();validate(JSON.parse(await f.text()));save();pickModule();home();progress();$('.transfer p').textContent='Progreso combinado. Se han conservado todos tus aciertos.'}
@@ -148,12 +163,12 @@ function updateReview(){
  const btn=$('[data-act="errors"]')
  btn.textContent='Repasar fallos · '+mistakes.size
  btn.disabled=!mistakes.size
- $('#checkpoint').textContent=solved()+' de 192 aciertos'
+ $('#checkpoint').textContent=solved()+' de 256 aciertos'
 }
 function remember(id,ok,exam=false){
  const i=Math.floor(id/8),j=id%8
  if(ok){
-  marks[j]|=1<<i
+  marks[j]=(marks[j]|(1<<i))>>>0
   if(exam)mistakes.delete(id)
  }else mistakes.add(id)
  save();updateReview()
@@ -195,15 +210,18 @@ document.addEventListener('click',async e=>{
  case 'pick':if(replies[turn]===undefined){replies.push(i);remember(round[turn],i===card(round[turn])[4],true);showCard()}break;
  case 'advance':if(++turn===round.length)endRound();else showCard();break;
  case 'revisit':lesson(Math.floor(i/8));task(i%8);break;
+ case 'tutor':openShell(false);$('.jump-tutor').click();break;
+ case 'project':openShell(false);$('#exercisePick').value=String(i);$('.extra').click();break;
  case 'practice':openShell(false);break;
  case 'challenge':openShell(true);break;
  case 'menu':toggleMenu(!$('.links').classList.contains('shown'));break;
  case 'start':lesson(last>=0&&score(last)<8?last:Math.max(0,first()));break;
  case 'book':book(page);break;
  case 'module':if(expanded.has(i))expanded.delete(i);else expanded.add(i);home();break;
- case 'jump':pending=false;$('#query').value='';expanded=new Set([i]);closeView();$('#curso').scrollIntoView();break;
+ case 'tier':selectedTier=i;filter();break;
+ case 'jump':selectedTier=-1;pending=false;$('#query').value='';expanded=new Set([i]);closeView();$('#curso').scrollIntoView();break;
  case 'pending':pending=!pending;filter();break;
- case 'clear':pending=false;$('#query').value='';filter();break;
+ case 'clear':selectedTier=-1;pending=false;$('#query').value='';filter();break;
  case 'close':closeView();break;
  case 'lesson':lesson(i);break;
  case 'task':task(i);break;
@@ -216,7 +234,7 @@ document.addEventListener('click',async e=>{
  case 'zoom':zoom=!zoom;go(page);break;
  case 'pdf':$('#pdf').click();break;
  case 'answer':answer=i;remember(idx*8+step,i===bank[idx][step][4]);renderQuiz();break;
- case 'forward':if(upcoming()>=0)task(upcoming());else if(idx<23&&(score(idx+1)<8||review))lesson(idx+1);else if(first()>=0)lesson(first());else progress();break;
+ case 'forward':if(upcoming()>=0)task(upcoming());else if(idx<lessons.length-1&&(score(idx+1)<8||review))lesson(idx+1);else if(first()>=0)lesson(first());else progress();break;
  case 'progress':progress();break;
  case 'reset':if(confirm('¿Borrar todo tu progreso de esta copia?')){marks=Array(8).fill(0);mistakes.clear();last=-1;page=1;save();pickModule();home();progress()}break;
  case 'export':{
@@ -225,7 +243,7 @@ document.addEventListener('click',async e=>{
  }
 });
 document.addEventListener('keydown',e=>{if(view==='reader'&&!e.target.matches('select,input')){if(e.key==='ArrowRight')go(page+1);if(e.key==='ArrowLeft')go(page-1)}});
-$('#pdf').href=pdf?URL.createObjectURL(new Blob([Uint8Array.from(atob(pdf),c=>c.charCodeAt(0))],{type:'application/pdf'})):'Python-para-todos.pdf';
+$('#pdf').href=pdf?URL.createObjectURL(new Blob([Uint8Array.from(atob(pdf),c=>c.charCodeAt(0))],{type:'application/pdf'})):'pythonlearn.pdf';
 const vid=$('video'),trip=$('.trip'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let scheduled=false;
 function refresh(){
@@ -239,7 +257,19 @@ function refresh(){
  if(Math.abs(vid.currentTime-t)>.025)vid.currentTime=t;
  }
 }
+const connection=navigator.connection
+if(vid.dataset.src&&!reduced.matches&&!connection?.saveData&&!['slow-2g','2g','3g'].includes(connection?.effectiveType)&&!matchMedia('(max-width:730px)').matches){
+ vid.src=vid.dataset.src
+ vid.preload='auto'
+}
 function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh)}}
 vid.addEventListener('seeked',schedule);window.addEventListener('scroll',schedule,{passive:true});
 home();refresh();
+function openLevel(){
+ const i=levels.findIndex(name=>'#'+normalize(name)===location.hash)
+ if(i<0)return
+ selectedTier=i;filter();picker.scrollIntoView({block:'center'})
+}
+window.addEventListener('hashchange',openLevel)
+openLevel()
 
