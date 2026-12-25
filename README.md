@@ -39,3 +39,5 @@ Abre [Instalar aplicación](https://cosmos2614.github.io/Mr.Mars-Python/#instala
 La aplicación web progresiva incluye las lecciones, el lector del libro, el PDF, las fichas y la práctica rápida sin conexión. El ZIP, la consola completa y la descarga de modelos requieren internet. Al cambiar los recursos guardados, incrementa la versión en sw.js para actualizar la caché. Cierra todas las ventanas del curso y vuelve a entrar para aplicar una actualización.
 
 La prueba tests/app.cjs usa Playwright y Chromium en perfiles temporales. Configura MARS_URL con la dirección de la aplicación acabada en barra y ejecuta `node tests/app.cjs`.
+
+Las lecciones, los textos y los ejercicios originales de Mr.Mars se publican bajo CC BY-NC-ND 4.0. El libro Python para todos, de Charles R. Severance, conserva su licencia CC BY-NC-SA 3.0.
