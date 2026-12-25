@@ -491,6 +491,33 @@ function lookupTutor(lessons,query){
 function setupTutor(root,lessons,current,download){
  const get=s=>root.querySelector(s),box=get('.mentor'),q=get('#tutor-query')
  const output=get('.mentor-output'), label=get('.mentor-label')
+ let engine
+ const aiStatus=get('.ai-status'),aiLoad=get('.ai-load'),aiSend=get('.ai-send'),aiAnswer=get('.ai-answer')
+ aiLoad.onclick=async()=>{
+  if(!navigator.gpu){aiStatus.textContent='Este navegador no dispone de WebGPU. Puedes seguir usando el tutor local.';return}
+  aiLoad.disabled=true
+  try{
+   const webllm=await import('./webllm.mjs')
+   engine=await webllm.CreateMLCEngine('SmolLM2-360M-Instruct-q4f16_1-MLC',{initProgressCallback:r=>{aiStatus.textContent=r.text}})
+   aiStatus.textContent='Modelo listo. Las respuestas se generan en este dispositivo.'
+   aiSend.disabled=false
+  }catch(e){aiStatus.textContent='No se pudo cargar el modelo. Comprueba WebGPU, memoria y conexión. '+String(e.message||e).slice(0,200);aiLoad.disabled=false}
+ }
+ aiSend.onclick=async()=>{
+  const question=get('.ai-question').value.trim()
+  if(!question||!engine)return
+  aiSend.disabled=true;aiAnswer.textContent='Pensando…'
+  try{
+   const i=current()%24
+   const response=await engine.chat.completions.create({messages:[
+    {role:'system',content:'Eres un tutor de Python 3 para principiantes. Responde en español claro y breve. Da pistas y ejemplos sencillos. Si no sabes algo, dilo.'},
+    {role:'user',content:'Tema de la lección: '+lessons[i][0]+'. Pregunta: '+question}
+   ],max_tokens:256,temperature:0.4})
+   aiAnswer.textContent=response.choices[0].message.content||'No se generó una respuesta.'
+  }catch(e){aiAnswer.textContent='No se pudo generar la respuesta. '+String(e.message||e).slice(0,160)}
+  finally{aiSend.disabled=false}
+ }
+
  const show=(text,i)=>{
   output.textContent=text
   label.textContent=Number.isInteger(i)?'Lección '+(i+1)+' · '+lessons[i][0]+' · Pág. '+lessons[i][1]:'Tutor local'
@@ -568,6 +595,13 @@ function mountPractice(root, lessons, initial, localFile = "") {
   const mentor=`<details class="mentor">
        <summary>Tutor local <span>Preguntas frecuentes de Python 3</span></summary>
        <div class="mentor-inner">
+        <details class="ai-tutor"><summary>Tutor IA experimental</summary>
+        <p>Ejecuta SmolLM2 360M en tu dispositivo. La primera carga descarga el modelo y requiere WebGPU. Las respuestas pueden contener errores.</p>
+        <button class="ai-load">Activar tutor IA</button>
+        <p class="ai-status" role="status">Aún no se ha descargado.</p>
+        <textarea class="ai-question" aria-label="Pregunta al tutor IA" maxlength="800" placeholder="Escribe tu pregunta de Python" rows="3"></textarea>
+        <button class="ai-send" disabled>Preguntar a la IA</button>
+        <p class="ai-answer" role="status"></p></details>
         <form class="mentor-form" autocomplete="off"><input type="text" maxlength="240" id="tutor-query" aria-label="Pregunta al tutor" placeholder="¿Cómo funciona range?"><button>Consultar</button></form>
         <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button></div>
         <div role="status"><strong class="mentor-label"></strong><p class="mentor-output"></p></div>
