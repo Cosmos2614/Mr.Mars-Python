@@ -1,0 +1,228 @@
+'use strict';
+const $=selector=>document.querySelector(selector);
+const {lessons,modules,bank,pages,icons,pdf}=JSON.parse($('#data').textContent);
+const dlg=$('#win'),key='mr-mars-1';
+const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pad=n=>String(n).padStart(2,'0');
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const terms=lessons.map(([title,,body,code],i)=>normalize([modules[Math.floor(i/4)],title,body,code,...bank[i].flatMap(([p,name,q])=>[p,name,q])].join(' ')));
+let mistakes=new Set(),marks=Array(8).fill(0),page=1,last=-1,view='',pending=false,expanded=new Set(),idx=0,step=0,leaf=1,answer=-1,review=false,back=false,zoom=false;
+function validate(d){
+ if(!d||d.course!==key||!Array.isArray(d.marks)||![4,8].includes(d.marks.length)||!d.marks.every(n=>Number.isInteger(n)&&n>=0&&n<=16777215)||!Number.isInteger(d.page)||d.page<1||d.page>147||!Number.isInteger(d.last)||d.last< -1||d.last>23)throw Error('Datos inválidos');
+ if(d.mistakes!==undefined&&(!Array.isArray(d.mistakes)||d.mistakes.length>192||!d.mistakes.every(n=>Number.isInteger(n)&&n>=0&&n<192)))throw Error();
+ for(const n of d.mistakes||[])mistakes.add(n)
+ marks=marks.map((m,i)=>m|(d.marks[i]||0));page=d.page;last=d.last
+}
+const serialize=()=>JSON.stringify({course:key,marks,page,last,mistakes:[...mistakes]});
+function save(){try{localStorage.setItem(key,serialize())}catch{$('#alert').hidden=false}}
+try{const initial=localStorage.getItem(key);if(initial)validate(JSON.parse(initial))}catch{$('#alert').hidden=false}
+const has=(i,s)=>!!(marks[s]&(1<<i));
+const score=i=>marks.filter((_,s)=>has(i,s)).length;
+const count=()=>lessons.filter((_,i)=>score(i)===8).length;
+const solved=()=>lessons.reduce((t,_,i)=>t+score(i),0);
+const first=()=>lessons.findIndex((_,i)=>score(i)<8);
+const perModule=m=>[0,1,2,3].filter(j=>score(4*m+j)===8).length;
+const startLabel=()=>count()===24?'Repasar curso':solved()||last>=0?'Continuar curso':'Empezar curso';
+function pickModule(){expanded=new Set([Math.floor(Math.max(0,last>=0&&score(last)<8?last:first())/4)])}
+pickModule();
+function home(){
+ updateReview();
+ $('.launch').textContent=startLabel()+' →';
+ $('progress').value=solved();$('.meter span').textContent=Math.round(100*solved()/192)+'% completado';
+ const q=normalize($('#query').value);let html='',n=0;
+ $('[data-act="pending"]').setAttribute('aria-pressed',String(pending));
+ modules.forEach((name,m)=>{
+  const ids=[0,1,2,3].map(j=>m*4+j).filter(i=>(!pending||score(i)<8)&&q.split(/\s+/).every(w=>terms[i].includes(w)));
+  if(!ids.length)return;
+  n+=ids.length;
+  const open=expanded.has(m);
+  html+='<article class="module"><h3><button data-act="module" data-i="'+m+'" aria-expanded="'+open+'"><img alt="" src="'+icons[m]+'"><span>'+pad(m+1)+'. '+esc(name)+'</span><small>'+perModule(m)+' / 4</small>'+(open?'⌃':'⌄')+'</button></h3>';
+  if(open)html+='<ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessons[i][0])+'<small class="row-info">'+score(i)+'/8 <span>· Pág. '+lessons[i][1]+'</span></small>›</button></li>').join('')+'</ol>';
+  html+='</article>'
+ });
+ $('#modules').innerHTML=((pending||q)?'<div class="results" role="status">'+(n===0?'Sin coincidencias':n===1?'1 lección':n+' lecciones')+'<button data-act="clear">Quitar filtros</button></div>':'')+html
+}
+function filter(){expanded=new Set(pending||$('#query').value?[0,1,2,3,4,5]:[Math.floor(Math.max(0,first())/4)]);home()}
+$('#query').oninput=filter;
+function show(type,title,html){
+ view=type;dlg.className=type;dlg.setAttribute('aria-label',title);
+ dlg.firstElementChild.innerHTML='<div class="dialog-top"><span>'+esc(title)+'</span><button aria-label="Cerrar" class="close" data-act="close">✕</button></div>'+html;
+ if(!dlg.open)dlg.showModal();
+ document.body.style.overflow='hidden';dlg.scrollTop=0;$('.close').focus({preventScroll:true})
+}
+let fromExercise=false,stopConsole;
+function openShell(from){
+ fromExercise=from;
+ show('lab','Consola de Python 3','<div id="lab-root"></div>');
+ stopConsole=mountPractice($('#lab-root'),lessons,from?idx:last);
+}
+function closeView(){
+ if(view==='lab'){stopConsole?.();stopConsole=null}
+ if(view==='lab'&&fromExercise){fromExercise=false;study();$('.quiz').scrollIntoView({block:'nearest'});return}
+ if(view==='reader'&&back){leaf=page;back=false;study();return}
+ dlg.close();view='';document.body.style.overflow='';home()
+}
+dlg.oncancel=e=>{e.preventDefault();closeView()};
+function book(n,from=false){
+ back=from;zoom=from;
+ show('reader','Python para todos','<div class="book-head"><span>Raúl González Duque · 147 páginas</span><div>'+(from?'<button data-act="close">‹ Lección</button>':'')+'<button data-act="pdf">PDF ↓</button></div></div><div class="paper"><img alt=""></div><div class="tools"><button data-act="prev" aria-label="Página anterior">‹</button><label><input id="page" type="number" min="1" max="147" aria-label="Página"> / 147</label><button data-act="next" aria-label="Página siguiente">›</button><button data-act="zoom"></button><select aria-label="Índice del libro"><option value="">Índice</option><option value="1">Portada</option>'+lessons.map(([name,p])=>'<option value="'+p+'">'+p+'. '+esc(name)+'</option>').join('')+'<option value="141">Índice analítico</option></select></div>');
+ $('#page').onchange=e=>go(+e.target.value||page);$('#page').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+ $('.tools select').onchange=e=>{if(e.target.value)go(+e.target.value);e.target.value=''};go(n)
+}
+const clamp=n=>Math.min(147,Math.max(1,Math.floor(n)));
+const chunks=new Map()
+async function showPage(img,n){
+ img.alt='Página '+n
+ img.dataset.page=String(n)
+ if(pages.length){img.src=pages[n-1];return}
+ const part=Math.floor((n-1)/7)
+ if(!chunks.has(part))chunks.set(part,fetch('lectura-'+pad(part+1)+'.json').then(res=>{if(!res.ok)throw Error();return res.json()}))
+ img.removeAttribute('src')
+ try{
+  const pictures=await chunks.get(part)
+  if(img.dataset.page===String(n))img.src=pictures[(n-1)%7]
+ }catch{chunks.delete(part);if(img.dataset.page===String(n))img.alt='No se pudo cargar la página. Vuelve a intentarlo o descarga el PDF.'}
+}
+function go(n){
+ page=clamp(n);save();$('#page').value=page;
+ const img=$('.paper img');showPage(img,page);img.className=zoom?'zoom':'';
+ $('.paper').scrollTo(0,0);$('[data-act="zoom"]').textContent=zoom?'A−':'A+';
+ $('[data-act="prev"]').disabled=page===1;$('[data-act="next"]').disabled=page===147
+}
+function lesson(i){
+ idx=i;last=i;save();review=score(i)===8;expanded.add(Math.floor(i/4));task(review?0:bank[i].findIndex((_,j)=>!has(i,j)))
+}
+function task(j){step=j;answer=-1;leaf=bank[idx][j][0];study();if(j>0)requestAnimationFrame(()=>$('.study-notes .quiz')?.scrollIntoView({block:'nearest'}))}
+function pagePanel(n){
+ leaf=clamp(n);const p=bank[idx][step][0];
+ $('.leafbar').innerHTML='<button data-act="left" aria-label="Página anterior" '+(leaf===1?'disabled':'')+'>‹</button><span>Pág. '+leaf+' <span>de 147</span></span><button data-act="right" aria-label="Página siguiente" '+(leaf===147?'disabled':'')+'>›</button>'+(leaf!==p?'<button class="sync-page" data-act="sync">Volver a pág. '+p+'</button>':'')+'<button class="expand-page" data-act="expand" aria-label="Ampliar página">Ampliar</button>';
+ const img=$('.page-window img');showPage(img,leaf);$('.page-window').scrollTo(0,0)
+}
+function study(){
+ const [title,,desc,code]=lessons[idx];
+ show('classroom','Lección '+pad(idx+1)+' de 24 · '+score(idx)+'/8 aciertos','<div class="study-grid"><section class="book-side"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Python para todos · Raúl González Duque</button></section><div class="content study-notes"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p><div class="study-label"><strong>Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3>'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div></div>');
+ if(step===3&&drills.some(d=>d[0]===idx)){
+  const labButton=document.createElement('button');labButton.className='try-shell';labButton.dataset.act='challenge';labButton.textContent='Practicar en la consola';
+  $('.snippet').after(labButton);
+ }
+ pagePanel(leaf);renderQuiz()
+}
+const upcoming=()=>review?(step===7?-1:step+1):[1,2,3,4,5,6,7].map(k=>(step+k)%8).find(j=>!has(idx,j))??-1;
+function renderQuiz(){
+ const [p,name,q,choices,k,why]=bank[idx][step],ok=answer===k;
+ $('.dialog-top span').textContent='Lección '+pad(idx+1)+' de 24 · '+score(idx)+'/8 aciertos';
+ $('.topic-list').innerHTML=bank[idx].map(([n,t],j)=>'<button class="topic" data-act="task" data-i="'+j+'" '+(step===j?'aria-current="step"':'')+'><span class="'+(has(idx,j)?'earned':'')+'">'+(has(idx,j)?'✓':j+1)+'</span><span>'+esc(t)+'</span><small>Pág. '+n+'</small></button>').join('');
+ $('.options').innerHTML=choices.map((opt,j)=>'<button data-act="answer" data-i="'+j+'" class="'+(j===answer?ok?'yes':'no':'')+'" '+(ok?'disabled':'')+'><b>'+'ABC'[j]+'</b><span>'+esc(opt)+'</span></button>').join('');
+ $('.explain').innerHTML=answer<0?'':ok?'<p class="feedback"><strong>¡Correcto! </strong>'+esc(why)+'</p><button class="forward" data-act="forward">'+(upcoming()>=0?'Siguiente pregunta':first()<0&&(!review||idx===23)?'Ver resultado':'Siguiente lección')+' →</button>':'<p class="feedback">Revisa «'+esc(name)+'» en la página '+p+' y vuelve a intentarlo. Podrás practicarla en «Repasar fallos».</p>';
+ if(answer>=0)$('.explain').scrollIntoView({block:'nearest',behavior:'instant'})
+}
+function progress(){
+ show('panel','Mi progreso','<div class="content stats"><h2>'+(count()===24?'¡Misión cumplida!':Math.round(100*solved()/192)+'% completado')+'</h2><p>Llevas '+solved()+' de 192 preguntas correctas y '+count()+' de 24 lecciones completas.</p>'+modules.map((n,m)=>'<button class="summary" data-act="jump" data-i="'+m+'">'+esc(n)+'<small>'+perModule(m)+' / 4</small>›</button>').join('')+'<button class="resume" data-act="start">'+startLabel()+' →</button><h3>Copia de progreso</h3><div class="transfer"><div><button data-act="export">Exportar</button><label>Importar<input type="file" accept=".json,application/json" aria-label="Importar progreso"></label></div><p role="status">Exporta tu avance antes de cambiar de navegador o mover el archivo. Importar combina los aciertos de ambas versiones. Los fallos se retiran al acertar en una ronda de repaso.</p></div>'+(solved()?'<button class="reset" data-act="reset">Reiniciar progreso</button>':'')+'</div>');
+ $('.transfer input').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{if(f.size>4096)throw Error();validate(JSON.parse(await f.text()));save();pickModule();home();progress();$('.transfer p').textContent='Progreso combinado. Se han conservado todos tus aciertos.'}
+  catch{$('.transfer p').textContent='Archivo no válido. Selecciona un progreso de Mr.Mars.'}
+ }
+}
+const pool=bank.flatMap((rows,i)=>rows.map((_,j)=>i*8+j))
+let round=[],turn=0,replies=[],reviewing=false
+const card=id=>bank[Math.floor(id/8)][id%8]
+function updateReview(){
+ const btn=$('[data-act="errors"]')
+ btn.textContent='Repasar fallos · '+mistakes.size
+ btn.disabled=!mistakes.size
+ $('#checkpoint').textContent=solved()+' de 192 aciertos'
+}
+function remember(id,ok,exam=false){
+ const i=Math.floor(id/8),j=id%8
+ if(ok){
+  marks[j]|=1<<i
+  if(exam)mistakes.delete(id)
+ }else mistakes.add(id)
+ save();updateReview()
+}
+function startRound(errors){
+ reviewing=errors
+ const list=errors?[...mistakes]:pool.slice()
+ if(!list.length)return
+ for(let i=list.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[list[i],list[j]]=[list[j],list[i]]
+ }
+ round=list.slice(0,10);replies=[];turn=0;showCard()
+}
+function showCard(){
+ const id=round[turn],i=Math.floor(id/8),j=id%8
+ const [pg,topic,q,opts,right,why]=card(id),choice=replies[turn],done=choice!==undefined
+ const optionList=opts.map((item,k)=>'<button data-act="pick" data-i="'+k+'" '+(done?'disabled':'')+' class="'+(done?(k===right?'yes':choice===k?'no':''):'')+'"><b>'+'ABC'[k]+'</b><span>'+esc(item)+'</span></button>').join('')
+ const result=done?'<div role="status" class="round-feedback"><b>'+(choice===right?'¡Correcto!':'La respuesta es la '+ 'ABC'[right]+'.')+'</b> '+esc(why)+'</div><button data-act="advance" class="forward">'+(turn+1===round.length?'Ver resultado':'Siguiente pregunta →')+'</button>':''
+ const snippet=j===3?'<pre><code>'+esc(lessons[i][3])+'</code></pre>':''
+ show('panel round',reviewing?'Repasar fallos':'Prueba rápida','<div class="content"><div class="round-line"><span>'+(turn+1)+' de '+round.length+'</span><span>Pág. '+pg+'</span></div><progress max="'+round.length+'" value="'+(turn+Number(done))+'"></progress><p class="round-sub">'+esc(lessons[i][0])+' · '+esc(topic)+'</p>'+snippet+'<h3>'+esc(q)+'</h3><div class="options">'+optionList+'</div>'+result+'</div>')
+ if(done)$('.round-feedback').scrollIntoView({block:'nearest'})
+}
+function endRound(){
+ const bad=round.filter((id,t)=>replies[t]!==card(id)[4])
+ const recap=bad.map(id=>'<button class="summary" data-act="revisit" data-i="'+id+'">'+esc(card(id)[1])+'<small>Pág. '+card(id)[0]+'</small> →</button>').join('')
+ show('panel round','Resultado','<div class="content"><h2>'+(round.length-bad.length)+' de '+round.length+' aciertos</h2><p>'+(bad.length?'Vuelve al libro para revisar estas preguntas.':'¡Ronda completada sin errores!')+'</p>'+recap+'<div class="round-buttons">'+(mistakes.size?'<button data-act="errors" class="resume">Repasar fallos · '+mistakes.size+'</button>':'')+'<button data-act="round" class="read">Otra prueba</button></div></div>')
+}
+
+function toggleMenu(show){$('.links').classList.toggle('shown',show);$('.hamb').setAttribute('aria-expanded',String(show))}
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-act]'),act=button?.dataset.act,i=Number(button?.dataset.i);
+ if(act!=='menu')toggleMenu(false);
+ if(e.target===dlg){closeView();return}
+ switch(act){
+ case 'free':openShell(false);$('.free').click();break;
+ case 'round':startRound(false);break;
+ case 'errors':startRound(true);break;
+ case 'pick':if(replies[turn]===undefined){replies.push(i);remember(round[turn],i===card(round[turn])[4],true);showCard()}break;
+ case 'advance':if(++turn===round.length)endRound();else showCard();break;
+ case 'revisit':lesson(Math.floor(i/8));task(i%8);break;
+ case 'practice':openShell(false);break;
+ case 'challenge':openShell(true);break;
+ case 'menu':toggleMenu(!$('.links').classList.contains('shown'));break;
+ case 'start':lesson(last>=0&&score(last)<8?last:Math.max(0,first()));break;
+ case 'book':book(page);break;
+ case 'module':if(expanded.has(i))expanded.delete(i);else expanded.add(i);home();break;
+ case 'jump':pending=false;$('#query').value='';expanded=new Set([i]);closeView();$('#curso').scrollIntoView();break;
+ case 'pending':pending=!pending;filter();break;
+ case 'clear':pending=false;$('#query').value='';filter();break;
+ case 'close':closeView();break;
+ case 'lesson':lesson(i);break;
+ case 'task':task(i);break;
+ case 'expand':book(leaf,true);break;
+ case 'prev':go(page-1);break;
+ case 'next':go(page+1);break;
+ case 'left':pagePanel(leaf-1);break;
+ case 'right':pagePanel(leaf+1);break;
+ case 'sync':pagePanel(bank[idx][step][0]);break;
+ case 'zoom':zoom=!zoom;go(page);break;
+ case 'pdf':$('#pdf').click();break;
+ case 'answer':answer=i;remember(idx*8+step,i===bank[idx][step][4]);renderQuiz();break;
+ case 'forward':if(upcoming()>=0)task(upcoming());else if(idx<23&&(score(idx+1)<8||review))lesson(idx+1);else if(first()>=0)lesson(first());else progress();break;
+ case 'progress':progress();break;
+ case 'reset':if(confirm('¿Borrar todo tu progreso de esta copia?')){marks=Array(8).fill(0);mistakes.clear();last=-1;page=1;save();pickModule();home();progress()}break;
+ case 'export':{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([serialize()],{type:'application/json'}));a.download='Mi-progreso-MrMars.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);break}
+ case 'copy':try{await navigator.clipboard.writeText(lessons[idx][3]);button.textContent='Copiado'}catch{const sel=getSelection(),r=document.createRange();r.selectNodeContents($('pre code'));sel.removeAllRanges();sel.addRange(r);button.textContent='Código seleccionado'}break;
+ }
+});
+document.addEventListener('keydown',e=>{if(view==='reader'&&!e.target.matches('select,input')){if(e.key==='ArrowRight')go(page+1);if(e.key==='ArrowLeft')go(page-1)}});
+$('#pdf').href=pdf?URL.createObjectURL(new Blob([Uint8Array.from(atob(pdf),c=>c.charCodeAt(0))],{type:'application/pdf'})):'Python-para-todos.pdf';
+const vid=$('video'),trip=$('.trip'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let scheduled=false;
+function refresh(){
+ scheduled=false;
+ const y=trip.getBoundingClientRect().top;
+ const course=$('#curso').getBoundingClientRect().top<innerHeight*.45;
+ const links=$('.links').querySelectorAll('a');
+ links[+course].setAttribute('aria-current','location');links[1-Number(course)].removeAttribute('aria-current');
+ if(vid.duration&&!reduced.matches&&!vid.seeking&&y>-trip.offsetHeight){
+ const t=Math.min(vid.duration-.035,Math.max(0,-y/trip.offsetHeight*vid.duration));
+ if(Math.abs(vid.currentTime-t)>.025)vid.currentTime=t;
+ }
+}
+function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh)}}
+vid.addEventListener('seeked',schedule);window.addEventListener('scroll',schedule,{passive:true});
+home();refresh();
+

@@ -1,0 +1,23 @@
+# Python con Mr.Mars
+
+Curso de Python 3 en español creado por **Mr.Mars**. Incluye 24 lecciones junto a las páginas del libro, 192 preguntas explicadas y 48 retos.
+
+## Cómo estudiar
+
+- **Curso** abre el temario, con búsqueda por tema, código o página.
+- **Repaso** prepara una ronda de diez preguntas sin repetir. En **Repasar fallos** vuelves a practicar las que fallaste hasta acertarlas.
+- **Consola** permite ejecutar ejemplos con un simulador local limitado a las funciones de los retos. La pestaña **Python 3 completo** carga la consola externa de Pyodide bajo demanda y necesita conexión. El tutor local busca fichas ya escritas.
+- **Mi progreso** guarda tus aciertos en el navegador. Usa **Exportar** e **Importar** para trasladarlos de otra web o de la edición anterior. Se conservan las respuestas antiguas, pero al duplicar el número de preguntas cambia el porcentaje.
+- **Curso offline** descarga el ZIP. Extrae los archivos y abre MrMars.html en tu navegador. Para usar la consola nativa completa, abre Consola-MrMars.py con Python 3.
+
+## GitHub Pages
+
+Sube el contenido de esta carpeta a la raíz del repositorio. Deben quedar juntos index.html, los archivos JS, CSS y JSON, el vídeo, la imagen de portada, el libro y el ZIP del curso.
+
+En **Settings → Pages**, elige **Deploy from a branch**, selecciona **main** y **/(root)** y pulsa **Save**. GitHub mostrará la dirección cuando termine de publicar.
+
+Para probar la web en tu equipo, abre una terminal en la carpeta y ejecuta `python3 -m http.server 8080 --bind 127.0.0.1`. Visita <http://127.0.0.1:8080/>. Las páginas del lector se cargan en grupos de siete por HTTP. Para abrir el curso directamente desde un archivo utiliza la edición offline.
+
+## Créditos
+
+Web y ejercicios de Mr.Mars. *Python para todos*, de Raúl González Duque, se distribuye con licencia [CC BY 2.5 España](https://creativecommons.org/licenses/by/2.5/es/). La fotografía de la cubierta del libro es de Ian Chien, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). El PDF se conserva íntegro. El libro utiliza Python 2 y los ejercicios de la web emplean Python 3.

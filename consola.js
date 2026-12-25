@@ -1,0 +1,830 @@
+
+// The same exercise panel runs online and in the standalone reader.
+const drills = [
+ [
+  0,
+  "Añade un tercer mensaje que diga «En órbita» después del despegue.",
+  "Escribe otra llamada a print al final. El texto va entre comillas.",
+  "Base lista\nDespegue\nEn órbita",
+  "print('Base lista')\nprint('Despegue')",
+  "print('Base lista')\nprint('Despegue')\nprint('En órbita')"
+ ],
+ [
+  1,
+  "Cambia el destino para que la nave salude a la Luna.",
+  "Cambia el texto de la variable destino y conserva la llamada a print.",
+  "Hola, Luna",
+  "destino = 'Marte'\nprint('Hola,', destino)",
+  "destino = 'Luna'\nprint('Hola,', destino)"
+ ],
+ [
+  2,
+  "Además de las cajas completas, muestra cuántas muestras quedan sueltas.",
+  "El operador % calcula el resto. Prueba a imprimir carga % 5 en otra línea.",
+  "3\n2",
+  "carga = 17\ncajas = carga // 5\nprint(cajas)",
+  "carga = 17\ncajas = carga // 5\nprint(cajas)\nprint(carga % 5)"
+ ],
+ [
+  3,
+  "Haz que la comparación ignore la diferencia entre mayúsculas y minúsculas.",
+  "Usa clave.lower() para comparar la palabra en minúsculas con 'marte'.",
+  "True",
+  "clave = 'Marte'\nprint(clave == 'marte')",
+  "clave = 'Marte'\nprint(clave.lower() == 'marte')"
+ ],
+ [
+  4,
+  "Muestra la última parada aunque se añadan más destinos.",
+  "El índice -1 representa el último elemento de la lista.",
+  "Marte",
+  "ruta = ['Tierra', 'Luna']\nruta.append('Marte')\nprint(ruta[1])",
+  "ruta = ['Tierra', 'Luna']\nruta.append('Marte')\nprint(ruta[-1])"
+ ],
+ [
+  5,
+  "Añade 12 unidades de agua al diccionario antes de consultarlo.",
+  "Asigna 12 a datos['agua'] antes de llamar a get.",
+  "12",
+  "datos = {'oxígeno': 90}\nprint(datos.get('agua', 0))",
+  "datos = {'oxígeno': 90}\ndatos['agua'] = 12\nprint(datos.get('agua', 0))"
+ ],
+ [
+  6,
+  "Permite volar con un nivel de 20 o más. Mantén nivel = 20.",
+  "Reemplaza la comparación estricta por el operador >=.",
+  "Volar",
+  "nivel = 20\nif nivel > 20:\n    print('Volar')\nelse:\n    print('Cargar')",
+  "nivel = 20\nif nivel >= 20:\n    print('Volar')\nelse:\n    print('Cargar')"
+ ],
+ [
+  7,
+  "Extiende la cuenta atrás desde 5 hasta 0, incluidos ambos extremos.",
+  "range se detiene antes del segundo límite. Usa -1 como límite y como paso.",
+  "5\n4\n3\n2\n1\n0",
+  "for n in range(3, 0, -1):\n    print(n)",
+  "for n in range(5, -1, -1):\n    print(n)"
+ ],
+ [
+  8,
+  "Calcula la distancia de un viaje de cuatro horas a una velocidad de ocho unidades por hora.",
+  "Al llamar a distancia, añade el segundo argumento sin cambiar la definición.",
+  "32",
+  "def distancia(horas, velocidad=5):\n    return horas * velocidad\n\nprint(distancia(4))",
+  "def distancia(horas, velocidad=5):\n    return horas * velocidad\n\nprint(distancia(4, 8))"
+ ],
+ [
+  9,
+  "Crea otra nave llamada Vega y muestra su nombre en lugar de Aurora.",
+  "Usa segunda = Nave(\"Vega\") y consulta el atributo nombre de esa instancia.",
+  "Vega",
+  "class Nave:\n    def __init__(self, nombre):\n        self.nombre = nombre\n\nnave = Nave('Aurora')\nprint(nave.nombre)",
+  "class Nave:\n    def __init__(self, nombre):\n        self.nombre = nombre\n\nnave = Nave('Aurora')\nsegunda = Nave('Vega')\nprint(segunda.nombre)"
+ ],
+ [
+  10,
+  "Convierte la señal a minúsculas y quita los espacios de los extremos.",
+  "Combina strip() y lower() en ese orden.",
+  "listo",
+  "señal = '  listo  '\nlimpia = señal.strip().upper()\nprint(limpia)",
+  "señal = '  listo  '\nlimpia = señal.strip().lower()\nprint(limpia)"
+ ],
+ [
+  11,
+  "Crea una lista con el doble de los números impares en lugar de los pares.",
+  "Un número impar da resto 1 al dividirlo entre 2. Modifica solo el filtro.",
+  "[2, 6]",
+  "datos = [1, 2, 3, 4]\npares = [n * 2 for n in datos if n % 2 == 0]\nprint(pares)",
+  "datos = [1, 2, 3, 4]\npares = [n * 2 for n in datos if n % 2 == 1]\nprint(pares)"
+ ],
+ [
+  12,
+  "Si la conversión falla, devuelve el nivel de reserva de 15.",
+  "Modifica la asignación dentro de except. Conserva el dato de entrada.",
+  "15",
+  "try:\n    nivel = int('alto')\nexcept ValueError:\n    nivel = 0\nprint(nivel)",
+  "try:\n    nivel = int('alto')\nexcept ValueError:\n    nivel = 15\nprint(nivel)"
+ ],
+ [
+  13,
+  "Redondea 3.2 hacia abajo con una función del módulo math.",
+  "math.floor redondea hacia abajo, incluso si el número es negativo.",
+  "3",
+  "import math\nprint(math.ceil(3.2))",
+  "import math\nprint(math.floor(3.2))"
+ ],
+ [
+  14,
+  "Lee un registro de 25 minutos y conserva los 5 minutos extra.",
+  "El texto de StringIO representa el contenido de un archivo.",
+  "30",
+  "from io import StringIO\nwith StringIO('15') as registro:\n    minutos = int(registro.read())\nprint(minutos + 5)",
+  "from io import StringIO\nwith StringIO('25') as registro:\n    minutos = int(registro.read())\nprint(minutos + 5)"
+ ],
+ [
+  15,
+  "Extrae las letras mayúsculas de la señal en orden.",
+  "Usa el rango de caracteres [A-Z] como patrón.",
+  "['A', 'B']",
+  "import re\nseñal = 'A12 B7'\nprint(re.findall(r'\\d+', señal))",
+  "import re\nseñal = 'A12 B7'\nprint(re.findall(r'[A-Z]', señal))"
+ ],
+ [
+  16,
+  "Muestra cuántos bytes ocupa «señal» en UTF-8.",
+  "Aplica len al mensaje codificado. La ñ ocupa dos bytes.",
+  "6",
+  "mensaje = 'señal'\ndatos = mensaje.encode('utf-8')\nprint(datos.decode('utf-8'))",
+  "mensaje = 'señal'\ndatos = mensaje.encode('utf-8')\nprint(len(datos))"
+ ],
+ [
+  17,
+  "Muestra solo la consulta de la URL, sin el signo de interrogación.",
+  "Sustituye el atributo path por query.",
+  "dia=1",
+  "from urllib.parse import urlparse\nurl = urlparse('https://example.org/base?dia=1')\nprint(url.path)",
+  "from urllib.parse import urlparse\nurl = urlparse('https://example.org/base?dia=1')\nprint(url.query)"
+ ],
+ [
+  18,
+  "Simula la comprobación tras join(). Muestra True si el hilo ya no está activo.",
+  "En el navegador usamos un registro simulado. Tras join(), is_alive() devolvería False. Invierte ese valor con not.",
+  "True",
+  "# Simulamos el estado tras t.join()\nactivo = False\nprint(activo)",
+  "# Simulamos el estado tras t.join()\nactivo = False\nprint(not activo)"
+ ],
+ [
+  19,
+  "Guarda también la base Ares en el JSON y recupera solo su nombre.",
+  "Añade la clave base al diccionario original y úsala tras loads.",
+  "Ares",
+  "import json\ntexto = json.dumps({'sol': 8})\nregistro = json.loads(texto)\nprint(registro['sol'])",
+  "import json\ntexto = json.dumps({'sol': 8, 'base': 'Ares'})\nregistro = json.loads(texto)\nprint(registro['base'])"
+ ],
+ [
+  20,
+  "Muestra el segundo campo de la fila que devolvió la consulta.",
+  "Una fila puede leerse como una tupla. La primera columna tiene índice 0.",
+  "Marte",
+  "# Fila recibida de SELECT id, destino\nfila = (7, 'Marte')\nprint(fila[0])",
+  "# Fila recibida de SELECT id, destino\nfila = (7, 'Marte')\nprint(fila[1])"
+ ],
+ [
+  21,
+  "Actualiza la documentación de orbita para que diga «Altura en kilómetros.»",
+  "Cambia el texto entre las comillas triples. Conserva el punto final.",
+  "Altura en kilómetros.",
+  "def orbita():\n    \"\"\"Devuelve la altura en km.\"\"\"\n    return 400\n\nprint(orbita.__doc__)",
+  "def orbita():\n    \"\"\"Altura en kilómetros.\"\"\"\n    return 400\n\nprint(orbita.__doc__)"
+ ],
+ [
+  22,
+  "Corrige el resultado esperado de la prueba sin cambiar la suma.",
+  "assertEqual compara el cálculo con el segundo argumento. Si coinciden, se imprime el mensaje.",
+  "Prueba superada",
+  "import unittest\nprueba = unittest.TestCase()\ntry:\n    prueba.assertEqual(2 + 3, 6)\n    print('Prueba superada')\nexcept AssertionError:\n    print('Revisa la suma')",
+  "import unittest\nprueba = unittest.TestCase()\ntry:\n    prueba.assertEqual(2 + 3, 5)\n    print('Prueba superada')\nexcept AssertionError:\n    print('Revisa la suma')"
+ ],
+ [
+  23,
+  "Cambia el mensaje de inicio a «Rumbo a Marte» y ejecuta el programa.",
+  "Edita la cadena dentro de iniciar. El bloque principal llama a esa función.",
+  "Rumbo a Marte",
+  "def iniciar():\n    print('En órbita')\n\nif __name__ == '__main__':\n    iniciar()",
+  "def iniciar():\n    print('Rumbo a Marte')\n\nif __name__ == '__main__':\n    iniciar()"
+ ],
+ [
+  24,
+  "Imprime las tres fases en una línea separadas por flechas.",
+  "El parámetro sep indica qué va entre los argumentos de print.",
+  "Base → Órbita → Marte",
+  "print('Base', 'Órbita', 'Marte', sep=' ')",
+  "print('Base', 'Órbita', 'Marte', sep=' → ')"
+ ],
+ [
+  25,
+  "Forma un saludo que incluya la variable piloto.",
+  "Pon una f justo antes de la comilla inicial para interpolar el nombre.",
+  "Hola, Ada",
+  "piloto = 'Ada'\nprint('Hola, {piloto}')",
+  "piloto = 'Ada'\nprint(f'Hola, {piloto}')"
+ ],
+ [
+  26,
+  "Convierte 137 minutos en horas y minutos usando dos operadores.",
+  "Obtén las horas con // y los minutos que sobran con %.",
+  "2 h 17 min",
+  "total = 137\nhoras = total / 60\nminutos = total\nprint(horas, 'h', minutos, 'min')",
+  "total = 137\nhoras = total // 60\nminutos = total % 60\nprint(horas, 'h', minutos, 'min')"
+ ],
+ [
+  27,
+  "Exige que haya luz y que la puerta esté cerrada para salir.",
+  "and exige las dos condiciones. or admite que solo se cumpla una.",
+  "False",
+  "luz = True\ncerrada = False\nprint(luz or cerrada)",
+  "luz = True\ncerrada = False\nprint(luz and cerrada)"
+ ],
+ [
+  28,
+  "Extrae las dos paradas centrales con un corte de lista.",
+  "El límite derecho de un corte no se incluye.",
+  "['Luna', 'Marte']",
+  "ruta = ['Tierra', 'Luna', 'Marte', 'Fobos']\nprint(ruta[0:2])",
+  "ruta = ['Tierra', 'Luna', 'Marte', 'Fobos']\nprint(ruta[1:3])"
+ ],
+ [
+  29,
+  "Suma tres muestras a la cantidad ya guardada sin borrar las anteriores.",
+  "Usa += sobre el valor de la clave roca.",
+  "7",
+  "caja = {'roca': 4}\ncaja['roca'] = 3\nprint(caja['roca'])",
+  "caja = {'roca': 4}\ncaja['roca'] += 3\nprint(caja['roca'])"
+ ],
+ [
+  30,
+  "Incluye los extremos del intervalo seguro de 10 a 25 grados.",
+  "Puedes encadenar dos comparaciones con <=.",
+  "Seguro",
+  "t = 25\nif 10 < t < 25:\n    print('Seguro')\nelse:\n    print('Alerta')",
+  "t = 25\nif 10 <= t <= 25:\n    print('Seguro')\nelse:\n    print('Alerta')"
+ ],
+ [
+  31,
+  "Suma las tres distancias en el bucle y muestra el total al final.",
+  "Acumula la distancia actual en total en vez de reemplazarlo.",
+  "18",
+  "total = 0\nfor km in [4, 6, 8]:\n    total = km\nprint(total)",
+  "total = 0\nfor km in [4, 6, 8]:\n    total += km\nprint(total)"
+ ],
+ [
+  32,
+  "Devuelve la media de dos medidas.",
+  "Suma primero con paréntesis y divide el resultado entre dos.",
+  "9.0",
+  "def media(a, b):\n    return a + b / 2\n\nprint(media(8, 10))",
+  "def media(a, b):\n    return (a + b) / 2\n\nprint(media(8, 10))"
+ ],
+ [
+  33,
+  "Cada llamada a avanzar debe sumar dos kilómetros al recorrido de ese vehículo.",
+  "Incrementa self.km dentro del método. Dos llamadas deben sumar cuatro.",
+  "4",
+  "class Rover:\n    def __init__(self):\n        self.km = 0\n    def avanzar(self):\n        self.km = 2\nr = Rover()\nr.avanzar()\nr.avanzar()\nprint(r.km)",
+  "class Rover:\n    def __init__(self):\n        self.km = 0\n    def avanzar(self):\n        self.km += 2\nr = Rover()\nr.avanzar()\nr.avanzar()\nprint(r.km)"
+ ],
+ [
+  34,
+  "Separa la ruta por comas y vuelve a unirla con barras rodeadas de espacios.",
+  "Aplica split a ruta y usa la cadena separadora con join.",
+  "Base / Luna / Marte",
+  "ruta = 'Base,Luna,Marte'\npartes = ruta.split()\nprint(''.join(partes))",
+  "ruta = 'Base,Luna,Marte'\npartes = ruta.split(',')\nprint(' / '.join(partes))"
+ ],
+ [
+  35,
+  "Obtén los cuadrados de las lecturas positivas.",
+  "Cambia la expresión de salida y añade un filtro al final de la comprensión.",
+  "[4, 9]",
+  "datos = [-1, 0, 2, 3]\nprint([n for n in datos])",
+  "datos = [-1, 0, 2, 3]\nprint([n ** 2 for n in datos if n > 0])"
+ ],
+ [
+  36,
+  "Prueba la función con cero mediciones y captura la división por cero para mostrar «Sin datos».",
+  "Usa la excepción específica ZeroDivisionError.",
+  "Sin datos",
+  "def media(total, n):\n    try:\n        return total / n\n    except ValueError:\n        return 'Sin datos'\n\nprint(media(18, 2))",
+  "def media(total, n):\n    try:\n        return total / n\n    except ZeroDivisionError:\n        return 'Sin datos'\n\nprint(media(18, 0))"
+ ],
+ [
+  37,
+  "Calcula la longitud de la diagonal de un rectángulo de lados 3 y 4.",
+  "math.hypot recibe las dos longitudes y aplica el teorema de Pitágoras.",
+  "5.0",
+  "import math\nx, y = 3, 4\nprint(x + y)",
+  "import math\nx, y = 3, 4\nprint(math.hypot(x, y))"
+ ],
+ [
+  38,
+  "Calcula la suma de las tres lecturas del archivo en memoria.",
+  "Recorre las líneas y convierte cada una a int antes de sumarlas.",
+  "21",
+  "from io import StringIO\nwith StringIO('5\\n7\\n9') as f:\n    print(int(f.readline()))",
+  "from io import StringIO\nwith StringIO('5\\n7\\n9') as f:\n    print(sum(int(linea) for linea in f))"
+ ],
+ [
+  39,
+  "Recupera solo los códigos que empiezan por M y tienen dos dígitos completos.",
+  "Usa M seguido de dos dígitos con {2} y un límite de palabra a cada lado.",
+  "['M12', 'M04']",
+  "import re\ntexto = 'M12 X10 M4 M04 M123'\nprint(re.findall(r'M\\d+', texto))",
+  "import re\ntexto = 'M12 X10 M4 M04 M123'\nprint(re.findall(r'\\bM\\d{2}\\b', texto))"
+ ],
+ [
+  40,
+  "Separa los dos campos del mensaje después de decodificar los bytes.",
+  "Usa split con la barra vertical como separador.",
+  "['rover', 'OK']",
+  "paquete = b'rover|OK'\ntexto = paquete.decode('utf-8')\nprint(texto)",
+  "paquete = b'rover|OK'\ntexto = paquete.decode('utf-8')\nprint(texto.split('|'))"
+ ],
+ [
+  41,
+  "Extrae el valor de sol de la consulta.",
+  "parse_qs entrega listas por clave. Accede al primer elemento de sol.",
+  "42",
+  "from urllib.parse import parse_qs\nparams = parse_qs('sol=42&base=A')\nprint(params)",
+  "from urllib.parse import parse_qs\nparams = parse_qs('sol=42&base=A')\nprint(params['sol'][0])"
+ ],
+ [
+  42,
+  "En este registro simulado, enumera solo los hilos que siguen activos.",
+  "Recorre los pares de items() y filtra por el segundo valor.",
+  "['cámara']",
+  "activos = {'radio': False, 'cámara': True}\nprint(list(activos))",
+  "activos = {'radio': False, 'cámara': True}\nprint([k for k, v in activos.items() if v])"
+ ],
+ [
+  43,
+  "Muestra el segundo valor de la lista de temperaturas del JSON.",
+  "Busca la clave temp y luego utiliza el índice 1.",
+  "-12",
+  "import json\ndatos = json.loads('{\"temp\":[-15,-12]}')\nprint(datos)",
+  "import json\ndatos = json.loads('{\"temp\":[-15,-12]}')\nprint(datos['temp'][1])"
+ ],
+ [
+  44,
+  "A partir de las filas de una consulta, suma solo las muestras de Ares.",
+  "Desempaqueta cada fila en base y cantidad. Filtra por base antes de sumar.",
+  "9",
+  "filas = [('Ares', 4), ('Luna', 6), ('Ares', 5)]\nprint(len(filas))",
+  "filas = [('Ares', 4), ('Luna', 6), ('Ares', 5)]\nprint(sum(n for base, n in filas if base == 'Ares'))"
+ ],
+ [
+  45,
+  "Muestra la primera línea de la documentación sin incluir el ejemplo.",
+  "Separa las líneas con splitlines() y elige la primera.",
+  "Devuelve el doble.",
+  "def doble(x):\n    '''Devuelve el doble.\n    Ejemplo: doble(3) devuelve 6.\n    '''\n    return x * 2\n\nprint(doble.__doc__)",
+  "def doble(x):\n    '''Devuelve el doble.\n    Ejemplo: doble(3) devuelve 6.\n    '''\n    return x * 2\n\nprint(doble.__doc__.splitlines()[0])"
+ ],
+ [
+  46,
+  "Completa el segundo caso con la salida correcta para pasar ambas pruebas.",
+  "El bucle compara el doble de cada entrada con la salida indicada.",
+  "2 pruebas correctas",
+  "casos = [(2, 4), (3, 5)]\naciertos = 0\nfor dato, esperado in casos:\n    if dato * 2 == esperado:\n        aciertos += 1\nprint(aciertos, 'pruebas correctas')",
+  "casos = [(2, 4), (3, 6)]\naciertos = 0\nfor dato, esperado in casos:\n    if dato * 2 == esperado:\n        aciertos += 1\nprint(aciertos, 'pruebas correctas')"
+ ],
+ [
+  47,
+  "Separa el saludo de la impresión para que otra persona pueda reutilizar la función y su resultado.",
+  "Devuelve la cadena usando return. La llamada a print ya está fuera de la función.",
+  "Hola, Marte",
+  "def saludo(nombre):\n    print('Hola, ' + nombre)\n\nprint(saludo('Marte'))",
+  "def saludo(nombre):\n    return 'Hola, ' + nombre\n\nprint(saludo('Marte'))"
+ ]
+]
+const drafts = new Map()
+// Nearest-neighbour lookup over short, curated examples. Never run imported data.
+const topicTerms = [
+ "intérprete ejecutar instrucciones print imprimir mostrar pantalla consola",
+ "variables variable valor asignar nombre guardar programa archivo py",
+ "resto módulo dividir división entera operador aritmética números operadores",
+ "comparar igualdad booleanos booleano true false comillas comparar cadenas",
+ "lista listas tupla tuplas índice índices cortes append elemento posición",
+ "diccionario diccionarios clave claves valor valores get items",
+ "condición condiciones if elif else condicional condicionales comparación",
+ "bucle bucles ciclos ciclo repetir iterar range for while contador",
+ "función funciones parámetro parámetros argumentos argumento def return devolver",
+ "clases clase instancia instancias objeto objetos atributo atributos self método",
+ "cadena cadenas string lower upper strip split join texto espacios mayúsculas minúsculas",
+ "comprensión comprensiones filtrar recorrer lista filtro",
+ "excepción excepciones capturar controlar errores try except finally",
+ "import importación importar biblioteca módulos paquetes math",
+ "archivo archivos fichero leer escribir abrir open read with stringio",
+ "expresión regular expresiones regulares patrón patrones regex findall",
+ "socket sockets mensaje bytes codificar decodificar utf8 encode decode",
+ "url direcciones internet ruta consulta query urlparse",
+ "hilo hilos sincronizar thread join concurrencia tareas",
+ "json serializar serialización loads dumps convertir",
+ "sqlite sql bases datos consultar fila filas select columna",
+ "documentar documentación docstring doc",
+ "pruebas prueba unitarias casos comprobar unittest test assert",
+ "compartir distribuir empaquetar programa instalar main"
+]
+const notes = [
+ ["Python lenguaje", "Python es un lenguaje de programación. Su intérprete ejecuta instrucciones como print('Hola'). En este curso los ejemplos se ejecutan con Python 3.",0],
+ ["lista listas", "Una lista agrupa elementos en orden y permite modificarlos. Si ruta = ['Luna', 'Marte'], ruta[0] devuelve 'Luna'. Puedes añadir otro destino con ruta.append('Fobos').",4],
+ ["diccionario diccionarios", "Un diccionario asocia cada clave con un valor. Prueba datos = {'agua': 12} y luego print(datos['agua']). Verás 12. Con datos.get('roca', 0) obtienes 0 si la clave falta.",5],
+ ["función funciones definir", "Una función reúne instrucciones bajo un nombre. Escribe def doble(n): y en la siguiente línea, con sangría, return n * 2. Al llamar a doble(5) obtienes 10.",8],
+ ["bucle bucles ciclo ciclos repetir", "Un bucle repite instrucciones. Usa for para recorrer valores y while para repetir mientras una condición siga siendo verdadera. Prueba for i in range(3): con print(i) en la siguiente línea con sangría.",7],
+ ["¿Cómo uso print para imprimir en Python?", "Escribe print('Marte') para mostrar texto. Sin las comillas, Python buscaría una variable llamada Marte. Para mostrar varios valores, sepáralos con comas.",0],
+ ["¿Qué diferencia hay entre = y ==? asignación igualdad comparar", "Con destino = 'Marte' guardas un valor. Con destino == 'Marte' preguntas si coincide y obtienes True o False.",3],
+ ["¿Cómo funciona range en un bucle for? cuenta atrás paso", "range(inicio, límite, paso) deja fuera el límite. Por ejemplo, list(range(4, 1, -1)) da [4, 3, 2]. Para llegar a cero al bajar, pon -1 como límite.",7],
+ ["¿Qué es el resto % y la división entera //?", "Si tienes 11 rocas en grupos de 4, formas 2 grupos completos y sobran 3 rocas. Python lo expresa como 11 // 4 y 11 % 4.",2],
+ ["¿Cómo funciona una variable? definir variables","Una variable asocia un nombre a un valor. Prueba km = 5, luego km = km + 2 y por último print(km). El nuevo valor será 7.",1],
+ ["¿Cómo usar return en una función? devolver resultado", "return entrega un valor al código que llamó a la función y termina esa llamada. Si omites return, la función devuelve None aunque hayas usado print para mostrar algo.",8],
+ ["¿Cómo añadir elementos a una lista? append agregar insertar", "Con ruta = ['Luna'] y luego ruta.append('Marte'), la lista pasa a tener dos destinos. append cambia la lista y devuelve None. Evita asignar su resultado a ruta.",4],
+ ["¿Cómo leer el último elemento de una lista? índice negativo", "El índice 0 indica el primero y -1 indica el último. Si la lista puede estar vacía, comprueba primero if ruta: antes de consultar ruta[-1].",4],
+ ["SyntaxError sintaxis paréntesis comillas dos puntos", "Comprueba los paréntesis, las comillas y los dos puntos al final de if, for, def o class. Mira también la línea anterior a la flecha del error.",6],
+ ["IndentationError TabError sangría espacios indentación tabuladores", "Tras los dos puntos de un bloque, desplaza su contenido cuatro espacios hacia la derecha. Alinea else con if y evita mezclar espacios y tabuladores.",6],
+ ["NameError undefined no definido is not defined", "Comprueba que has ejecutado la asignación antes de usar el nombre. Revisa las mayúsculas. Python distingue entre base y Base. Si querías mostrar texto, usa comillas.",1],
+ ["TypeError unsupported operand mezclar tipos concatenar str int", "Mira qué tipos estás combinando con type(). Para sumar '2' y 3 usa int('2') + 3. Para construir un texto usa 'Sol ' + str(3).",2],
+ ["ValueError invalid literal convertir int", "int('alto') no representa un entero. Comprueba el dato antes de convertirlo o captura ValueError con try y except para definir una alternativa.",12],
+ ["IndexError list index out of range índice fuera rango", "Una lista con tres elementos usa los índices 0, 1 y 2. Mira len(ruta) y comprueba que la posición existe antes de acceder.",4],
+ ["KeyError clave inexistente falta diccionario", "Si la clave puede faltar, datos.get('agua', 0) devuelve cero en ese caso. Revisa también la escritura exacta de la clave.",5],
+ ["ZeroDivisionError division by zero dividir por cero", "Comprueba que el divisor sea distinto de cero antes de calcular el cociente, por ejemplo con if cantidad != 0: y la división dentro del bloque.",12],
+ ["AttributeError atributo método", "Comprueba el tipo del objeto con type() y el nombre del método. Por ejemplo, upper() se aplica a una cadena y append() a una lista.",9],
+ ["¿Cómo pruebo el código en la consola? pegar ejecutar editor","Pulsa «Ejecutar» en la vista rápida. Para Python 3 completo, pulsa «Copiar comando», pega junto a >>> y pulsa Intro. El comando usa exec para ejecutar tu borrador en un solo paso. Comprueba siempre qué código vas a ejecutar.",1],
+ ["¿Qué diferencia hay entre lista y tupla? mutable inmutable", "Puedes cambiar una lista después de crearla. En una tupla no puedes sustituir sus elementos. Usa una lista para una ruta que crece y una tupla para un par fijo de coordenadas.",4]
+]
+const exampleModel={format:'mars-knn-1',examples:[
+ {question:'¿Qué es un año marciano?',answer:'Un año marciano dura unos 687 días terrestres. Prueba a calcular 687 * 2 en la consola.',lesson:3},
+ {question:'¿Cuántas lunas tiene Marte?',answer:"Tiene dos, Fobos y Deimos. Prueba lunas = ['Fobos', 'Deimos'] y después print(len(lunas)).",lesson:5}
+]}
+let imported = []
+function lookupTutor(lessons,query){
+ const words=str=>[...new Set((str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9_]+|==|\/\/|%|=/g)||[])
+  .filter(w=>!('a al algo como con cual cuando da de del el en es esta esto este existe funciona hacer hago hay la las lo los me mi mis no o para por puedo uso usos utilizar que se si sin sobre son tengo tu un una unos usar usa y ayuda explica explicame error errores quiero sirve sale puedes decir significa'.split(' ').includes(w))))]
+ const items=[...imported,...notes,...lessons.map(([title,,body],i)=>[title+' '+topicTerms[i],body,i])]
+ const rows=items.map(([q])=>words(q))
+ const frequency=new Map()
+ for(const row of rows)for(const w of row)frequency.set(w,(frequency.get(w)||0)+1)
+ const terms=words(query)
+ if(terms.length>1&&terms.includes('python'))terms.splice(terms.indexOf('python'),1)
+ const weight=w=>Math.log((items.length+1)/(1+(frequency.get(w)||0)))+1
+ const norm=row=>Math.sqrt(row.reduce((n,w)=>n+weight(w)**2,0))||1
+ const vector=norm(terms)
+ let best=.14,match=null
+ rows.forEach((row,i)=>{
+  const common=row.filter(w=>terms.includes(w))
+  const score=common.reduce((n,w)=>n+weight(w)**2,0)/(norm(row)*vector)
+  const exact=common.some(w=>w.endsWith('error'))
+  const affinity=exact?2+score:score
+  if(affinity>best){best=affinity;match=items[i]}
+ })
+ return match
+}
+function setupTutor(root,lessons,current,download){
+ const get=s=>root.querySelector(s),box=get('.mentor'),q=get('#tutor-query')
+ const output=get('.mentor-output'), label=get('.mentor-label')
+ const show=(text,i)=>{
+  output.textContent=text
+  label.textContent=Number.isInteger(i)?'Lección '+(i+1)+' · '+lessons[i][0]+' · Pág. '+lessons[i][1]:'Tutor local'
+ }
+ function ask(){
+  const key=q.value.trim()
+  if(!key)return q.focus()
+  const i=current()%24
+  if(/^(pista|ayuda|dame una pista|reto|otra pista)\W*$/i.test(key))return current()===48?show('Prueba print(2 + 3) y pulsa Ejecutar. Para recibir una pista de un reto, elige Guiado o Desafío.'):show(drills[current()][2],i)
+  const hit=lookupTutor(lessons,key)
+  if(hit)show(hit[1],hit[2])
+  else show('No encontré una explicación para esa consulta. Prueba con un tema como «diccionarios», el nombre del error o «pista» para tu reto.')
+ }
+ get('.mentor-form').onsubmit=e=>{e.preventDefault();ask()}
+ get('.jump-tutor').onclick=()=>{
+  box.open=true
+  box.scrollIntoView({block:'center'})
+  q.focus({preventScroll:true})
+ }
+ get('.ask-hint').onclick=()=>show(drills[current()][2],current()%24)
+ get('.ask-topic').onclick=()=>show(lessons[current()%24][2],current()%24)
+ get('.ask-example').onclick=()=>{
+  const i=current()%24
+  show(lessons[i][3]+'\n\n'+lessons[i][7],i)
+ }
+ const info=get('.model-info'),reset=get('.model-reset'),file=get('.model-file')
+ function describe(){
+  info.textContent=imported.length?imported.length+' ejemplos propios activos en esta pestaña.':'Solo se usan las fichas del curso.'
+  reset.hidden=!imported.length
+ }
+ describe()
+ reset.onclick=()=>{imported=[];describe();q.value='';show('Modelo adicional retirado.')}
+ get('.model-sample').onclick=()=>download(JSON.stringify(exampleModel,null,2),'Modelo-MrMars.json')
+ file.onchange=async()=>{
+  const f=file.files[0];file.value=''
+  if(!f)return
+  try{
+   if(f.size>131072)throw Error()
+   const data=JSON.parse(await f.text())
+   if(data?.format!=='mars-knn-1'||!Array.isArray(data.examples)||!data.examples.length||data.examples.length>100)throw Error()
+   const valid=(v,n)=>typeof v==='string'&&v.trim().length>0&&v.length<=n
+   const rows=data.examples.map(r=>{
+    if(!valid(r.question,180)||!valid(r.answer,900)||!Number.isInteger(r.lesson)||r.lesson<1||r.lesson>24)throw Error()
+    return [r.question,r.answer,r.lesson-1]
+   })
+   imported=rows;describe();show('Modelo cargado. Prueba una de sus preguntas.')
+  }catch{info.textContent='Archivo no válido. Usa la plantilla JSON con 1 a 100 ejemplos y hasta 128 KB. Se mantiene la selección anterior.'}
+ }
+ return ()=>{q.value='';show('Pregunta por un tema de Python o escribe el nombre de un error. Por ejemplo, «¿Cómo funciona range?»')}
+}
+
+
+const url = "https://pyodide.org/en/stable/console.html"
+function mountPractice(root, lessons, initial, localFile = "") {
+  const local = Boolean(localFile)
+  const find = sel => root.querySelector(sel)
+  const editorPane = `
+    <div class="workbench">
+     <section class="exercise-pane">
+      <label class="lab-label" for="exercisePick">Elige una práctica</label>
+      <select id="exercisePick" aria-label="Elige una práctica"></select>
+      <div class="stages"><button class="guided">01 · Guiado</button><button class="extra">02 · Desafío</button><button class="free">Libre</button></div>
+      <div class="lab-tools"><strong class="lesson-ref"></strong><button class="jump-tutor">Consultar al tutor ↓</button></div><p class="challenge"></p>
+      <div class="lab-tools"><label for="draft">Código editable</label><button class="restore-code">Restaurar ejemplo</button></div>
+      <div class="code-frame"><pre class="line-gutter" aria-hidden="true"></pre><textarea id="draft" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" maxlength="8000" aria-label="Código de Python"></textarea></div><div class="code-foot"><span class="cursor-pos"></span><span>Ctrl / ⌘ + Intro</span></div>
+      <div class="buffer-actions"><button class="play-run" title="Ctrl o ⌘ + Intro"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>Ejecutar</button><button class="copy-shell">Copiar comando</button><button class="save-code">Guardar .py</button></div>
+      <p class="copy-msg" role="status"></p>
+      <textarea class="fallback-copy" aria-label="Comando para copiar" rows="2" readonly hidden></textarea>
+      <div class="lab-help"><details><summary>Pista</summary><p class="hint-msg"></p></details><details><summary>Resultado esperado</summary><pre class="goal-msg"></pre></details><details><summary>Solución</summary><pre class="solution-msg"></pre></details></div>
+      <details class="check-output"><summary>Comprobar mi resultado</summary>
+       <label for="result-text">Pega solo la salida de tu programa, sin &gt;&gt;&gt;.</label>
+       <textarea id="result-text" maxlength="2000" rows="2" spellcheck="false"></textarea>
+       <button class="check-now">Comparar salida</button><p class="checked-msg" role="status"></p></details>
+     </section>`
+  const mentor=`<details class="mentor">
+       <summary>Tutor local <span>Ayuda de Python 3</span></summary>
+       <div class="mentor-inner">
+        <form class="mentor-form" autocomplete="off"><input type="text" maxlength="240" id="tutor-query" aria-label="Pregunta al tutor" placeholder="¿Cómo funciona range?"><button>Consultar</button></form>
+        <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button></div>
+        <div role="status"><strong class="mentor-label"></strong><p class="mentor-output"></p></div>
+        <details class="model"><summary>Usar mi propio modelo de consulta</summary>
+        <p>Este tutor busca la ficha más parecida a tu pregunta con un modelo de vecinos cercanos. Funciona en tu navegador y usa respuestas escritas de antemano.</p>
+        <p>Puedes añadir un modelo JSON de ejemplos siguiendo la plantilla. Admite hasta 100 pares de pregunta y respuesta, con su número de lección. El archivo se queda en esta pestaña. No admite modelos generativos.</p>
+        <div class="quick-ask"><button class="model-sample">Descargar plantilla</button><button class="model-load">Abrir JSON</button><input type="file" accept=".json,application/json" class="model-file" hidden><button class="model-reset" hidden>Retirar modelo</button></div>
+        <p class="model-info" role="status"></p></details>
+       </div></details>`
+  const quick=`<div class="console-tabs"><button class="quick-tab" aria-pressed="true">Salida</button><button class="full-tab" aria-pressed="false">Python 3 completo</button><button class="wide" title="Ampliar panel" aria-label="Ampliar panel" aria-pressed="false">⛶</button></div>
+      <section class="quick-view">
+       <div class="run-window">
+        <div class="run-header"><span class="run-state">Listo</span><button class="copy-out">Copiar</button><button class="clear-out">Limpiar</button></div>
+        <pre class="run-log" tabindex="0" aria-label="Salida del programa"></pre>
+        <form class="stdin" hidden autocomplete="off"><label for="entry"></label><div><span>&gt;</span><input id="entry" maxlength="400" spellcheck="false"><button>Enviar</button></div></form>
+        <div class="run-bottom"><span>Vista rápida · Python básico</span><button class="stop-run" hidden>Detener</button></div>
+       </div>
+       <div class="verdict" role="status"></div>
+       <div class="verdict-actions"><button class="locate" hidden>Ir a la línea</button><button class="fix-help" hidden>Ver pista</button></div>
+       <p class="run-note">La vista rápida simula el Python de los retos en tu dispositivo. Para otros programas usa <strong>Python 3 completo</strong>.</p>
+      </section>
+      <section class="full-view" hidden>`
+  root.innerHTML=editorPane+'<section class="terminal-pane">'+quick+(local?`
+      <div class="local-help"><h3>Python 3 sin conexión</h3>
+      <p>Para usar el intérprete completo necesitas Python 3 instalado en tu ordenador.</p>
+      <ol><li>Abre <strong>Consola-MrMars.py</strong> del ZIP con IDLE y pulsa F5.</li>
+      <li class="free-native">Elige L para abrir la consola libre.</li><li class="guided-native">Selecciona la práctica <strong class="local-id"></strong>. La consola ejecuta el ejemplo y conserva sus variables.</li>
+      <li>Pulsa «Copiar comando», pégalo junto a <code>&gt;&gt;&gt;</code> y pulsa Intro.</li></ol>
+      <button class="download-shell">Descargar consola .py</button>
+      <p>También puedes usar <code>python3 Consola-MrMars.py</code> en una terminal o <code>py Consola-MrMars.py</code> en Windows. Ejecuta solo código de confianza.</p></div>`:`
+      <div class="lab-tools"><strong>Python 3 · Pyodide</strong><button class="restart">Reiniciar consola</button></div>
+      <p>Escribe junto a <code>&gt;&gt;&gt;</code>. Para usar el editor, pulsa «Copiar comando», pega aquí y pulsa Intro.</p>
+      <div class="terminal"></div>
+      <div class="lab-foot"><span>Usa ↑ y ↓ para recuperar comandos.</span><a target="_blank" rel="noopener noreferrer">Abrir en otra pestaña ↗</a></div>`)+
+      '</section>'+mentor+'</section></div>'
+
+  const select=find('#exercisePick'),editor=find('#draft'),feedback=find('.copy-msg'),fallback=find('.fallback-copy')
+  for(const [idx] of drills.slice(0,24))select.add(new Option(String(idx+1).padStart(2,'0')+'. '+lessons[idx][0],String(idx)))
+  const panel=find('.terminal-pane'),log=find('.run-log'),entry=find('#entry'),notice=find('.verdict')
+  const board=find('.workbench'),state=find('.run-state'),inputBox=find('.stdin')
+  const numbers=find('.line-gutter'),runButton=find('.play-run')
+  let pending=null,objectURL,timeoutId,inputs=[],errorLine=0
+  function groupView(full){
+    find('.quick-tab').setAttribute('aria-pressed',String(!full))
+    find('.full-tab').setAttribute('aria-pressed',String(full))
+    find('.quick-view').hidden=full
+    find('.full-view').hidden=!full
+    if(full&&!local&&!find('.terminal iframe'))connect()
+  }
+  function reveal(){
+    if(window.innerWidth<=860)panel.scrollIntoView({block:'start'})
+  }
+  find('.quick-tab').onclick=()=>groupView(false)
+  find('.full-tab').onclick=()=>groupView(true)
+  function wide(enlarge){
+    board.classList.toggle('max-console',enlarge)
+    const b=find('.wide')
+    b.setAttribute('aria-pressed',String(enlarge))
+    b.title=enlarge?'Volver al editor':'Ampliar panel'
+    b.setAttribute('aria-label',b.title)
+    b.textContent=enlarge?'↙ Editor':'⛶'
+    root.closest('dialog')?.scrollTo(0,0)
+  }
+  find('.wide').onclick=()=>wide(!board.classList.contains('max-console'))
+  function updateLines(){
+    const count=editor.value.split('\n').length
+    numbers.textContent=Array.from({length:count},(_,i)=>i+1).join('\n')
+    numbers.scrollTop=editor.scrollTop
+    find('.cursor-pos').textContent=count+(count===1?' línea':' líneas')
+  }
+  editor.onscroll=()=>numbers.scrollTop=editor.scrollTop
+  function done(){
+    clearTimeout(timeoutId)
+    pending?.terminate()
+    pending=null
+    if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}
+    inputBox.hidden=true
+    find('.stop-run').hidden=true
+    runButton.disabled=false
+  }
+  function message(status,text,tone=''){
+    state.textContent=status
+    notice.textContent=text
+    find('.quick-view').dataset.tone=tone
+  }
+  function wipe(){
+    done()
+    log.textContent=''
+    find('.copy-out').disabled=true
+    find('.copy-out').textContent='Copiar'
+    find('.locate').hidden=find('.fix-help').hidden=true
+    inputs=[];errorLine=0
+    message('Listo','')
+  }
+  find('.clear-out').onclick=wipe
+  find('.stop-run').onclick=()=>{done();message('Detenido','Puedes editar el programa y volver a probarlo.')}
+  find('.copy-out').onclick=async()=>{
+    try{await navigator.clipboard.writeText(log.textContent);find('.copy-out').textContent='Copiado'}
+    catch{
+      const range=document.createRange()
+      range.selectNodeContents(log)
+      window.getSelection().removeAllRanges();window.getSelection().addRange(range)
+      find('.copy-out').textContent='Seleccionado'
+    }
+  }
+  find('.locate').onclick=()=>{
+    wide(false)
+    const lines=editor.value.split('\n'),pos=Math.max(0,Math.min(lines.length-1,errorLine-1))
+    const offset=lines.slice(0,pos).reduce((a,s)=>a+s.length+1,0)
+    editor.focus()
+    editor.setSelectionRange(offset,offset+lines[pos].length)
+    editor.scrollTop=Math.max(0,(pos-1)*parseFloat(getComputedStyle(editor).lineHeight))
+    editor.scrollIntoView({block:'center'})
+  }
+  find('.fix-help').onclick=()=>{
+    const box=find('.mentor')
+    box.open=true
+    find('.ask-hint').click()
+    box.scrollIntoView({block:'center'})
+  }
+  function receive({output,error}){
+    done()
+    log.textContent=output
+    find('.copy-out').disabled=!output
+    if(error?.kind==='input'){
+      if(inputs.length>=25){message('Límite','Usa Python 3 completo para más de 25 entradas.','warn');return}
+      inputBox.hidden=false;find('.stop-run').hidden=false
+      inputBox.querySelector('label').textContent=error.message||'Introduce un valor'
+      entry.value=''
+      message('Esperando datos','')
+      entry.focus()
+    }else if(error){
+      errorLine=error.line
+      find('.locate').hidden=!errorLine
+      find('.locate').textContent='Ir a la línea '+errorLine
+      message(error.kind,error.message,'warn')
+      log.textContent+=(output&&!output.endsWith('\n')?'\n':'')+(errorLine?'Línea '+errorLine+' · ':'')+error.kind
+    }else if(selected()===48){
+      message(output?'Ejecutado':'Sin salida',output?'':'Usa print() para mostrar un valor.')
+    }else{
+      const target=drills[selected()][3].replace(/\n+$/,'')
+      const result=output.replace(/\n+$/,'')
+      if(result===target)message('Salida correcta','¡Coincide con el resultado esperado!','ok')
+      else if(!output)message('Sin salida','Usa print() para mostrar un valor.')
+      else{
+       const a=result.split('\n'),b=target.split('\n')
+       const i=b.findIndex((s,n)=>s!==a[n])
+       message('Ejecutado',i<0?'El reto espera menos líneas de salida.':'La salida difiere del objetivo en la línea '+(i+1)+'.')
+       find('.fix-help').hidden=false
+      }
+    }
+    log.scrollTop=0
+  }
+  function execute(){
+    done()
+    message('Ejecutando…','')
+    find('.stop-run').hidden=false
+    runButton.disabled=true
+    const failed=()=>{done();message('Sin vista rápida','Usa Python 3 completo para probar el programa.','warn')}
+    try{
+      if(local)objectURL=URL.createObjectURL(new Blob([root.ownerDocument.querySelector('#worker-source').textContent],{type:'text/javascript'}))
+      const worker=new Worker(local?objectURL:'./practica-worker.js')
+      pending=worker
+      worker.onmessage=e=>{if(worker===pending)receive(e.data)}
+      worker.onerror=()=>{if(worker===pending)failed()}
+      timeoutId=setTimeout(()=>{if(worker===pending){done();message('Detenido','Se agotó el tiempo de ejecución. Revisa los bucles.','warn')}},4500)
+      worker.postMessage({source:editor.value,inputs})
+    }catch{failed()}
+  }
+  inputBox.onsubmit=e=>{
+    e.preventDefault()
+    inputs.push(entry.value)
+    execute()
+  }
+  runButton.onclick=()=>{
+    wipe()
+    groupView(false)
+    reveal()
+    if(!editor.value.trim()){message('Sin código','Escribe una instrucción antes de ejecutar.');return}
+    execute()
+  }
+
+
+  let level=0
+  const selected=()=>level===2?48:Number(select.value)+level*24
+  const resetTutor=setupTutor(root,lessons,selected,download)
+  find('.model-load').onclick=()=>find('.model-file').click()
+  find('.guided').onclick=()=>{if(level!==0){level=0;loadExercise()}}
+  find('.extra').onclick=()=>{if(level!==1){level=1;loadExercise()}}
+  find('.free').onclick=()=>{if(level!==2){level=2;loadExercise();editor.focus()}}
+  find('.check-now').onclick=()=>{
+   const norm=s=>s.trim().replace(/\r\n/g,'\n')
+   const actual=norm(find('#result-text').value),expected=norm(drills[selected()][3])
+   const status=find('.checked-msg')
+   if(!actual){status.textContent='Introduce primero el resultado.';return}
+   const ok=actual===expected
+   const lines=actual.split('\n'),target=expected.split('\n')
+   const n=target.findIndex((s,i)=>s!==lines[i])
+   status.textContent=ok?'¡La salida coincide! Se ha comparado el texto, sin evaluar el código.':n<0?'Sobran líneas al final del resultado.':'Revisa la línea '+(n+1)+'. '+drills[selected()][2]
+  }
+  find('#result-text').oninput=()=>find('.checked-msg').textContent=''
+  function clear(){
+   feedback.textContent='';fallback.hidden=true
+  }
+  function loadExercise(){
+    const idx=selected()
+    const free=idx===48
+    board.classList.toggle('free-mode',free)
+    find('.free').setAttribute('aria-pressed',String(free))
+    const [,goal,hint,result,starter,solution]=free?[48,'Prueba tu propio programa. Usa print() para mostrar el resultado.','','',"print('Hola, Marte')",'']:drills[idx]
+    find('.guided').setAttribute('aria-pressed',String(level===0))
+    find('.extra').setAttribute('aria-pressed',String(level===1))
+    find('.lesson-ref').textContent=free?'Modo libre':'Reto '+(idx+1)+' · Pág. '+lessons[idx%24][1]
+    find('.solution-msg').textContent=solution
+    find('#result-text').value=''
+    find('.checked-msg').textContent=''
+    resetTutor()
+    find('.challenge').textContent=goal
+    find('.hint-msg').textContent=hint
+    find('.goal-msg').textContent=result
+    root.querySelectorAll('.exercise-pane details').forEach(d=>d.open=false)
+    if(local)find('.local-id').textContent=idx+1
+    editor.value=drafts.get(idx)??starter
+    editor.rows=Math.max(7,Math.min(12,editor.value.split('\n').length+1))
+    updateLines();wipe();clear()
+  }
+  select.value=String(initial>=0&&initial<24?initial:0)
+  select.onchange=()=>{if(level===2)level=0;loadExercise()}
+  editor.oninput=()=>{drafts.set(selected(),editor.value);clear();updateLines();wipe()}
+  editor.onkeydown=e=>{
+    if(e.isComposing)return
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runButton.click();return}
+    if(e.key==='Tab'&&!e.shiftKey&&editor.selectionStart!==editor.selectionEnd){
+      e.preventDefault()
+      const a=editor.value.lastIndexOf('\n',editor.selectionStart-1)+1,b=editor.selectionEnd
+      const newText=editor.value.slice(a,b).replace(/^(.+)/gm,'    $1')
+      if(editor.value.length+newText.length-b+a<=8000){editor.setRangeText(newText,a,b,'select');editor.oninput()}
+      return
+    }
+    if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey){
+      const line=editor.value.slice(0,editor.selectionStart).split('\n').pop()
+      const spaces=line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':'')
+      if(spaces&&editor.value.length+spaces.length<8000){e.preventDefault();editor.setRangeText('\n'+spaces,editor.selectionStart,editor.selectionEnd,'end');editor.oninput()}
+    }
+  }
+  find('.restore-code').onclick=()=>{drafts.delete(selected());loadExercise();editor.focus()}
+  function download(text,filename){
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
+    link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000)
+  }
+  find('.save-code').onclick=()=>download(editor.value+'\n',level===2?'Mi-programa.py':'Practica-'+String(selected()+1).padStart(2,'0')+'.py')
+  find('.copy-shell').onclick=async()=>{
+    if(!editor.value.trim()){feedback.textContent='Escribe algo de código antes de copiar.';return}
+    groupView(true);reveal()
+    const command='exec('+JSON.stringify(editor.value)+')'
+    try {
+      await navigator.clipboard.writeText(command)
+      feedback.textContent='Copiado en una línea con exec(). Pega el comando junto a >>> y pulsa Intro.'
+    } catch {
+      feedback.textContent='Copia el comando seleccionado y pégalo en la consola.'
+      fallback.hidden=false;fallback.value=command;fallback.focus();fallback.select()
+    }
+  }
+  function connect(){
+      const frame=document.createElement('iframe')
+      frame.title='Consola interactiva de Python 3'
+      frame.setAttribute('sandbox','allow-scripts allow-same-origin')
+      frame.referrerPolicy='no-referrer'
+      frame.src=url
+      find('.terminal').replaceChildren(frame)
+    }
+  if(local)find('.download-shell').onclick=()=>download(localFile,'Consola-MrMars.py')
+  else {
+    find('.restart').onclick=connect
+    find('.lab-foot a').href=url
+  }
+  loadExercise()
+  return done
+}
+
