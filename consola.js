@@ -444,11 +444,32 @@ const exampleModel={format:'mars-knn-1',examples:[
  {question:'¿Qué es un año marciano?',answer:'Un año marciano dura unos 687 días terrestres. Prueba a calcular 687 * 2 en la consola.',lesson:3},
  {question:'¿Cuántas lunas tiene Marte?',answer:"Tiene dos, Fobos y Deimos. Prueba lunas = ['Fobos', 'Deimos'] y después print(len(lunas)).",lesson:5}
 ]}
+const faqCurso = [
+ ['lista tupla diferencia mutable inmutable', 'Una lista se puede modificar y una tupla conserva sus elementos. Ejemplo: ruta = [1, 2] admite ruta.append(3); punto = (1, 2) es una tupla.', 4],
+ ['copiar lista modificar original copia independiente', 'b = a.copy() crea una copia superficial de la lista. Si contiene otras listas, esas listas internas siguen compartidas. Para copiarlas también, consulta copy.deepcopy.', 4],
+ ['argumento mutable defecto lista funcion', 'Evita usar una lista mutable como valor por defecto. Usa None y crea una lista nueva dentro de la función cuando el argumento sea None.', 8],
+ ['variable global local alcance scope', 'Una variable asignada dentro de una función suele ser local. Puedes pasar valores como argumentos y devolver el resultado con return.', 8],
+ ['indentacion sangria espacios tabs', 'Python usa la sangría para identificar bloques. Emplea cuatro espacios por nivel y alinea las instrucciones del mismo bloque.', 6],
+ ['multiples versiones python python3 ejecutar', 'Para comprobar la versión instalada, ejecuta python3 --version en la terminal de tu sistema. En Windows también puedes probar py --version.', 1],
+ ['instalar paquetes pip modulo', 'En tu propio equipo, python3 -m pip install nombre instala un paquete en el entorno de Python seleccionado. Comprueba su procedencia y usa un entorno virtual.', 13],
+ ['entorno virtual venv dependencias', 'Un entorno virtual mantiene separadas las dependencias de un proyecto. Se crea con python3 -m venv .venv y se activa según el sistema operativo.', 13],
+ ['nombre principal main importar ejecutar archivo', "El bloque if __name__ == '__main__': se ejecuta cuando inicias el archivo directamente. Al importarlo, ese bloque no se ejecuta.", 23],
+ ['archivo leer escribir cerrar with open', "Usa with open('datos.txt', encoding='utf-8') as archivo: y lee con archivo.read(). El bloque with cierra el archivo automáticamente.", 14],
+ ['input leer numero teclado convertir', "input() devuelve texto. Para convertir una entrada entera usa int(input('Número: ')). Si el texto no es un número entero, Python produce ValueError.", 14],
+ ['modulo no encontrado modulenotfounderror importerror', 'Comprueba la escritura del nombre y que el paquete esté instalado en el mismo entorno de Python que ejecuta tu programa.', 13],
+ ['ninguno none return funcion devuelve', 'None representa la ausencia de un valor. Una función que termina sin ejecutar return con un valor devuelve None.', 8],
+ ['enumerar indice elemento enumerate bucle', "for indice, valor in enumerate(ruta): permite obtener la posición y el elemento en cada vuelta. Los índices empiezan en cero salvo que indiques otro inicio.", 7],
+ ['ordenar lista sorted sort diferencia', 'sorted(lista) devuelve una lista nueva ordenada. lista.sort() modifica la lista original y devuelve None.', 4],
+ ['cadena formatear f string variable', "Con nombre = 'Marte', escribe f'Hola, {nombre}' para insertar su valor en una cadena.", 10],
+ ['except try atrapar excepcion error', 'Coloca la operación que puede fallar en try y trata una excepción concreta con except. Evita ocultar todos los errores sin explicar qué ocurrió.', 12],
+ ['igual is identidad == comparar', '== compara valores. is comprueba si dos referencias apuntan al mismo objeto. Para comprobar None se utiliza x is None.', 3]
+]
+
 let imported = []
 function lookupTutor(lessons,query){
  const words=str=>[...new Set((str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9_]+|==|\/\/|%|=/g)||[])
   .filter(w=>!('a al algo como con cual cuando da de del el en es esta esto este existe funciona hacer hago hay la las lo los me mi mis no o para por puedo uso usos utilizar que se si sin sobre son tengo tu un una unos usar usa y ayuda explica explicame error errores quiero sirve sale puedes decir significa'.split(' ').includes(w))))]
- const items=[...imported,...notes,...lessons.map(([title,,body],i)=>[title+' '+topicTerms[i],body,i])]
+ const items=[...imported,...faqCurso,...notes,...lessons.map(([title,,body],i)=>[title+' '+topicTerms[i],body,i])]
  const rows=items.map(([q])=>words(q))
  const frequency=new Map()
  for(const row of rows)for(const w of row)frequency.set(w,(frequency.get(w)||0)+1)
@@ -545,7 +566,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
        <button class="check-now">Comparar salida</button><p class="checked-msg" role="status"></p></details>
      </section>`
   const mentor=`<details class="mentor">
-       <summary>Tutor local <span>Ayuda de Python 3</span></summary>
+       <summary>Tutor local <span>Preguntas frecuentes de Python 3</span></summary>
        <div class="mentor-inner">
         <form class="mentor-form" autocomplete="off"><input type="text" maxlength="240" id="tutor-query" aria-label="Pregunta al tutor" placeholder="¿Cómo funciona range?"><button>Consultar</button></form>
         <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button></div>
