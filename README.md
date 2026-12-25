@@ -1,4 +1,6 @@
 # Python con Mr.Mars
+<img width="431" height="217" alt="Captura de pantalla 2026-12-25 215627" src="https://github.com/user-attachments/assets/2455d02f-243b-4db5-b209-bd8f3955f65b" />
+
 
 Curso de Python 3 en español creado por **Mr.Mars**. Incluye 32 lecciones junto a las páginas del libro, 256 preguntas explicadas y 64 retos.
 
