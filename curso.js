@@ -88,7 +88,7 @@ function book(n,from=false){
  back=from;zoom=false;
  const original = pdf
    ? '<button data-act="pdf">Descargar PDF original</button>'
-   : '<a href="pythonlearn.pdf" target="_blank" rel="noopener">Abrir PDF original</a>';
+   : '<a href="pythonlearn.pdf" target="_blank" rel="noopener">PDF</a>';
  show('reader','Python para todos','<div class="book-head"><span>Charles R. Severance · '+bookPages+' páginas</span><div>'+(from?'<button data-act="close">‹ Lección</button>':'')+original+'</div></div><div class="paper"><div class="book-sheet"><img alt=""></div></div><div class="tools"><button data-act="prev" aria-label="Página anterior">‹</button><label><input id="page" type="number" min="1" max="'+bookPages+'" aria-label="Página"> / '+bookPages+'</label><button data-act="next" aria-label="Página siguiente">›</button><button data-act="zoom"></button><select aria-label="Índice del libro"><option value="">Índice</option><option value="1">Portada</option>'+lessons.filter(([,p])=>p).map(([name,p])=>'<option value="'+p+'">'+p+'. '+esc(name)+'</option>').join('')+'<option value="258">Índice analítico</option></select></div>');
  $('#page').onchange=e=>go(+e.target.value||page);$('#page').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
  $('.tools select').onchange=e=>{if(e.target.value)go(+e.target.value);e.target.value=''};go(n)

@@ -616,6 +616,10 @@ details.outline summary{cursor:pointer;color:#bdcbe3;margin-bottom:10px;font-siz
  .flight .scroll-scrub__chapter-pin{position:relative;min-height:0;padding:var(--mobile-art-height) var(--gutter) 18px}
  .flight .scroll-scrub__copy{margin-top:0}
  .syllabus{padding-top:17px}
+ .reader .book-head{padding-inline:12px;gap:6px}
+ .reader .book-head div{gap:8px}
+ .reader .book-head>span{font-size:13px}
+ .reader .paper .book-sheet{width:120%;margin-left:0}
 }
 
 .paper .book-sheet{position:relative;width:min(100%,760px);margin-inline:auto}

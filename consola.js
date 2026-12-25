@@ -1187,6 +1187,10 @@ function mountPractice(root, lessons, initial, localFile = "") {
     groupView(false)
     reveal()
     if(!editor.value.trim()){message('Sin código','Escribe una instrucción antes de ejecutar.');return}
+    if(/\b(?:socket|threading|Thread|urllib\.request|urlopen)\b/.test(editor.value)){
+      message('Consola completa necesaria','Este reto usa sockets, hilos o una conexión web. Pulsa «Python 3 completo» para ejecutarlo.','warn')
+      return
+    }
     execute()
   }
 
