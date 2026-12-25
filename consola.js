@@ -419,7 +419,7 @@ const notes = [
  ["lista listas", "Una lista agrupa elementos en orden y permite modificarlos. Si ruta = ['Luna', 'Marte'], ruta[0] devuelve 'Luna'. Puedes añadir otro destino con ruta.append('Fobos').",4],
  ["diccionario diccionarios", "Un diccionario asocia cada clave con un valor. Prueba datos = {'agua': 12} y luego print(datos['agua']). Verás 12. Con datos.get('roca', 0) obtienes 0 si la clave falta.",5],
  ["función funciones definir", "Una función reúne instrucciones bajo un nombre. Escribe def doble(n): y en la siguiente línea, con sangría, return n * 2. Al llamar a doble(5) obtienes 10.",8],
- ["bucle bucles ciclo ciclos repetir", "Un bucle repite instrucciones. Usa for para recorrer valores y while para repetir mientras una condición siga siendo verdadera. Prueba for i in range(3): con print(i) en la siguiente línea con sangría.",7],
+ ["bucle bucles ciclo ciclos", "Un bucle repite instrucciones. Usa for para recorrer valores y while para repetir mientras una condición siga siendo verdadera. Prueba for i in range(3): con print(i) en la siguiente línea con sangría.",7],
  ["¿Cómo uso print para imprimir en Python?", "Escribe print('Marte') para mostrar texto. Sin las comillas, Python buscaría una variable llamada Marte. Para mostrar varios valores, sepáralos con comas.",0],
  ["¿Qué diferencia hay entre = y ==? asignación igualdad comparar", "Con destino = 'Marte' guardas un valor. Con destino == 'Marte' preguntas si coincide y obtienes True o False.",3],
  ["¿Cómo funciona range en un bucle for? cuenta atrás paso", "range(inicio, límite, paso) deja fuera el límite. Por ejemplo, list(range(4, 1, -1)) da [4, 3, 2]. Para llegar a cero al bajar, pon -1 como límite.",7],
@@ -433,7 +433,7 @@ const notes = [
  ["NameError undefined no definido is not defined", "Comprueba que has ejecutado la asignación antes de usar el nombre. Revisa las mayúsculas. Python distingue entre base y Base. Si querías mostrar texto, usa comillas.",1],
  ["TypeError unsupported operand mezclar tipos concatenar str int", "Mira qué tipos estás combinando con type(). Para sumar '2' y 3 usa int('2') + 3. Para construir un texto usa 'Sol ' + str(3).",2],
  ["ValueError invalid literal convertir int", "int('alto') no representa un entero. Comprueba el dato antes de convertirlo o captura ValueError con try y except para definir una alternativa.",12],
- ["IndexError list index out of range índice fuera rango", "Una lista con tres elementos usa los índices 0, 1 y 2. Mira len(ruta) y comprueba que la posición existe antes de acceder.",4],
+ ["IndexError index índice fuera rango", "Una lista con tres elementos usa los índices 0, 1 y 2. Mira len(ruta) y comprueba que la posición existe antes de acceder.",4],
  ["KeyError clave inexistente falta diccionario", "Si la clave puede faltar, datos.get('agua', 0) devuelve cero en ese caso. Revisa también la escritura exacta de la clave.",5],
  ["ZeroDivisionError division by zero dividir por cero", "Comprueba que el divisor sea distinto de cero antes de calcular el cociente, por ejemplo con if cantidad != 0: y la división dentro del bloque.",12],
  ["AttributeError atributo método", "Comprueba el tipo del objeto con type() y el nombre del método. Por ejemplo, upper() se aplica a una cadena y append() a una lista.",9],
@@ -445,7 +445,13 @@ const exampleModel={format:'mars-knn-1',examples:[
  {question:'¿Cuántas lunas tiene Marte?',answer:"Tiene dos, Fobos y Deimos. Prueba lunas = ['Fobos', 'Deimos'] y después print(len(lunas)).",lesson:5}
 ]}
 const faqCurso = [
- ['lista tupla diferencia mutable inmutable', 'Una lista se puede modificar y una tupla conserva sus elementos. Ejemplo: ruta = [1, 2] admite ruta.append(3); punto = (1, 2) es una tupla.', 4],
+ ['int entero enteros', 'int() convierte un texto como "42" en el entero 42. Al convertir un número decimal, trunca hacia cero.', 2],
+ ['str string cadena texto', 'Una cadena es texto entre comillas, como "Marte". str(42) convierte el número 42 en la cadena "42".', 10],
+ ['sumar suma numeros sum', 'Para sumar dos números usa 2 + 3. Para sumar una colección prueba sum([2, 3]). Ambos dan 5.', 2],
+ ['len longitud tamaño cantidad', 'len() cuenta los elementos de una colección. Por ejemplo, len(["Sol", "Marte"]) devuelve 2.', 4],
+ ['tupla tuplas', 'Una tupla guarda elementos en orden. No puedes reemplazar sus posiciones. Para crear una de un elemento usa (42,).', 4],
+ ['while mientras', 'while repite un bloque mientras su condición sea verdadera. Revisa qué cambia en cada vuelta para evitar un bucle infinito.', 7],
+ ['for recorrer', 'for recorre los elementos de un iterable. Prueba este ejemplo en la consola.\nfor planeta in ["Marte", "Venus"]:\n    print(planeta)', 7],
  ['copiar lista modificar original copia independiente', 'b = a.copy() crea una copia superficial de la lista. Si contiene otras listas, esas listas internas siguen compartidas. Para copiarlas también, consulta copy.deepcopy.', 4],
  ['argumento mutable defecto lista funcion', 'Evita usar una lista mutable como valor por defecto. Usa None y crea una lista nueva dentro de la función cuando el argumento sea None.', 8],
  ['variable global local alcance scope', 'Una variable asignada dentro de una función suele ser local. Puedes pasar valores como argumentos y devolver el resultado con return.', 8],
@@ -466,68 +472,117 @@ const faqCurso = [
 ]
 
 let imported = []
-function lookupTutor(lessons,query){
- const words=str=>[...new Set((str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9_]+|==|\/\/|%|=/g)||[])
-  .filter(w=>!('a al algo como con cual cuando da de del el en es esta esto este existe funciona hacer hago hay la las lo los me mi mis no o para por puedo uso usos utilizar que se si sin sobre son tengo tu un una unos usar usa y ayuda explica explicame error errores quiero sirve sale puedes decir significa'.split(' ').includes(w))))]
+const stopWords=new Set('a al algo como con cual cuando da de del el en es esta esto este existe funciona hacer hago hay la las lo los me mi mis no o para por puedo uso usos utilizar que se si sin sobre son tengo tu un una unos usar usa y ayuda explica explicame error errores quiero sirve sale puedes decir significa entre diferencia aparece obtengo'.split(' '))
+function tutorWords(str){
+ const tokens=str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9_]+|==|\/\/|%|=/g)||[]
+ return [...new Set(tokens.filter(w=>!stopWords.has(w)))]
+}
+let tutorIndex
+function buildTutorIndex(lessons){
  const items=[...imported,...faqCurso,...notes,...lessons.map(([title,,body],i)=>[title+' '+topicTerms[i],body,i])]
- const rows=items.map(([q])=>words(q))
+ const rows=items.map(([q])=>tutorWords(q))
  const frequency=new Map()
  for(const row of rows)for(const w of row)frequency.set(w,(frequency.get(w)||0)+1)
- const terms=words(query)
+ const weight=w=>(Math.log((items.length+1)/(1+(frequency.get(w)||0)))+1)**2
+ const norm=row=>Math.sqrt(row.reduce((n,w)=>n+weight(w),0))||1
+ return {lessons,imported,items,rows,weight,norm,lengths:rows.map(norm)}
+}
+function lookupTutor(lessons,query){
+ if(tutorIndex?.lessons!==lessons||tutorIndex.imported!==imported)tutorIndex=buildTutorIndex(lessons)
+ const {items,rows,weight,norm,lengths}=tutorIndex
+ const terms=tutorWords(query)
  if(terms.length>1&&terms.includes('python'))terms.splice(terms.indexOf('python'),1)
- const weight=w=>Math.log((items.length+1)/(1+(frequency.get(w)||0)))+1
- const norm=row=>Math.sqrt(row.reduce((n,w)=>n+weight(w)**2,0))||1
+ if(!terms.length)return null
+ // Prefer the final exception in a traceback over incidental words in its message.
+ const error=terms.filter(w=>w.endsWith('error')).at(-1)
+ if(error)return items.find((item,i)=>rows[i].includes(error))||null
+ if(terms.length===1&&terms[0]==='==')return notes.find(([q])=>q.includes('= y =='))
  const vector=norm(terms)
- let best=.14,match=null
+ let best=0,second=0,match=null
  rows.forEach((row,i)=>{
   const common=row.filter(w=>terms.includes(w))
-  const score=common.reduce((n,w)=>n+weight(w)**2,0)/(norm(row)*vector)
-  const exact=common.some(w=>w.endsWith('error'))
-  const affinity=exact?2+score:score
-  if(affinity>best){best=affinity;match=items[i]}
+  if(!common.length||common.length*2<terms.length)return
+  const score=common.reduce((n,w)=>n+weight(w),0)/(lengths[i]*vector)
+  if(score>best){second=best;best=score;match=items[i]}
+  else if(score>second)second=score
  })
+ if(best<.21||best-second<.025&&best<.65)return null
  return match
 }
 function setupTutor(root,lessons,current,download){
  const get=s=>root.querySelector(s),box=get('.mentor'),q=get('#tutor-query')
  const output=get('.mentor-output'), label=get('.mentor-label')
- let engine,history=[],lastLesson=-1
+ let engine,history=[],revision=0,busy=false,closed=false
  const aiStatus=get('.ai-status'),aiLoad=get('.ai-load'),aiSend=get('.ai-send'),aiAnswer=get('.ai-answer')
+ const input=get('.ai-question'),release=get('.ai-release')
  aiLoad.onclick=async()=>{
-  if(!navigator.gpu){aiStatus.textContent='Este navegador no dispone de WebGPU. Puedes seguir usando el tutor local.';return}
   aiLoad.disabled=true
   try{
+   const adapter=await navigator.gpu?.requestAdapter()
+   if(!adapter)throw Error('WebGPU no está disponible.')
+   const precision=adapter.features.has('shader-f16')?'f16':'f32'
    const webllm=await import('./webllm.mjs')
-   engine=await webllm.CreateMLCEngine('SmolLM2-360M-Instruct-q4f16_1-MLC',{initProgressCallback:r=>{aiStatus.textContent=r.text}})
-   aiStatus.textContent='Modelo listo. Las respuestas se generan en este dispositivo.'
-   aiSend.disabled=false
-  }catch(e){aiStatus.textContent='No se pudo cargar el modelo. Comprueba WebGPU, memoria y conexión. '+String(e.message||e).slice(0,200);aiLoad.disabled=false}
+   engine=await webllm.CreateMLCEngine('SmolLM2-360M-Instruct-q4'+precision+'_1-MLC',{initProgressCallback:r=>{aiStatus.textContent=r.text}})
+   if(closed){await engine.unload();engine=null;return}
+   aiStatus.textContent='IA lista en este dispositivo. Las respuestas generadas pueden contener errores.'
+   aiLoad.hidden=true;release.hidden=false
+  }catch(e){aiStatus.textContent='Solo fichas locales. Comprueba WebGPU, memoria y conexión. '+String(e.message||e).slice(0,160)}
+  finally{aiLoad.disabled=false}
  }
- get('.ai-clear').onclick=()=>{history=[];aiAnswer.textContent='Conversación borrada.';get('.ai-question').value=''}
+ function clearChat(){
+  revision++;history=[];input.value='';aiAnswer.textContent=''
+  if(busy)engine?.interruptGenerate()
+ }
+ get('.ai-clear').onclick=()=>{clearChat();aiAnswer.textContent='Conversación borrada.'}
+ release.onclick=async()=>{
+  clearChat()
+  release.disabled=true
+  const previous=engine
+  engine=null
+  try{await previous.unload();aiStatus.textContent='IA desactivada. Fichas locales disponibles.'}
+  catch{aiStatus.textContent='Cierra la pestaña para terminar de liberar memoria.'}
+  finally{release.hidden=true;aiLoad.hidden=false;release.disabled=false}
+ }
+ function reply(question,answer,source){
+  aiAnswer.textContent=source+'\n'+answer
+  history.push({role:'user',content:question.slice(0,240)},{role:'assistant',content:answer.slice(0,360)})
+  history=history.slice(-4)
+ }
  aiSend.onclick=async()=>{
-  const question=get('.ai-question').value.trim()
-  if(!question||!engine)return
-  aiSend.disabled=true;aiAnswer.textContent='Pensando…'
+  const question=input.value.trim()
+  if(!question)return input.focus()
+  if(busy)return
+  const idx=current(),i=idx%24,lesson=lessons[i],drill=drills[idx]
+  const ticket=revision
+  const source=n=>'Curso · '+lessons[n][0]+' · Pág. '+lessons[n][1]
+  if(drill&&/^(dame una |otra )?(pista|ayuda|reto)\W*$/i.test(question))return reply(question,drill[2],source(i))
+  const hit=lookupTutor(lessons,question)
+  const custom=hit&&imported.includes(hit)
+  if(hit&&(custom||!engine||/\b\w+Error\b/i.test(question)||(!/[0-9]|\n|\b(ejemplo|codigo|código|otra|más|problema)\b/i.test(question)&&tutorWords(question).length<=3))){
+   return reply(question,hit[1],custom?'Ficha de tu archivo':source(hit[2]))
+  }
+  const clarify='Indica el tema, el código que probaste y el mensaje de error exacto.'
+  if(!engine){aiAnswer.textContent='No encontré una ficha clara. '+clarify+' También puedes activar la IA.';return}
+  busy=true;aiSend.disabled=true;release.disabled=true;aiAnswer.textContent='Pensando…'
   try{
-   const i=current()%24,free=current()===48
-   if(lastLesson!==i){history=[];lastLesson=i}
-   const lesson=lessons[i],drill=free?null:drills[current()]
-   const relevant=lookupTutor(lessons,question)
-   const context=free?'Modo libre.':('Lección '+(i+1)+': '+lesson[0]+'. Página del libro: '+lesson[1]+'. Resumen: '+lesson[2]+'. Reto: '+drill[1]+'. Pista: '+drill[2])
-   const faq=relevant?'Referencia de estudio: '+relevant[1]:''
+   const context=drill?'Tema: '+lesson[0]+'. '+lesson[2].slice(0,360)+' Reto: '+drill[1]+' Pista: '+drill[2]:'Práctica libre.'
+   const faq=hit?'\nFicha: '+hit[1]:''
    const response=await engine.chat.completions.create({messages:[
-    {role:'system',content:'Eres un tutor de Python 3 para principiantes. Responde en español con claridad y brevedad. Da una pista antes de revelar una solución. Si no sabes algo, dilo. El libro usa Python 2; usa sintaxis de Python 3 y aclara diferencias importantes. No inventes páginas ni resultados.'},
+    {role:'system',content:'Tutor de Python 3. Responde en español en 2 a 4 frases. Usa la ficha y el reto si son pertinentes. Da una pista, no la solución. Si faltan datos pide aclaración. No inventes páginas ni afirmes haber ejecutado código.'},
     ...history,
-    {role:'user',content:context+'\n'+faq+'\nPregunta: '+question}
-   ],max_tokens:256,temperature:0.4})
-   const answer=response.choices[0].message.content||'No se generó una respuesta.'
-   aiAnswer.textContent=answer
-   history.push({role:'user',content:question},{role:'assistant',content:answer})
-   history=history.slice(-4)
-  }catch(e){aiAnswer.textContent='No se pudo generar la respuesta. '+String(e.message||e).slice(0,160)}
-  finally{aiSend.disabled=false}
+    {role:'user',content:context+faq+'\nPregunta: '+question}
+   ],max_tokens:192,temperature:0.15,repetition_penalty:1.08})
+   if(ticket!==revision)return
+   const choice=response.choices[0],answer=choice?.message.content?.trim()
+   if(!answer||choice.finish_reason==='length'||/(.{16,})\1{2}/s.test(answer)){
+    aiAnswer.textContent='La respuesta quedó incompleta. '+clarify
+    return
+   }
+   reply(question,answer,'IA local · Comprueba el resultado en la consola')
+  }catch{
+   if(ticket===revision)aiAnswer.textContent=hit?source(hit[2])+'\n'+hit[1]:'No se pudo responder. Prueba una pregunta más breve.'
+  }finally{busy=false;aiSend.disabled=false;release.disabled=false}
  }
-
  const show=(text,i)=>{
   output.textContent=text
   label.textContent=Number.isInteger(i)?'Lección '+(i+1)+' · '+lessons[i][0]+' · Pág. '+lessons[i][1]:'Tutor local'
@@ -576,7 +631,15 @@ function setupTutor(root,lessons,current,download){
    imported=rows;describe();show('Modelo cargado. Prueba una de sus preguntas.')
   }catch{info.textContent='Archivo no válido. Usa la plantilla JSON con 1 a 100 ejemplos y hasta 128 KB. Se mantiene la selección anterior.'}
  }
- return ()=>{q.value='';show('Pregunta por un tema de Python o escribe el nombre de un error. Por ejemplo, «¿Cómo funciona range?»')}
+ return (dispose=false)=>{
+  clearChat()
+  if(dispose){
+   closed=true
+   engine?.unload().catch(()=>{})
+   engine=null
+   return
+  }
+  q.value='';show('Pregunta por un tema de Python o escribe el nombre de un error. Por ejemplo, «¿Cómo funciona range?»')}
 }
 
 
@@ -606,12 +669,12 @@ function mountPractice(root, lessons, initial, localFile = "") {
        <summary>Tutor local <span>Preguntas frecuentes de Python 3</span></summary>
        <div class="mentor-inner">
         <details class="ai-tutor"><summary>Tutor IA experimental</summary>
-        <p>Ejecuta SmolLM2 360M en tu dispositivo. La primera carga descarga el modelo y requiere WebGPU. Puede equivocarse. Consulta la página indicada y prueba los ejemplos.</p>
-        <button class="ai-load">Activar tutor IA</button>
+        <p>Puedes consultar fichas del curso sin descargar nada más. Para preguntas abiertas, activa SmolLM2 360M en tu dispositivo. La primera carga descarga el modelo y requiere WebGPU. Puede equivocarse. Consulta la página indicada y prueba los ejemplos.</p>
+        <button class="ai-load">Activar tutor IA</button> <button class="ai-release" hidden>Liberar memoria</button>
         <p class="ai-status" role="status">Aún no se ha descargado.</p>
         <textarea class="ai-question" aria-label="Pregunta al tutor IA" maxlength="800" placeholder="Escribe tu pregunta de Python" rows="3"></textarea>
-        <button class="ai-send" disabled>Preguntar a la IA</button> <button class="ai-clear">Nueva conversación</button>
-        <p class="ai-answer" role="status"></p></details>
+        <button class="ai-send">Consultar</button> <button class="ai-clear">Nueva conversación</button>
+        <p class="ai-answer" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status"></p></details>
         <form class="mentor-form" autocomplete="off"><input type="text" maxlength="240" id="tutor-query" aria-label="Pregunta al tutor" placeholder="¿Cómo funciona range?"><button>Consultar</button></form>
         <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button></div>
         <div role="status"><strong class="mentor-label"></strong><p class="mentor-output"></p></div>
@@ -890,6 +953,6 @@ function mountPractice(root, lessons, initial, localFile = "") {
     find('.lab-foot a').href=url
   }
   loadExercise()
-  return done
+  return ()=>{done();resetTutor(true)}
 }
 
