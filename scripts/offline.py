@@ -1,6 +1,8 @@
 """Refresh the standalone ZIP using the current web course."""
 from pathlib import Path
 import base64
+from io import BytesIO
+from PIL import Image
 import json
 import re
 import subprocess
@@ -21,7 +23,22 @@ with zipfile.ZipFile(src) as old:
 
 html = Path('index.html').read_text()
 course = json.loads(re.search(pattern, html, re.S)[2])
-course['pages'] = [page for f in sorted(Path('.').glob('lectura-*.json')) for page in json.loads(f.read_text())]
+def compact_page(page):
+    header, encoded = page.split(',', 1)
+    if header != 'data:image/jpeg;base64':
+        return page
+    original = base64.b64decode(encoded)
+    with Image.open(BytesIO(original)) as image, BytesIO() as output:
+        image.save(output, 'WEBP', quality=82, method=5)
+        compact = output.getvalue()
+    if len(compact) >= len(original):
+        return page
+    return 'data:image/webp;base64,' + base64.b64encode(compact).decode()
+
+course['pages'] = [
+    compact_page(page) for file in sorted(Path('.').glob('lectura-*.json'))
+    for page in json.loads(file.read_text())
+]
 course['pdf'] = base64.b64encode(Path('pythonlearn.pdf').read_bytes()).decode()
 assert len(course['pages']) == course['bookPages']
 console = Path('consola.js').read_text()
@@ -66,6 +83,9 @@ end = standalone.index('</section></main>', start)
 standalone = standalone[:start] + syllabus + standalone[end:]
 intro = re.search(r'<p class="scroll-scrub__body">.*?</p>', html)[0]
 standalone = re.sub(r'<p class="scroll-scrub__body">.*?</p>', lambda _: intro, standalone)
+actions = re.search(r'<div class="scroll-scrub__actions">.*?</div>', html, re.S)[0]
+standalone = re.sub(r'<div class="scroll-scrub__actions">.*?</div>', lambda _: actions, standalone)
+standalone = re.sub(r'<p class="hero-tutor">.*?</p>', '', standalone, flags=re.S)
 local_console = console.replace('const lowMemory=navigator.deviceMemory>0&&navigator.deviceMemory<=2','const lowMemory=true').replace('El navegador indica poca memoria. No se descargará ningún modelo.','Modo sin conexión.').replace('Fichas e IA local','Fichas del curso')
 local_console = re.sub(r'Para usar IA local, activa Qwen.*?equivocarse\.', 'Consulta los temas y las pistas sin conexión.',local_console)
 local_course = Path('curso.js').read_text().replace('lessons,from?idx:last);','lessons,from?idx:last,localPython);')
@@ -80,5 +100,6 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.writestr('Consola-MrMars.py',native)
     out.writestr('LEEME.txt',readme)
     out.write('pythonlearn.pdf')
+    out.write('LICENSE')
     for i,lesson in enumerate(course['lessons'],1):
         out.writestr('Ejemplos/Leccion-'+str(i).zfill(2)+'.py',lesson[3]+'\n')

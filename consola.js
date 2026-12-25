@@ -985,7 +985,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
   const mentor=`<details class="mentor">
        <summary>Tutor de Python <span>${cloudEndpoint?'IA en línea y local':'Fichas e IA local'}</span></summary>
        <div class="mentor-inner">
-        <p>Las fichas están disponibles al instante. El tutor se centra en programación. Para usar IA local, activa Qwen2.5 Coder 0.5B. La primera descarga ocupa unos 500 MB en CPU y puede variar con WebGPU. La IA funciona en tu dispositivo y puede equivocarse.</p>
+        <p>Las fichas están disponibles al instante. El tutor se centra en programación. Para usar IA local, activa Qwen2.5 Coder 0.5B. La primera descarga ocupa unos 491 MB en CPU y puede variar con WebGPU. La IA funciona en tu dispositivo y puede equivocarse.</p>
         <div class="quick-ask"><button class="ai-load">Activar IA</button><button class="ai-release" hidden>Liberar memoria</button><button class="ai-clear">Nueva conversación</button><button class="ai-stop" hidden>Detener respuesta</button></div>
         <p class="ai-status" role="status">Modo fichas · IA desactivada</p>
         <form class="mentor-form" autocomplete="off">
