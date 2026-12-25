@@ -491,7 +491,7 @@ function lookupTutor(lessons,query){
 function setupTutor(root,lessons,current,download){
  const get=s=>root.querySelector(s),box=get('.mentor'),q=get('#tutor-query')
  const output=get('.mentor-output'), label=get('.mentor-label')
- let engine
+ let engine,history=[],lastLesson=-1
  const aiStatus=get('.ai-status'),aiLoad=get('.ai-load'),aiSend=get('.ai-send'),aiAnswer=get('.ai-answer')
  aiLoad.onclick=async()=>{
   if(!navigator.gpu){aiStatus.textContent='Este navegador no dispone de WebGPU. Puedes seguir usando el tutor local.';return}
@@ -503,17 +503,27 @@ function setupTutor(root,lessons,current,download){
    aiSend.disabled=false
   }catch(e){aiStatus.textContent='No se pudo cargar el modelo. Comprueba WebGPU, memoria y conexión. '+String(e.message||e).slice(0,200);aiLoad.disabled=false}
  }
+ get('.ai-clear').onclick=()=>{history=[];aiAnswer.textContent='Conversación borrada.';get('.ai-question').value=''}
  aiSend.onclick=async()=>{
   const question=get('.ai-question').value.trim()
   if(!question||!engine)return
   aiSend.disabled=true;aiAnswer.textContent='Pensando…'
   try{
-   const i=current()%24
+   const i=current()%24,free=current()===48
+   if(lastLesson!==i){history=[];lastLesson=i}
+   const lesson=lessons[i],drill=free?null:drills[current()]
+   const relevant=lookupTutor(lessons,question)
+   const context=free?'Modo libre.':('Lección '+(i+1)+': '+lesson[0]+'. Página del libro: '+lesson[1]+'. Resumen: '+lesson[2]+'. Reto: '+drill[1]+'. Pista: '+drill[2])
+   const faq=relevant?'Referencia de estudio: '+relevant[1]:''
    const response=await engine.chat.completions.create({messages:[
-    {role:'system',content:'Eres un tutor de Python 3 para principiantes. Responde en español claro y breve. Da pistas y ejemplos sencillos. Si no sabes algo, dilo.'},
-    {role:'user',content:'Tema de la lección: '+lessons[i][0]+'. Pregunta: '+question}
+    {role:'system',content:'Eres un tutor de Python 3 para principiantes. Responde en español con claridad y brevedad. Da una pista antes de revelar una solución. Si no sabes algo, dilo. El libro usa Python 2; usa sintaxis de Python 3 y aclara diferencias importantes. No inventes páginas ni resultados.'},
+    ...history,
+    {role:'user',content:context+'\n'+faq+'\nPregunta: '+question}
    ],max_tokens:256,temperature:0.4})
-   aiAnswer.textContent=response.choices[0].message.content||'No se generó una respuesta.'
+   const answer=response.choices[0].message.content||'No se generó una respuesta.'
+   aiAnswer.textContent=answer
+   history.push({role:'user',content:question},{role:'assistant',content:answer})
+   history=history.slice(-4)
   }catch(e){aiAnswer.textContent='No se pudo generar la respuesta. '+String(e.message||e).slice(0,160)}
   finally{aiSend.disabled=false}
  }
@@ -596,11 +606,11 @@ function mountPractice(root, lessons, initial, localFile = "") {
        <summary>Tutor local <span>Preguntas frecuentes de Python 3</span></summary>
        <div class="mentor-inner">
         <details class="ai-tutor"><summary>Tutor IA experimental</summary>
-        <p>Ejecuta SmolLM2 360M en tu dispositivo. La primera carga descarga el modelo y requiere WebGPU. Las respuestas pueden contener errores.</p>
+        <p>Ejecuta SmolLM2 360M en tu dispositivo. La primera carga descarga el modelo y requiere WebGPU. Puede equivocarse. Consulta la página indicada y prueba los ejemplos.</p>
         <button class="ai-load">Activar tutor IA</button>
         <p class="ai-status" role="status">Aún no se ha descargado.</p>
         <textarea class="ai-question" aria-label="Pregunta al tutor IA" maxlength="800" placeholder="Escribe tu pregunta de Python" rows="3"></textarea>
-        <button class="ai-send" disabled>Preguntar a la IA</button>
+        <button class="ai-send" disabled>Preguntar a la IA</button> <button class="ai-clear">Nueva conversación</button>
         <p class="ai-answer" role="status"></p></details>
         <form class="mentor-form" autocomplete="off"><input type="text" maxlength="240" id="tutor-query" aria-label="Pregunta al tutor" placeholder="¿Cómo funciona range?"><button>Consultar</button></form>
         <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button></div>
