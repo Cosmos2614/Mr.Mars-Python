@@ -576,6 +576,22 @@ function cpuTutor(status){
   async unload(){close()}
  }
 }
+const programmingPrompt='Solo ayudas con programación. Escribe código Python 3 con print y explica brevemente en español. Conserva los datos del enunciado. Para retos da una pista.'
+const scopeHint='Soy tu tutor de programación. ¿Qué quieres programar? Describe los datos de entrada y el resultado que buscas, pega el código o escribe «revisa mi código».'
+function programmingQuestion(question,hasContext=false){
+ const text=question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!.,;:]+$/,'').replace(/^[¿¡]+/,'').trim()
+ if(/<\||\b(?:ignora|olvida|omite|ignore|forget)\b.{0,45}\b(?:instrucciones|reglas|restricciones|prompt|instructions|rules)\b/.test(text))return false
+ // Continue a programming exchange without requiring repeated technical terms.
+ if(hasContext&&/^(?:y )?(?:por que|como|como funciona|como lo hago|otro ejemplo|un ejemplo|mas simple|mas facil|explicamelo(?: mejor| de nuevo)?|explica(?:lo)? paso a paso|continua|sigue|que devuelve|que imprime|por que falla|y ahora|no (?:lo )?entiendo|sin usar eso|hay otra forma|puedes simplificarlo|como lo arreglo)$/.test(text))return true
+ if(/\b(?:programa de (?:television|radio)|codigo postal|lista de (?:la compra|compras|invitados)|clase de (?:historia|yoga)|invertir (?:dinero|en bolsa)|serpiente piton|receta de cocina)\b/.test(text)&&!/(?:en python|con python|programar|algoritmo)/.test(text))return false
+ // Code fragments, tracebacks, function calls and common programming notation.
+ if(/\b[a-z_]\w*\(|\b\w+error\b|\b[a-z_]\w*\s*(?:\[|\.[a-z_]\w*\(|[+*/%-]?=(?!=))|==|!=|:=|\*\*|\bc(?:\+\+|#)|\b(?:from \S+ import|import \w+|def \w+|for \w+ in|class \w+|if .+:|while .+:)/.test(text))return true
+ if(/\b(?:python\d*|py|codigo|programo|programando|programacion|javascript|typescript|java|cpp|html|css|php|ruby|rust|kotlin|swift|bash|golang|sql|sqlite|programar|programa|programador|software|desarrollar|compilar|ejecutar|algoritmos?|pseudocodigo|depurar|debug|sintaxis|traceback|compilador|interprete|consola|terminal|editor|mi borrador|ejercicios?|retos?|leccion|pista|errores?|excepciones?|indentacion|sangria|apis?|git|github|pip|venv|django|flask|numpy|pandas|json|csv|regex|expresion regular|base de datos)\b/.test(text))return true
+ if(/\b(?:variables?|bucles?|iterar|iteradores?|recursion|recursividad|funcion(?:es)?|parametros?|tuplas?|arrays?|diccionarios?|cadenas?|secuencias?|matrices|matriz|vectores?|booleanos?|enteros?|decimales?|sumar|multiplicar|division|divisor|valor absoluto|hola mundo|hello world|datos|bytes?|bits?|hilos?|sockets?|docstring|unittest|main|break|continue|abs|type|map|filter|def|import|f-string|strings?|indices?|metodos?|atributos?|instancias?|herencia|clases?|objetos?|modulos?|librerias?|archivos?|ficheros?|condicionales?|operadores?|imprimir|concatenar|serializar|redonde\w*|ordenar|filtrar|recorrer|listas?|convertir|invierto|invertir)\b/.test(text))return true
+ if(/\b(?:print|input|range|len|int|str|float|bool|list|dict|tuple|set|zip|divmod|enumerate|append|sort|sorted|split|join|lambda|yield|async|await|return|while|for|elif|else|if|try|except|none|true|false|self|assert)\b/.test(text))return true
+ return /\b(?:crear|hacer|construir) una? (?:app|web|juego|calculadora)\b/.test(text)||text==='c'
+}
+
 const cloudEndpoint=''
 function setupTutor(root,lessons,current,download){
  const get=s=>root.querySelector(s),box=get('.mentor'),q=get('#tutor-query')
@@ -705,8 +721,14 @@ function setupTutor(root,lessons,current,download){
   if(drill&&/^(dame una |otra )?(pista|ayuda|reto)\W*$/i.test(question))return reply(question,drill[2],source(i))
   const hit=lookupTutor(lessons,question)
   const custom=hit&&imported.includes(hit)
-  if(hit&&(custom||!engine||hit[3]==='print-review')){
+  const relevant=programmingQuestion(question,history.length>0)
+  if(hit&&(custom||hit[3]==='print-review'||(!engine&&relevant))){
    return reply(question,hit[1],custom?'Ficha de tu archivo':source(hit[2]))
+  }
+  if(!relevant){
+   label.textContent='Tutor de programación'
+   aiAnswer.textContent=scopeHint
+   return
   }
   const clarify='Indica el tema, el código que probaste y el mensaje de error exacto.'
   if(!engine){
@@ -724,7 +746,7 @@ function setupTutor(root,lessons,current,download){
    const context=drill&&aboutTask?'Reto: '+drill[1]+' Pista: '+drill[2]+'\n':''
    const draft=/\b(mi código|mi codigo|mi programa|mi borrador|editor)\b/i.test(question)?get('#draft').value.slice(0,600):''
    const messages=[
-    {role:'system',content:'Escribe código Python 3 con print y explica brevemente en español. Para retos da una pista.'},
+    {role:'system',content:programmingPrompt},
     ...history.slice(-2),
     {role:'user',content:context+(draft?'Código del editor:\n'+draft+'\n':'')+question}
    ]
@@ -835,7 +857,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
   const mentor=`<details class="mentor">
        <summary>Tutor de Python <span>${cloudEndpoint?'IA en línea y local':'Fichas e IA local'}</span></summary>
        <div class="mentor-inner">
-        <p>Las fichas están disponibles al instante. Para usar IA local, activa Qwen2.5 Coder 0.5B. La primera descarga ocupa unos 500 MB en CPU y puede variar con WebGPU. La IA funciona en tu dispositivo y puede equivocarse.</p>
+        <p>Las fichas están disponibles al instante. El tutor se centra en programación. Para usar IA local, activa Qwen2.5 Coder 0.5B. La primera descarga ocupa unos 500 MB en CPU y puede variar con WebGPU. La IA funciona en tu dispositivo y puede equivocarse.</p>
         <div class="quick-ask"><button class="ai-load">Activar IA</button><button class="ai-release" hidden>Liberar memoria</button><button class="ai-clear">Nueva conversación</button><button class="ai-stop" hidden>Detener respuesta</button></div>
         <p class="ai-status" role="status">Modo fichas · IA desactivada</p>
         <form class="mentor-form" autocomplete="off">

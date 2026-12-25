@@ -44,6 +44,15 @@ async function check(gpu){
  q.value='¿Cómo se redondea una fracción?'
  await el('.ai-send').onclick()
  assert.equal(calls[3].length,2)
+ assert.match(calls[3][0].content,/Solo ayudas con programación/)
+ q.value='¿Quién ganó el mundial?'
+ await el('.ai-send').onclick()
+ assert.equal(calls.length,4)
+ assert.match(out.textContent,/tutor de programación/)
+ q.value='¿Por qué?'
+ await el('.ai-send').onclick()
+ assert.equal(calls.length,5)
+ assert.equal(calls[4][1].content,'¿Cómo se redondea una fracción?')
  reset(true)
 }
 Promise.all([check(true),check(false)]).then(()=>console.log('Generation routing OK'))
