@@ -534,9 +534,8 @@ function lookupTutor(lessons,query){
  if(best<.21||best-second<.025&&best<.65)return null
  return match
 }
-function cpuTutor(status,lessons){
- const cards=[...faqCurso,...notes,...lessons.map(([title,,body],i)=>[title,body,i])]
- const topics=cards.map(([q,a])=>q+' · '+a.slice(0,90))
+function cpuTutor(status){
+ let stream
  const worker=new Worker('./tutor-cpu.mjs',{type:'module'})
  let pending,timer,terminated=false
  function close(){
@@ -559,15 +558,21 @@ function cpuTutor(status,lessons){
  worker.onmessageerror=close
  worker.onmessage=({data})=>{
   if(data.failed)return close()
-  if(data.index!=null)return status('CPU · Preparando fichas… '+data.index+' %')
+  clearTimeout(timer)
+  timer=setTimeout(close,180000)
+  if(data.partial!=null)return stream?.(data.partial)
   if(data.progress!=null)return status('CPU · Descargando modelo… '+data.progress+' %')
   clearTimeout(timer)
   pending?.resolve(data)
   pending=null
  }
  return {
-  ready:request({type:'load',topics}),
-  async search(question){return cards[(await request({type:'ask',question})).match]},
+  ready:request({type:'load'}),
+  async complete(messages,onText){
+   stream=onText
+   try{return await request({type:'ask',messages})}finally{stream=null}
+  },
+  interruptGenerate(){if(!terminated)worker.postMessage({type:'interrupt'})},
   async unload(){close()}
  }
 }
@@ -575,10 +580,10 @@ function setupTutor(root,lessons,current,download){
  const get=s=>root.querySelector(s),box=get('.mentor'),q=get('#tutor-query')
  const output=get('.mentor-output'), label=get('.mentor-label')
  let engine,history=[],revision=0,busy=false,closed=false
- const aiStatus=get('.ai-status'),aiLoad=get('.ai-load'),aiSend=get('.ai-send'),aiAnswer=get('.ai-answer')
- const input=get('.ai-question'),release=get('.ai-release')
+ const aiStatus=get('.ai-status'),aiLoad=get('.ai-load'),aiSend=get('.ai-send'),aiAnswer=output
+ const input=q,release=get('.ai-release'),stop=get('.ai-stop')
  const lowMemory=navigator.deviceMemory>0&&navigator.deviceMemory<=2
- let loadingCPU
+ let loadingCPU,queued=''
  const status=text=>{if(!closed)aiStatus.textContent=text}
  if(lowMemory){
   aiLoad.hidden=true
@@ -597,20 +602,23 @@ function setupTutor(root,lessons,current,download){
     const precision=adapter.features.has('shader-f16')?'f16':'f32'
     const webllm=await import('./webllm.mjs')
     if(closed)return
-    engine=await webllm.CreateMLCEngine('SmolLM2-360M-Instruct-q4'+precision+'_1-MLC',{initProgressCallback:r=>status(r.text)})
+    engine=await webllm.CreateMLCEngine('Qwen2.5-Coder-0.5B-Instruct-q4'+precision+'_1-MLC',{initProgressCallback:r=>status(r.text)})
    }catch(error){
     if(closed)return
     if(/out of memory|allocation failed/i.test(error.message))throw error
     mode='CPU · WASM'
     status('WebGPU no disponible. Cargando el modelo para CPU…')
-    loadingCPU=cpuTutor(status,lessons)
+    loadingCPU=cpuTutor(status)
     await loadingCPU.ready
     engine=loadingCPU
     loadingCPU=null
    }
    if(closed){await engine.unload();engine=null;return}
-   status(engine.search?mode+' · Búsqueda inteligente en las fichas del curso.':mode+' · IA lista en este dispositivo. Puede equivocarse.')
+   status(mode+' · Qwen2.5 Coder listo. Comprueba los ejemplos en la consola.')
    aiLoad.hidden=true;release.hidden=false
+   aiSend.textContent='Preguntar a la IA'
+   if(queued&&queued===input.value.trim())aiSend.onclick()
+   queued=''
   }catch{
    await loadingCPU?.unload()
    loadingCPU=null
@@ -618,13 +626,22 @@ function setupTutor(root,lessons,current,download){
   }finally{aiLoad.disabled=false}
  }
  function clearChat(){
-  revision++;history=[];input.value='';aiAnswer.textContent=''
+  revision++;history=[];queued='';input.value='';aiAnswer.textContent='';label.textContent=''
   if(busy)engine?.interruptGenerate?.()
+ }
+ stop.onclick=()=>{
+  if(!busy)return
+  revision++
+  engine?.interruptGenerate?.()
+  label.textContent='Respuesta detenida'
+  aiAnswer.textContent='Puedes editar la pregunta y volver a intentarlo.'
+  stop.hidden=true
  }
  get('.ai-clear').onclick=()=>{clearChat();aiAnswer.textContent='Conversación borrada.'}
  release.onclick=async()=>{
   clearChat()
   release.disabled=true
+  aiSend.textContent='Consultar'
   const previous=engine
   engine=null
   try{await previous.unload();aiStatus.textContent='IA desactivada. Fichas locales disponibles.'}
@@ -632,7 +649,8 @@ function setupTutor(root,lessons,current,download){
   finally{release.hidden=true;aiLoad.hidden=false;release.disabled=false}
  }
  function reply(question,answer,source){
-  aiAnswer.textContent=source+'\n'+answer
+  label.textContent=source
+  aiAnswer.textContent=answer
   history.push({role:'user',content:question.slice(0,240)},{role:'assistant',content:answer.slice(0,360)})
   history=history.slice(-4)
  }
@@ -640,65 +658,69 @@ function setupTutor(root,lessons,current,download){
   const question=input.value.trim()
   if(!question)return input.focus()
   if(busy)return
-  const idx=current(),i=idx%24,lesson=lessons[i],drill=drills[idx]
+  label.textContent='';queued=''
+  const idx=current(),i=idx%24,drill=drills[idx]
   const ticket=revision
   const source=n=>'Curso · '+lessons[n][0]+' · Pág. '+lessons[n][1]
   if(drill&&/^(dame una |otra )?(pista|ayuda|reto)\W*$/i.test(question))return reply(question,drill[2],source(i))
   const hit=lookupTutor(lessons,question)
   const custom=hit&&imported.includes(hit)
-  if(hit&&(hit[3]==='print-review'||custom||!engine||engine.search||/\b\w+Error\b/i.test(question)||(!/[0-9]|\n|\b(ejemplo|codigo|código|otra|más|problema)\b/i.test(question)&&tutorWords(question).length<=3))){
+  if(hit&&(custom||!engine||hit[3]==='print-review')){
    return reply(question,hit[1],custom?'Ficha de tu archivo':source(hit[2]))
   }
   const clarify='Indica el tema, el código que probaste y el mensaje de error exacto.'
-  if(!engine){aiAnswer.textContent='No encontré una ficha clara. '+clarify+(lowMemory||aiLoad.disabled?'':' También puedes activar la IA.');return}
-  busy=true;aiSend.disabled=true;release.disabled=true;aiAnswer.textContent='Pensando…'
+  if(!engine){
+   queued=question
+   aiAnswer.textContent=lowMemory?'Solo hay fichas disponibles. '+clarify:
+    aiLoad.disabled?'Enviaré tu pregunta cuando termine de cargar la IA.':
+    'Esta pregunta necesita una respuesta nueva. Pulsa «Activar IA» para descargar el modelo y enviarle tu pregunta en este dispositivo.'
+   return
+  }
+  busy=true;stop.hidden=false;aiSend.disabled=true;release.disabled=true;aiAnswer.textContent='Pensando…'
   try{
-   if(engine.search){
-    const card=await engine.search(question)
-    if(ticket!==revision)return
-    if(card)return reply(question,card[1],'IA · Ficha relacionada · '+source(card[2]))
-    aiAnswer.textContent='No encontré una ficha suficientemente cercana. '+clarify
-    return
-   }
-   const context=drill?'Tema: '+lesson[0]+'. '+lesson[2].slice(0,360)+' Reto: '+drill[1]+' Pista: '+drill[2]:'Práctica libre.'
-   const faq=hit?'\nFicha: '+hit[1]:''
-   const response=await engine.chat.completions.create({messages:[
-    {role:'system',content:'Tutor de Python 3. Responde en español en 2 a 4 frases. Usa la ficha y el reto si son pertinentes. Da una pista, no la solución. Si faltan datos pide aclaración. No inventes páginas ni afirmes haber ejecutado código.'},
-    ...history,
-    {role:'user',content:context+faq+'\nPregunta: '+question}
-   ],max_tokens:192,temperature:0.15,repetition_penalty:1.08})
+   const aboutTask=/\b(reto|ejercicio|pista|lección)\b/i.test(question)
+   const context=drill&&aboutTask?'Reto: '+drill[1]+' Pista: '+drill[2]+'\n':''
+   const draft=/\b(mi código|mi codigo|mi programa|mi borrador|editor)\b/i.test(question)?get('#draft').value.slice(0,600):''
+   const messages=[
+    {role:'system',content:'Escribe código Python 3 con print y explica brevemente en español. Para retos da una pista.'},
+    ...history.slice(-2),
+    {role:'user',content:context+(draft?'Código del editor:\n'+draft+'\n':'')+question}
+   ]
+   label.textContent='IA local · Qwen2.5'
+   const response=engine.complete?await engine.complete(messages,text=>{
+    if(ticket===revision)aiAnswer.textContent=text
+   }):await engine.chat.completions.create({messages,max_tokens:192,temperature:0.15,repetition_penalty:1.08})
    if(ticket!==revision)return
    const choice=response.choices[0],answer=choice?.message.content?.trim()
-   if(!answer||choice.finish_reason==='length'||/(.{16,})\1{2}/s.test(answer)){
+   if(!answer||/(.{16,})\1{2}/s.test(answer)){
     if(hit)return reply(question,hit[1],source(hit[2]))
     if(drill&&/\b(reto|ejercicio|pista)\b/i.test(question))return reply(question,drill[2],source(i))
     aiAnswer.textContent='No obtuve una respuesta clara. '+clarify
     return
    }
+   if(choice.finish_reason==='length'){aiAnswer.textContent=answer+'\n\nRespuesta incompleta. Pide una versión más breve antes de probar el código.';return}
    reply(question,answer,'IA local · Comprueba el resultado en la consola')
   }catch{
+   aiSend.textContent='Consultar'
    const failed=engine
    engine=null
    await failed?.unload().catch(()=>{})
    release.hidden=true;aiLoad.hidden=false
    status('Fichas del curso · La IA se detuvo. Puedes volver a activarla.')
-   if(ticket===revision)aiAnswer.textContent=hit?source(hit[2])+'\n'+hit[1]:'No se pudo responder. Prueba una pregunta más breve.'
-  }finally{busy=false;aiSend.disabled=false;release.disabled=false}
+   if(ticket===revision){
+    label.textContent=hit?source(hit[2]):'Fichas del curso'
+    aiAnswer.textContent=hit?hit[1]:'No se pudo responder. Prueba una pregunta más breve.'
+   }
+  }finally{busy=false;stop.hidden=true;aiSend.disabled=false;release.disabled=false}
  }
  const show=(text,i)=>{
   output.textContent=text
   label.textContent=Number.isInteger(i)?'Lección '+(i+1)+' · '+lessons[i][0]+' · Pág. '+lessons[i][1]:'Tutor local'
  }
- function ask(){
-  const key=q.value.trim()
-  if(!key)return q.focus()
-  const i=current()%24
-  if(/^(pista|ayuda|dame una pista|reto|otra pista)\W*$/i.test(key))return current()===48?show('Prueba print(2 + 3) y pulsa Ejecutar. Para recibir una pista de un reto, elige Guiado o Desafío.'):show(drills[current()][2],i)
-  const hit=lookupTutor(lessons,key)
-  if(hit)show(hit[1],hit[2])
-  else show('No encontré una explicación para esa consulta. Prueba con un tema como «diccionarios», el nombre del error o «pista» para tu reto.')
+ get('.mentor-form').onsubmit=e=>{e.preventDefault();aiSend.onclick()}
+ input.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend.onclick()}
  }
- get('.mentor-form').onsubmit=e=>{e.preventDefault();ask()}
  get('.jump-tutor').onclick=()=>{
   box.open=true
   box.scrollIntoView({block:'center'})
@@ -769,18 +791,18 @@ function mountPractice(root, lessons, initial, localFile = "") {
        <button class="check-now">Comparar salida</button><p class="checked-msg" role="status"></p></details>
      </section>`
   const mentor=`<details class="mentor">
-       <summary>Tutor local <span>Preguntas frecuentes de Python 3</span></summary>
+       <summary>Tutor de Python <span>Fichas e IA local</span></summary>
        <div class="mentor-inner">
-        <details class="ai-tutor"><summary>Tutor IA experimental</summary>
-        <p>Puedes consultar fichas del curso sin descargar nada más. Al activar la IA, el tutor elige WebGPU (SmolLM2 360M) o el procesador (WASM, MiniLM multilingüe para buscar fichas por significado). La primera descarga puede ocupar cientos de MB. Con poca memoria se mantienen las fichas. La IA puede equivocarse.</p>
-        <button class="ai-load">Activar tutor IA</button> <button class="ai-release" hidden>Liberar memoria</button>
-        <p class="ai-status" role="status">Aún no se ha descargado.</p>
-        <textarea class="ai-question" aria-label="Pregunta al tutor IA" maxlength="800" placeholder="Escribe tu pregunta de Python" rows="3"></textarea>
-        <button class="ai-send">Consultar</button> <button class="ai-clear">Nueva conversación</button>
-        <p class="ai-answer" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status"></p></details>
-        <form class="mentor-form" autocomplete="off"><input type="text" maxlength="240" id="tutor-query" aria-label="Pregunta al tutor" placeholder="¿Cómo funciona range?"><button>Consultar</button></form>
+        <p>Las fichas están disponibles al instante. Para preguntas nuevas, activa Qwen2.5 Coder 0.5B. La primera descarga ocupa unos 500 MB en CPU y puede variar con WebGPU. La IA funciona en tu dispositivo y puede equivocarse.</p>
+        <div class="quick-ask"><button class="ai-load">Activar IA</button><button class="ai-release" hidden>Liberar memoria</button><button class="ai-clear">Nueva conversación</button><button class="ai-stop" hidden>Detener respuesta</button></div>
+        <p class="ai-status" role="status">Modo fichas · IA desactivada</p>
+        <form class="mentor-form" autocomplete="off">
+         <textarea id="tutor-query" class="ai-question" aria-label="Pregunta al tutor" maxlength="800" placeholder="Pregunta sobre Python o escribe «revisa mi código» para incluir el editor" rows="3"></textarea>
+         <button type="button" class="ai-send">Consultar</button>
+        </form>
+        <div role="status"><strong class="mentor-label"></strong><p class="mentor-output ai-answer"></p></div>
         <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button></div>
-        <div role="status"><strong class="mentor-label"></strong><p class="mentor-output"></p></div>
+
         <details class="model"><summary>Usar mi propio modelo de consulta</summary>
         <p>Este tutor busca la ficha más parecida a tu pregunta con un modelo de vecinos cercanos. Funciona en tu navegador y usa respuestas escritas de antemano.</p>
         <p>Puedes añadir un modelo JSON de ejemplos siguiendo la plantilla. Admite hasta 100 pares de pregunta y respuesta, con su número de lección. El archivo se queda en esta pestaña. No admite modelos generativos.</p>

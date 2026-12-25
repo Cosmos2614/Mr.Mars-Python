@@ -6,13 +6,21 @@ Curso de Python 3 en español creado por **Mr.Mars**. Incluye 24 lecciones junto
 
 - **Curso** abre el temario, con búsqueda por tema, código o página.
 - **Repaso** prepara una ronda de diez preguntas sin repetir. En **Repasar fallos** vuelves a practicar las que fallaste hasta acertarlas.
-- **Consola** permite ejecutar ejemplos con un simulador local limitado a las funciones de los retos. La pestaña **Python 3 completo** carga la consola externa de Pyodide bajo demanda y necesita conexión. El tutor local busca fichas ya escritas.
+- **Consola** permite ejecutar ejemplos con un simulador local limitado a las funciones de los retos. La pestaña **Python 3 completo** carga la consola externa de Pyodide bajo demanda y necesita conexión. El tutor empieza con fichas ya escritas. Pulsa **Activar IA** para generar respuestas a preguntas nuevas en el dispositivo. Si una consulta quedó pendiente, el tutor la envía al modelo local cuando termina de cargar.
 - **Mi progreso** guarda tus aciertos en el navegador. Usa **Exportar** e **Importar** para trasladarlos de otra web o de la edición anterior. Se conservan las respuestas antiguas, pero al duplicar el número de preguntas cambia el porcentaje.
 - **Curso offline** descarga el ZIP. Extrae los archivos y abre MrMars.html en tu navegador. Para usar la consola nativa completa, abre Consola-MrMars.py con Python 3.
 
+## Tutor de la web
+
+Qwen2.5 Coder 0.5B Instruct utiliza WebGPU mediante WebLLM o CPU mediante WebAssembly. El navegador descarga los pesos bajo demanda desde Hugging Face. En CPU son unos 491 MB. El navegador puede conservarlos en caché. Si informa de 2 GB de memoria o menos se mantienen las fichas. El ZIP del curso no incluye esta IA.
+
+Escribe «revisa mi código» para incluir los primeros 600 caracteres del editor. Usa Mayús + Intro para cambiar de línea. El tutor conserva el último intercambio como contexto. Pulsa **Nueva conversación** para borrarlo. El código generado puede contener errores. Revísalo antes de ejecutarlo.
+
+El directorio vendor/wllama incluye el módulo y el binario de un hilo de @wllama/wllama 2.3.7 con su licencia MIT. El módulo usa self.location.href en el trabajador web.
+
 ## GitHub Pages
 
-Sube el contenido de esta carpeta a la raíz del repositorio. Deben quedar juntos index.html, los archivos JS, CSS y JSON, el vídeo, la imagen de portada, el libro y el ZIP del curso.
+Sube el contenido de esta carpeta a la raíz del repositorio. Deben quedar juntos index.html, la carpeta vendor, los archivos JS, MJS, CSS y JSON, el vídeo, la imagen de portada, el libro y el ZIP del curso.
 
 En **Settings → Pages**, elige **Deploy from a branch**, selecciona **main** y **/(root)** y pulsa **Save**. GitHub mostrará la dirección cuando termine de publicar.
 

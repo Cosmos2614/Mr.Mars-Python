@@ -1,32 +1,31 @@
-// One thread works without cross-origin isolation on GitHub Pages.
-let embed, vectors=[]
-const options={pooling:'mean',normalize:true}
+// @wllama/wllama 2.3.7, single-thread WASM. The vendored build uses self.location.href
+// in place of document.baseURI so it can resolve URLs in this dedicated worker.
+import {Wllama} from './vendor/wllama/index.mjs'
+const url='https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf'
+let model,controller
 self.onmessage=async ({data})=>{
  try{
+  if(data.type==='interrupt')return controller?.abort()
   if(data.type==='load'){
-   const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js')
-   env.allowLocalModels=false
-   env.backends.onnx.wasm.numThreads=1
-   embed=await pipeline('feature-extraction','Xenova/paraphrase-multilingual-MiniLM-L12-v2',{
-    device:'wasm',dtype:'q8',
-    progress_callback:e=>{
-     if(e.status==='progress'&&e.file.endsWith('.onnx')&&Number.isFinite(e.progress)){
-      postMessage({progress:Math.floor(e.progress)})
-     }
+   model=new Wllama({'single-thread/wllama.wasm':new URL('./vendor/wllama/wllama.wasm',import.meta.url).href})
+   let previous=-1
+   await model.loadModelFromUrl(url,{n_ctx:2048,n_threads:1,n_batch:128,
+    progressCallback:({loaded,total})=>{
+     const progress=Math.floor(100*loaded/total)
+     if(Number.isFinite(progress)&&progress!==previous)postMessage({progress:previous=progress})
     }
    })
-   for(let i=0;i<data.topics.length;i+=8){
-    const batch=await embed(data.topics.slice(i,i+8),options)
-    vectors.push(...batch.tolist())
-    postMessage({index:Math.round(100*vectors.length/data.topics.length)})
-   }
    postMessage({ready:true})
    return
   }
-  const query=(await embed(data.question.slice(0,400),options)).data
-  const scores=vectors.map((row,i)=>({i,score:row.reduce((sum,x,j)=>sum+x*query[j],0)}))
-  scores.sort((a,b)=>b.score-a.score)
-  const [first,second]=scores
-  postMessage({match:first.score>=0.58&&first.score-second.score>=0.04?first.i:-1})
- }catch{postMessage({failed:true})}
+  controller=new AbortController()
+  const prompt=data.messages.map(({role,content})=>'<|im_start|>'+role+'\n'+content.replaceAll('<|','< |')+'<|im_end|>\n').join('')+'<|im_start|>assistant\n'
+  const limit=192
+  let count=0
+  const prefix='Ejemplo en Python 3\n```python\n'
+  const content=prefix+await model.createCompletion(prompt+prefix,{nPredict:limit,sampling:{temp:0},useCache:false,abortSignal:controller.signal,
+   onNewToken:(_token,_piece,text)=>{if(++count%4===0)postMessage({partial:prefix+text})}
+  })
+  postMessage({choices:[{message:{content},finish_reason:count>=limit?'length':'stop'}]})
+ }catch(e){console.warn(e.message);postMessage({failed:true})}
 }
