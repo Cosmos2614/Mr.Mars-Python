@@ -41,6 +41,10 @@ readme = readme.split('Web y ejercicios de Mr.Mars.')[0] + (
 )
 standalone = template[:template.index('<script id="worker-source"')]
 standalone = re.sub(r'<style>.*?</style>',lambda _: '<style>'+Path('estilos.css').read_text()+'</style>',standalone,flags=re.S)
+standalone = standalone.replace(
+    '<a href="https://github.com/Cosmos2614/Mr.Mars-Python/issues" target="_blank" rel="noopener">Avisar de un fallo ↗</a>',
+    '<a href="#avisar">Ayuda</a>',
+)
 standalone = standalone.replace('Raúl González Duque','Charles R. Severance').replace('CC BY 2.5 ES','CC BY-NC-SA 3.0').replace('https://creativecommons.org/licenses/by/2.5/es/','https://creativecommons.org/licenses/by-nc-sa/3.0/deed.es').replace('Python-para-todos.pdf','pythonlearn.pdf')
 standalone = re.sub(r'(<video[^>]+? src=")data:video/mp4;base64,[^"]+',lambda m:m[1]+'data:video/mp4;base64,'+base64.b64encode(Path('viaje.mp4').read_bytes()).decode(),standalone)
 # Share the syllabus and hero introduction with the web edition.
