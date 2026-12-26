@@ -712,7 +712,12 @@ function indentationHelp(code){
   return 'SyntaxError en la línea 1. Falta «:» al final de la cabecera del bucle. Escribe el cuerpo con sangría en la línea siguiente.\n\n```python\n'+incomplete[1]+':\n```'
  }
  const match=/^([ \t]*)(for [^\n]+:)[ \t]*\r?\n\1(print\([^\n]*\))[ \t]*(?:\r?\n|$)/.exec(code.trimEnd())
- if(!match)return null
+ if(!match){
+  if(/^for [a-z_]\w* in range\( *[+-]?\d+( *, *[+-]?\d+){0,2} *\): *\r?\n +print\( *(?:[a-z_]\w*|[+-]?\d+|"[^"\\\r\n]*"|'[^'\\\r\n]*')? *\)$/.test(code.trimEnd())){
+   return 'No veo fallos de sangría ni de dos puntos en este bucle. La cabecera termina en `:` y la llamada a `print` está dentro del bloque.'
+  }
+  return null
+ }
  const [,indent,header,body]=match
  return 'IndentationError en la línea 2. Falta la sangría de `print`: después de los dos puntos, Python espera el cuerpo del bucle. Añade cuatro espacios al inicio de la segunda línea.\n\n```python\n'+indent+header+'\n'+indent+'    '+body+'\n```'
 }
@@ -720,10 +725,18 @@ function renderTutorAnswer(target,text){
  const doc=target.ownerDocument
  if(!doc){target.textContent=text;return}
  target.replaceChildren()
+ const appendProse=prose=>{
+  for(const [index,part] of prose.split(/`([^`\r\n]+)`/).entries()){
+   if(index%2===0){target.append(part);continue}
+   const inline=doc.createElement('code')
+   inline.textContent=part
+   target.append(inline)
+  }
+ }
  const fence=/(?:^|\n)```[\w+-]*[ \t]*\r?\n([\s\S]*?)(?:\r?\n```[ \t]*(?=\r?\n|$)|$)/g
  let offset=0
  for(const match of text.matchAll(fence)){
-  target.append(text.slice(offset,match.index))
+  appendProse(text.slice(offset,match.index))
   const pre=doc.createElement('pre')
   const code=doc.createElement('code')
   code.textContent=match[1]
@@ -732,7 +745,7 @@ function renderTutorAnswer(target,text){
   target.append(pre)
   offset=match.index+match[0].length
  }
- target.append(text.slice(offset))
+ appendProse(text.slice(offset))
 }
 const scopeHint='Soy tu tutor de programación. ¿Qué quieres programar? Describe los datos de entrada y el resultado que buscas, pega el código o escribe «revisa mi código».'
 function programmingQuestion(question,hasContext=false){
