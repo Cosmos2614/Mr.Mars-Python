@@ -532,9 +532,11 @@ let scheduled=false;
 function refresh(){
  scheduled=false;
  const y=trip.getBoundingClientRect().top;
- const course=$('#curso').getBoundingClientRect().top<innerHeight*.45;
- const links=$('.links').querySelectorAll('a');
- links[+course].setAttribute('aria-current','location');links[1-Number(course)].removeAttribute('aria-current');
+ const active=['#practicar','#curso'].find(id=>$(id).getBoundingClientRect().top<innerHeight*.45)??'#inicio';
+ $('.links').querySelectorAll('a').forEach(link=>{
+  if(link.getAttribute('href')===active)link.setAttribute('aria-current','location');
+  else link.removeAttribute('aria-current');
+ });
  if(vid.duration&&!reduced.matches&&!vid.seeking&&y>-trip.offsetHeight){
  const t=Math.min(vid.duration-.035,Math.max(0,-y/trip.offsetHeight*vid.duration));
  if(Math.abs(vid.currentTime-t)>.025)vid.currentTime=t;

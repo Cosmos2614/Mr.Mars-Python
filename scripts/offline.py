@@ -63,6 +63,8 @@ readme = readme.split('Web y ejercicios de Mr.Mars.')[0] + (
     'Los modelos se descargan de Hugging Face la primera vez. Si el navegador conserva la descarga, puedes activarla sin internet desde el mismo lanzador.\n'
 )
 standalone = template[:template.index('<script id="worker-source"')]
+course_nav = re.search(r'<nav class="links"[^>]*>.*?</nav>', html, re.S)[0]
+standalone = re.sub(r'<nav class="links"[^>]*>.*?</nav>', lambda _: course_nav, standalone, flags=re.S)
 standalone = standalone.replace("worker-src blob:", "worker-src 'self' blob:")
 standalone = re.sub(r'<style>.*?</style>',lambda _: '<style>'+Path('estilos.css').read_text()+'</style>',standalone,flags=re.S)
 standalone = standalone.replace(

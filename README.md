@@ -7,6 +7,7 @@ Curso de Python 3 en español creado por **Mr.Mars**. Incluye 32 lecciones junto
 ## Cómo estudiar
 
 - **Curso** abre el temario, con búsqueda por tema, código o página.
+- **Practicar** reúne la consola y las pruebas de repaso.
 - **Repaso** prepara una ronda de diez preguntas sin repetir. En **Repasar fallos** vuelves a practicar las que fallaste hasta acertarlas.
 - **Consola** permite ejecutar ejemplos con un simulador local limitado a las funciones de los retos. La pestaña **Python 3 completo** ejecuta Python en el navegador con Pyodide alojado en este repositorio. El tutor empieza con fichas ya escritas. Pulsa **Activar IA** para generar respuestas a preguntas nuevas en el dispositivo. Si una consulta quedó pendiente, el tutor la envía al modelo local cuando termina de cargar.
 - **Mi progreso** guarda tus aciertos en el navegador. Usa **Exportar** e **Importar** para trasladarlos de otra web o de la edición anterior. Se conservan las respuestas antiguas, pero al duplicar el número de preguntas cambia el porcentaje.

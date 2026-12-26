@@ -900,7 +900,7 @@ function setupTutor(root,lessons,current,download,fileOnly=false){
     lowMemory&&!cloudEndpoint?'Solo hay fichas disponibles. '+clarify:
     aiLoad.disabled?'Enviaré tu pregunta cuando termine de cargar la IA.':
     cloudEndpoint?'Pulsa «Preguntar en línea» para usar Cloudflare o activa la IA local.':
-    'Para preguntas abiertas, puedes activar la IA experimental. El modelo se descarga y responde en este dispositivo.'
+    'No encontré una ficha para esa pregunta. Prueba con el nombre del error, el tema de la lección o pega un fragmento corto. Para preguntas abiertas, puedes activar la IA experimental.'
    return
   }
   if(cloud)cloud.disabled=true
@@ -1135,13 +1135,14 @@ function mountPractice(root, lessons, initial, localFile = "") {
     notice.textContent=text
     find('.quick-view').dataset.tone=tone
   }
+  let latestError
   function wipe(){
     done()
     log.textContent=''
     find('.copy-out').disabled=true
     find('.copy-out').textContent='Copiar'
     find('.locate').hidden=find('.fix-help').hidden=true
-    inputs=[];errorLine=0
+    inputs=[];errorLine=0;latestError=null
     message('Listo','')
   }
   find('.clear-out').onclick=wipe
@@ -1167,7 +1168,13 @@ function mountPractice(root, lessons, initial, localFile = "") {
   find('.fix-help').onclick=()=>{
     const box=find('.mentor')
     box.open=true
-    find('.ask-hint').click()
+    if(latestError){
+      const {kind,line,message:detail}=latestError
+      const tip=errorTips[kind]
+      const source=line?editor.value.split('\n')[line-1]:''
+      find('.mentor-label').textContent=kind+(line?' · Línea '+line:'')
+      renderTutorAnswer(find('.mentor-output'),[detail,tip?.[1],source?'La línea señalada:\n\n```python\n'+source+'\n```':'','Corrige el código y vuelve a pulsar «Ejecutar».'].filter(Boolean).join('\n\n'))
+    }else find('.ask-hint').click()
     box.scrollIntoView({block:'center'})
   }
   const errorTips={
@@ -1176,7 +1183,9 @@ function mountPractice(root, lessons, initial, localFile = "") {
     SyntaxError:['Error de sintaxis','Revisa la línea indicada y la anterior. Comprueba los dos puntos, las comillas y los paréntesis.'],
     TypeError:['Tipos incompatibles','Comprueba el tipo de cada valor antes de combinarlo. Para leer un entero con input, conviértelo con int.'],
     ValueError:['Valor no válido','Comprueba el dato que estás convirtiendo. int necesita texto con un número entero.'],
-    IndexError:['Posición fuera de la lista','El último índice válido es len(lista) - 1.']
+    IndexError:['Posición fuera de la lista','Los índices empiezan en 0. Si la lista tiene elementos, el último índice positivo o cero es len(lista) - 1.'],
+    KeyError:['Clave no encontrada','Comprueba si la clave existe en el diccionario. Si la ausencia es normal, considera usar diccionario.get(clave).'],
+    ZeroDivisionError:['División entre cero','Comprueba el valor del divisor antes de hacer la división. Si puede ser cero, decide qué resultado mostrar en ese caso.']
   }
   function receive({output,error}){
     done()
@@ -1190,12 +1199,14 @@ function mountPractice(root, lessons, initial, localFile = "") {
       message('Esperando datos','')
       entry.focus()
     }else if(error){
+      latestError=error
       errorLine=error.line
       find('.locate').hidden=!errorLine
       find('.locate').textContent='Ir a la línea '+errorLine
       const tip=errorTips[error.kind]
       message(tip?.[0]??error.kind,[error.message,tip?.[1]].filter(Boolean).join(' '),'warn')
-      find('.fix-help').hidden=selected()===drills.length
+      find('.fix-help').textContent='Entender el error'
+      find('.fix-help').hidden=!tip
       log.textContent+=(output&&!output.endsWith('\n')?'\n':'')+(errorLine?'Línea '+errorLine+' · ':'')+error.kind
     }else if(selected()===drills.length){
       message(output?'Ejecutado':'Sin salida',output?'':'Usa print() para mostrar un valor.')
@@ -1208,6 +1219,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
        const a=result.split('\n'),b=target.split('\n')
        const i=b.findIndex((s,n)=>s!==a[n])
        message('Ejecutado',i<0?'El reto espera menos líneas de salida.':'La salida difiere del objetivo en la línea '+(i+1)+'.')
+       find('.fix-help').textContent='Ver pista'
        find('.fix-help').hidden=false
       }
     }
