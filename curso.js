@@ -86,6 +86,7 @@ function closeView(){
 dlg.oncancel=e=>{e.preventDefault();closeView()};
 let textMode=matchMedia('(max-width:730px)').matches
 let textRequest
+let largeBookText=false
 function book(n,from=false){
  back=from;zoom=false;
  const original = pdf
@@ -142,13 +143,16 @@ async function showBookText(panel,n){
   panel.replaceChildren()
   for(const [code,lines] of blocks){
    const block=document.createElement(code?'pre':'p')
-   for(const [index,[line,y]] of lines.entries()){
-    if(index)block.append(code?'\n':' ')
-    if(marks.some(([,top])=>Math.abs(y-top)<.65)){
-     const mark=document.createElement('mark')
-     mark.textContent=line
+   for(const [index,[line,y,x,right]] of lines.entries()){
+    const joinsNext=!code&&/\p{L}-$/u.test(line)&&/^\p{Ll}/u.test(lines[index+1]?.[0]??'')
+    const content=joinsNext?line.slice(0,-1):line
+    const underlined=marks.some(([left,top,width])=>Math.abs(y-top)<.65&&right>left&&x<left+width)
+    if(underlined){
+     const mark=document.createElement('u')
+     mark.textContent=content
      block.append(mark)
-    }else block.append(line)
+    }else block.append(content)
+    if(index<lines.length-1&&!joinsNext)block.append(code?'\n':' ')
    }
    panel.append(block)
   }
@@ -174,11 +178,18 @@ function go(n){
  format.textContent=textMode?'Página original':'Texto adaptable'
  img.parentElement.hidden=textMode
  panel.hidden=!textMode
- $('[data-act="zoom"]').disabled=textMode
+ updateBookZoom()
  if(textMode)showBookText(panel,page)
  else showPage(img,page)
- $('.paper').scrollTo(0,0);$('[data-act="zoom"]').textContent=zoom?'A−':'A+';
+ $('.paper').scrollTo(0,0);
  $('[data-act="prev"]').disabled=page===1;$('[data-act="next"]').disabled=page===bookPages
+}
+function updateBookZoom(){
+ const larger=textMode?largeBookText:zoom
+ $('.book-text').classList.toggle('large-text',largeBookText)
+ const button=$('[data-act="zoom"]')
+ button.textContent=larger?'A−':'A+'
+ button.setAttribute('aria-label',(larger?'Reducir ':'Ampliar ')+(textMode?'el texto':'la página'))
 }
 function lesson(i){
  idx=i;last=i;save();review=score(i)===8;expanded.add(Math.floor(i/4));task(review?0:bank[i].findIndex((_,j)=>!has(i,j)))
@@ -324,7 +335,10 @@ document.addEventListener('click',async e=>{
   if(bank[idx][step][0])book(bank[idx][step][0],true);
   break;
  case 'sync':pagePanel(bank[idx][step][0]);break;
- case 'zoom':zoom=!zoom;go(page);break;
+ case 'zoom':
+  if(textMode){largeBookText=!largeBookText;updateBookZoom()}
+  else{zoom=!zoom;go(page)}
+  break;
  case 'format':textMode=!textMode;go(page);break;
  case 'pdf':$('#pdf').click();break;
  case 'answer':answer=i;remember(idx*8+step,i===bank[idx][step][4]);renderQuiz();break;
