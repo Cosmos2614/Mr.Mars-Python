@@ -1,6 +1,7 @@
 'use strict';
 const $=selector=>document.querySelector(selector);
 const {lessons,modules,bank,pages,icons,pdf,highlights,bookPages,extensions,bookText}=JSON.parse($('#data').textContent);
+const [appendixPage,chapters]=JSON.parse($('#book-index').textContent);
 const dlg=$('#win'),key='mr-mars-1';
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pad=n=>String(n).padStart(2,'0');
@@ -85,6 +86,33 @@ function nextLesson(){return last>=0&&score(last)<8?last:Math.max(0,first())}
 function pickModule(){expanded=new Set([Math.floor(nextLesson()/4)])}
 expanded=new Set([0]);
 const readingLabel=p=>p?'Pág. '+p:'Contenido extra';
+function renderChapterRoute(){
+ const sectionList=items=>items.map(({title,page,children})=>
+  '<li><button data-act="book-page" data-i="'+page+'"><span>'+esc(title)+'</span><small>Pág. '+page+'</small></button>'+
+  (children.length?'<ul>'+sectionList(children)+'</ul>':'')+'</li>').join('')
+ $('#chapter-list').innerHTML=chapters.map(([title,page,sections],index)=>{
+  const end=chapters[index+1]?.[1]??appendixPage
+  const topics=[]
+  const parents=[]
+  for(const [depth,name,start] of sections){
+   const node={title:name,page:start,children:[]}
+   ;(parents[depth-2]?.children??topics).push(node)
+   parents[depth-1]=node
+   parents.length=depth
+  }
+  const exercises=bank.flatMap((questions,lessonIndex)=>{
+   if(extensions.includes(lessonIndex))return []
+   const steps=questions.flatMap(([p],stepIndex)=>p>=page&&p<end?[stepIndex]:[])
+   if(!steps.length)return []
+   const target=steps.find(stepIndex=>!has(lessonIndex,stepIndex))??steps[0]
+   return '<li><button data-act="chapter-quiz" data-i="'+(lessonIndex*8+target)+'"><span>'+esc(lessons[lessonIndex][0])+'</span></button></li>'
+  }).join('')
+  return '<details class="book-chapter" name="book-chapter"><summary>'+ (index+1)+'. '+esc(title)+'</summary>'+
+   '<ul class="chapter-topics">'+sectionList(topics)+'</ul>'+
+   (exercises?'<h4>Preguntas del curso relacionadas</h4><ul class="chapter-exercises">'+exercises+'</ul>':'<p class="chapter-empty">Lectura del libro.</p>')+'</details>'
+ }).join('')+'<details class="book-chapter"><summary>Contenido extra del curso</summary><ul class="chapter-exercises">'+
+ extensions.map(i=>'<li><button data-act="lesson" data-i="'+i+'">'+esc(lessons[i][0])+'</button></li>').join('')+'</ul></details>'
+}
 function home(){
  picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.i)===selectedTier)))
  updateReview();
@@ -239,8 +267,8 @@ function updateBookZoom(){
  button.textContent=larger?'A−':'A+'
  button.setAttribute('aria-label',(larger?'Reducir ':'Ampliar ')+(textMode?'el texto':'la página'))
 }
-function lesson(i){
- idx=i;last=i;save();review=score(i)===8;expanded.add(Math.floor(i/4));task(review?0:bank[i].findIndex((_,j)=>!has(i,j)))
+function lesson(i,question){
+ idx=i;last=i;save();review=score(i)===8;expanded.add(Math.floor(i/4));task(question??(review?0:bank[i].findIndex((_,j)=>!has(i,j))))
 }
 function task(j){
  const continuing=view==='classroom'
@@ -452,6 +480,15 @@ document.addEventListener('click',async e=>{
  case 'menu':toggleMenu(!$('.links').classList.contains('shown'));break;
  case 'start':lesson(nextLesson());break;
  case 'book':book(page);break;
+ case 'book-page':book(i);break;
+ case 'chapter-quiz':{
+  const lessonIndex=Math.floor(i/8),chapter=button.closest('.book-chapter')
+  const chapterIndex=Array.from($('#chapter-list').children).indexOf(chapter)
+  const start=chapters[chapterIndex][1],end=chapters[chapterIndex+1]?.[1]??appendixPage
+  const next=bank[lessonIndex].findIndex(([p],j)=>p>=start&&p<end&&!has(lessonIndex,j))
+  lesson(lessonIndex,next>=0?next:i%8)
+  break
+ }
  case 'module':if(expanded.has(i))expanded.delete(i);else expanded.add(i);home();break;
  case 'tier':selectedTier=i;filter();break;
  case 'jump':selectedTier=-1;pending=false;$('#query').value='';expanded=new Set([i]);closeView();$('#curso').scrollIntoView();break;
@@ -507,7 +544,7 @@ if(vid.dataset.src&&!reduced.matches&&!connection?.saveData&&!['slow-2g','2g','3
 }
 function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh)}}
 vid.addEventListener('seeked',schedule);window.addEventListener('scroll',schedule,{passive:true});
-home();refresh();
+renderChapterRoute();home();refresh();
 function openLevel(){
  const i=levels.findIndex(name=>'#'+normalize(name)===location.hash)
  if(i<0)return
