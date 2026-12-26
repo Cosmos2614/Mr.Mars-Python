@@ -300,6 +300,12 @@ function endRound(){
 }
 
 function toggleMenu(show){$('.links').classList.toggle('shown',show);$('.hamb').setAttribute('aria-expanded',String(show))}
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&$('.links').classList.contains('shown')){
+  toggleMenu(false)
+  $('.hamb').focus()
+ }
+})
 document.addEventListener('click',async e=>{
  const button=e.target.closest('[data-act]'),act=button?.dataset.act,i=Number(button?.dataset.i);
  if(act!=='menu')toggleMenu(false);

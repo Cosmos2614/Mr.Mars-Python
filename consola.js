@@ -707,10 +707,32 @@ function cpuTutor(status){
 }
 const programmingPrompt='Solo ayudas con programación. Responde en español. Si revisas código, identifica el error concreto y la línea, y explica por qué falla antes de proponer un cambio. No inventes errores. Conserva la sangría y los datos. Para retos da una pista.'
 function indentationHelp(code){
+ const incomplete=/^([ \t]*for [\w]+ in (?:range\([^\n]*\)|[\w]+))[ \t]*(?:\r?\n|$)/.exec(code.trimEnd())
+ if(incomplete){
+  return 'SyntaxError en la línea 1. Falta «:» al final de la cabecera del bucle. Escribe el cuerpo con sangría en la línea siguiente.\n\n```python\n'+incomplete[1]+':\n```'
+ }
  const match=/^([ \t]*)(for [^\n]+:)[ \t]*\r?\n\1(print\([^\n]*\))[ \t]*(?:\r?\n|$)/.exec(code.trimEnd())
  if(!match)return null
  const [,indent,header,body]=match
  return 'IndentationError en la línea 2. Falta la sangría de `print`: después de los dos puntos, Python espera el cuerpo del bucle. Añade cuatro espacios al inicio de la segunda línea.\n\n```python\n'+indent+header+'\n'+indent+'    '+body+'\n```'
+}
+function renderTutorAnswer(target,text){
+ const doc=target.ownerDocument
+ if(!doc){target.textContent=text;return}
+ target.replaceChildren()
+ const fence=/(?:^|\n)```[\w+-]*[ \t]*\r?\n([\s\S]*?)(?:\r?\n```[ \t]*(?=\r?\n|$)|$)/g
+ let offset=0
+ for(const match of text.matchAll(fence)){
+  target.append(text.slice(offset,match.index))
+  const pre=doc.createElement('pre')
+  const code=doc.createElement('code')
+  code.textContent=match[1]
+  pre.append(code)
+  pre.tabIndex=0
+  target.append(pre)
+  offset=match.index+match[0].length
+ }
+ target.append(text.slice(offset))
 }
 const scopeHint='Soy tu tutor de programación. ¿Qué quieres programar? Describe los datos de entrada y el resultado que buscas, pega el código o escribe «revisa mi código».'
 function programmingQuestion(question,hasContext=false){
@@ -760,7 +782,7 @@ function setupTutor(root,lessons,current,download){
    if(!response.ok)throw Error()
    const {answer}=await response.json()
    if(typeof answer!=='string'||!answer.trim())throw Error()
-   if(ticket===revision)output.textContent=answer
+   if(ticket===revision)renderTutorAnswer(output,answer)
   }catch(error){
    if(ticket!==revision)return
    const card=lookupTutor(lessons,question)
@@ -826,7 +848,7 @@ function setupTutor(root,lessons,current,download){
  }
  function reply(question,answer,source){
   label.textContent=source
-  aiAnswer.textContent=answer
+  renderTutorAnswer(aiAnswer,answer)
   history.push({role:'user',content:question.slice(0,240)},{role:'assistant',content:answer.slice(0,360)})
   history=history.slice(-4)
  }
@@ -843,7 +865,7 @@ function setupTutor(root,lessons,current,download){
   const fenced=question.match(/```(?:python|py)?[ \t]*\r?\n([\s\S]*?)```/i)?.[1]
   const snippet=fenced??(question.startsWith('for ')?question:question.slice(question.indexOf('\n')+1))
   const diagnosis=indentationHelp(draft||snippet)
-  if(diagnosis)return reply(question,diagnosis,'Diagnóstico del tutor · Sangría')
+  if(diagnosis)return reply(question,diagnosis,'Diagnóstico del tutor · Python 3')
   const hit=lookupTutor(lessons,question)
   const custom=hit&&imported.includes(hit)
   const relevant=programmingQuestion(question,history.length>0)
@@ -876,7 +898,7 @@ function setupTutor(root,lessons,current,download){
    ]
    label.textContent='IA experimental · Qwen2.5 Coder'
    const response=engine.complete?await engine.complete(messages,text=>{
-    if(ticket===revision)aiAnswer.textContent=text
+    if(ticket===revision)renderTutorAnswer(aiAnswer,text)
    }):await engine.chat.completions.create({messages,max_tokens:192,temperature:0.15,repetition_penalty:1.08})
    if(ticket!==revision)return
    const choice=response.choices[0],answer=choice?.message.content?.trim()
@@ -886,7 +908,7 @@ function setupTutor(root,lessons,current,download){
     aiAnswer.textContent='No obtuve una respuesta clara. '+clarify
     return
    }
-   if(choice.finish_reason==='length'){aiAnswer.textContent=answer+'\n\nRespuesta incompleta. Pide una versión más breve antes de probar el código.';return}
+   if(choice.finish_reason==='length'){renderTutorAnswer(aiAnswer,answer);aiAnswer.append?.('\n\nRespuesta incompleta. Pide una versión más breve antes de probar el código.');return}
    reply(question,answer,'IA experimental · Puede equivocarse')
   }catch{
    aiSend.textContent='Consultar'
@@ -902,7 +924,7 @@ function setupTutor(root,lessons,current,download){
   }finally{if(cloud)cloud.disabled=false;busy=false;stop.hidden=true;aiSend.disabled=false;release.disabled=false}
  }
  const show=(text,i)=>{
-  output.textContent=text
+  renderTutorAnswer(output,text)
   label.textContent=Number.isInteger(i)?'Lección '+(i+1)+' · '+lessons[i][0]+(lessons[i][1]?' · Pág. '+lessons[i][1]:' · Contenido extra'):'Tutor local'
  }
  get('.mentor-form').onsubmit=e=>{e.preventDefault();aiSend.onclick()}
@@ -981,23 +1003,23 @@ function mountPractice(root, lessons, initial, localFile = "") {
   const mentor=`<details class="mentor">
        <summary>Tutor de Python <span>${cloudEndpoint?'IA en línea y local':'Fichas e IA local'}</span></summary>
        <div class="mentor-inner">
-        <p>Consulta las fichas del curso y las pistas al instante. Para preguntas abiertas, puedes activar la IA experimental.</p>
-        <p><a href="faq.html">Consultar FAQ · Español / English ↗</a></p>
-        <p class="experimental-note"><strong>IA experimental.</strong> Qwen2.5 Coder 0.5B se ejecuta en este navegador y puede equivocarse. La primera descarga ocupa unos 491 MB desde GitHub Pages.</p>
-        <div class="quick-ask"><button class="ai-load">Activar IA experimental</button><button class="ai-release" hidden>Liberar memoria</button><button class="ai-clear">Nueva conversación</button><button class="ai-stop" hidden>Detener respuesta</button></div>
-        <p class="ai-status" role="status">Modo fichas · IA desactivada</p>
         <form class="mentor-form" autocomplete="off">
          <textarea id="tutor-query" class="ai-question" aria-label="Pregunta al tutor" maxlength="800" placeholder="Pregunta sobre Python o escribe «revisa mi código» para incluir el editor" rows="3"></textarea>
          <button type="button" class="ai-send">Consultar aquí</button>
         </form>
+        <div role="status"><strong class="mentor-label"></strong><div class="mentor-output ai-answer"></div></div>
+        <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button><a href="faq.html">FAQ · ES / EN</a></div>
+        <details class="model experimental"><summary>IA experimental</summary>
+         <p class="experimental-note">Qwen2.5 Coder se ejecuta en este navegador y puede equivocarse. La primera descarga ocupa unos 491 MB.</p>
+         <div class="quick-ask"><button class="ai-load">Activar IA experimental</button><button class="ai-release" hidden>Liberar memoria</button><button class="ai-clear">Nueva conversación</button><button class="ai-stop" hidden>Detener respuesta</button></div>
+         <p class="ai-status" role="status">Modo fichas · IA desactivada</p>
+        </details>
         ${cloudEndpoint?`<section class="cloud-tutor">
          <strong>IA en línea · Sin descargar modelos</strong>
          <p>Al pulsar «Preguntar en línea» envías tu pregunta a Cloudflare. Evita incluir datos personales o claves. La IA puede equivocarse.</p>
          <label><input type="checkbox" class="cloud-code"> Incluir los primeros 600 caracteres del editor en esta consulta</label>
          <div class="quick-ask"><button class="cloud-send" type="button">Preguntar en línea</button></div>
         </section>`:''}
-        <div role="status"><strong class="mentor-label"></strong><p class="mentor-output ai-answer"></p></div>
-        <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button></div>
 
         <details class="model"><summary>Usar mi propio modelo de consulta</summary>
         <p>Este tutor busca la ficha más parecida a tu pregunta con un modelo de vecinos cercanos. Funciona en tu navegador y usa respuestas escritas de antemano.</p>

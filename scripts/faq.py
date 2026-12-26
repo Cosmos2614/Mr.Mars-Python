@@ -1,6 +1,7 @@
 """Build the bilingual FAQ cards with links to the official documentation."""
 from html import escape
 from pathlib import Path
+import re
 
 # Anchor, ES question and answer, EN question and answer, example and result.
 CARDS = [
@@ -67,15 +68,6 @@ CARDS = [
 ]
 
 BASE = "https://docs.python.org"
-STYLE = """
-html{color-scheme:dark;scroll-behavior:smooth}
-body{margin:0 auto;padding:24px 16px 52px;max-width:760px;background:#0b101d;color:#eef2ff;font:1rem/1.6 system-ui,sans-serif}
-h1,h2{line-height:1.2}a{color:#b4d7ff}nav{display:flex;flex-wrap:wrap;gap:14px}
-nav a{min-height:44px;display:inline-flex;align-items:center}
-section{margin-top:32px}details{border:1px solid #53617b;border-radius:10px;margin:9px 0;padding:0 12px;background:#141e31}
-summary{cursor:pointer;padding:11px 0;font-weight:650}pre{white-space:pre;overflow:auto;padding:12px;background:#080d19;border-radius:6px}
-footer{margin-top:38px;border-top:1px solid #53617b}
-"""
 
 
 def section(lang):
@@ -96,25 +88,38 @@ def section(lang):
     return f'<section lang="{lang}" id="{lang}"><h2>{heading}</h2><p><a href="{base}">{official}</a></p>\n' + "\n".join(cards) + "</section>"
 
 
-def render():
+def render(lang):
+    es = lang == "es"
+    title = "Preguntas frecuentes de Python" if es else "Python FAQ"
+    intro = ("Abre una ficha para ver la explicación, un ejemplo y su resultado." if es else
+             "Open a card to read the explanation, see an example and check its output.")
+    brand = re.search(r'<a href="#inicio" class="brand".*?</a>', Path("index.html").read_text(), re.S)[0]
+    brand = brand.replace('href="#inicio"', 'href="./"')
+    if not es:
+        brand = brand.replace('Mr.Mars, inicio', 'Mr.Mars, home')
+    languages = "".join(
+        f'<a href="{url}" hreflang="{code}" lang="{code}" aria-label="{label}"'
+        f'{" aria-current=\"page\"" if code == lang else ""}>{code.upper()}</a>'
+        for code, url, label in [("es", "faq.html", "Español"), ("en", "faq-en.html", "English")]
+    )
+    credits = ("Fichas adaptadas de la documentación oficial. Mr.Mars resumió las explicaciones, reformuló las preguntas y añadió ejemplos breves. Las fichas se distribuyen bajo la licencia PSF versión 2 y quedan fuera de la CC BY-NC-ND de Mr.Mars. La PSF no avala este sitio." if es else
+               "Adapted from the official documentation. Mr.Mars shortened the explanations, rephrased the questions and added short examples. The cards are distributed under the PSF License Version 2 and are excluded from the Mr.Mars CC BY-NC-ND licence. The PSF does not endorse this site.")
     return f"""<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FAQ de Python · Mr.Mars Python</title><style>{STYLE}</style></head>
-<body><header><nav aria-label="Idiomas y curso"><a href="./">‹ Mr.Mars Python</a>
-<a href="#es">Español</a><a href="#en" lang="en">English</a></nav>
-<h1>Preguntas frecuentes de Python</h1>
-<p>Abre una ficha para ver la explicación, un ejemplo y su resultado.</p>
-<p lang="en">Open a card to read the explanation, see an example and check its output.</p></header>
-{section("es")}
-{section("en")}
-<footer><h2>Créditos y licencia / Credits and licence</h2>
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} · Mr.Mars Python</title><link rel="stylesheet" href="estilos.css"></head>
+<body><header><div class="wrap bar">{brand}
+<nav class="faq-language" aria-label="{'Idiomas' if es else 'Languages'}">{languages}</nav></div></header>
+<main class="wrap faq-main"><h1>{title}</h1>
+<p>{intro}</p>
+{section(lang)}
+<section class="faq-credits"><h2>{'Créditos y licencia' if es else 'Credits and licence'}</h2>
 <p>Copyright © 2001 Python Software Foundation.</p>
-<p>Fichas adaptadas de la documentación oficial. Mr.Mars resumió las explicaciones, reformuló las preguntas y añadió ejemplos breves. Las fichas se distribuyen bajo la licencia PSF versión 2 y quedan fuera de la CC BY-NC-ND de Mr.Mars. La PSF no avala este sitio.</p>
-<p lang="en">Adapted from the official documentation. Mr.Mars shortened the explanations, rephrased the questions and added short examples. The cards are distributed under the PSF License Version 2 and are excluded from the Mr.Mars CC BY-NC-ND licence. The PSF does not endorse this site.</p>
-<p><a href="LICENSE-FAQ-PYTHON.txt">Texto íntegro de la licencia / Full licence text</a> · <a href="https://docs.python.org/3/license.html">Python documentation licence</a></p>
-</footer></body></html>
+<p>{credits}</p>
+<p><a href="LICENSE-FAQ-PYTHON.txt">{'Texto íntegro de la licencia' if es else 'Full licence text'}</a></p>
+</section></main></body></html>
 """
 
 
 if __name__ == "__main__":
-    Path("faq.html").write_text(render(), encoding="utf-8")
+    for language, filename in [("es", "faq.html"), ("en", "faq-en.html")]:
+        Path(filename).write_text(render(language), encoding="utf-8")

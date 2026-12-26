@@ -21,6 +21,10 @@ async function check(){
  const fields={},el=s=>fields[s]??={}
  const reset=ctx.setupTutor({querySelector:el},lessons,()=>64)
  const q=el('#tutor-query'),out=el('.mentor-output')
+ q.value='for i in range(3)'
+ await el('.ai-send').onclick()
+ assert.match(out.textContent,/Falta «:»/)
+ assert.match(out.textContent,/for i in range\(3\):/)
  q.value='¿Qué falla en este código?\nfor i in range(3):\nprint(i)'
  await el('.ai-send').onclick()
  assert.match(out.textContent,/IndentationError en la línea 2/)
