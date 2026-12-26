@@ -103,6 +103,8 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.writestr('MrMars.html',standalone)
     out.writestr('Consola-MrMars.py',native)
     out.writestr('LEEME.txt',readme)
+    out.writestr('faq.html',Path('faq.html').read_text(encoding='utf-8').replace('href="./"', 'href="MrMars.html"'))
+    out.write('LICENSE-FAQ-PYTHON.txt')
     out.write('scripts/Abrir-curso.py','Abrir-curso.py')
     out.write('python-worker.js')
     for asset in sorted(Path('vendor/pyodide').iterdir()):

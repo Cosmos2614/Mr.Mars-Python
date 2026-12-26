@@ -981,6 +981,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
        <summary>Tutor de Python <span>${cloudEndpoint?'IA en línea y local':'Fichas e IA local'}</span></summary>
        <div class="mentor-inner">
         <p>Consulta las fichas del curso y las pistas al instante. Para preguntas abiertas, puedes activar la IA experimental.</p>
+        <p><a href="faq.html">Consultar FAQ · Español / English ↗</a></p>
         <p class="experimental-note"><strong>IA experimental.</strong> Qwen2.5 Coder 0.5B se ejecuta en este navegador y puede equivocarse. La primera descarga ocupa unos 491 MB desde GitHub Pages.</p>
         <div class="quick-ask"><button class="ai-load">Activar IA experimental</button><button class="ai-release" hidden>Liberar memoria</button><button class="ai-clear">Nueva conversación</button><button class="ai-stop" hidden>Detener respuesta</button></div>
         <p class="ai-status" role="status">Modo fichas · IA desactivada</p>
