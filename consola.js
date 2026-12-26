@@ -565,7 +565,7 @@ const notes = [
  ["KeyError clave inexistente falta diccionario", "Si la clave puede faltar, datos.get('agua', 0) devuelve cero en ese caso. Revisa también la escritura exacta de la clave.",5],
  ["ZeroDivisionError division by zero dividir por cero", "Comprueba que el divisor sea distinto de cero antes de calcular el cociente, por ejemplo con if cantidad != 0: y la división dentro del bloque.",12],
  ["AttributeError atributo método", "Comprueba el tipo del objeto con type() y el nombre del método. Por ejemplo, upper() se aplica a una cadena y append() a una lista.",9],
- ["¿Cómo pruebo el código en la consola? pegar ejecutar editor","Pulsa «Ejecutar» en la vista rápida. Para Python 3 completo, pulsa «Copiar comando», pega junto a >>> y pulsa Intro. El comando usa exec para ejecutar tu borrador en un solo paso. Comprueba siempre qué código vas a ejecutar.",1],
+ ["¿Cómo pruebo el código en la consola? pegar ejecutar editor","Elige «Salida» para la vista rápida o «Python 3 completo» para ejecutar en Pyodide. En ambos casos escribe en el editor y pulsa «Ejecutar».",1],
  ["¿Qué diferencia hay entre lista y tupla? mutable inmutable", "Puedes cambiar una lista después de crearla. En una tupla no puedes sustituir sus elementos. Usa una lista para una ruta que crece y una tupla para un par fijo de coordenadas.",4]
 ]
 const exampleModel={format:'mars-knn-1',examples:[
@@ -960,9 +960,9 @@ function setupTutor(root,lessons,current,download){
 }
 
 
-const url = "https://pyodide.org/en/stable/console.html"
 function mountPractice(root, lessons, initial, localFile = "") {
   const local = Boolean(localFile)
+  const fileOnly = location.protocol==='file:'
   const find = sel => root.querySelector(sel)
   const editorPane = `
     <div class="workbench">
@@ -1020,18 +1020,22 @@ function mountPractice(root, lessons, initial, localFile = "") {
        <p class="run-note">La vista rápida simula el Python de los retos en tu dispositivo. Para otros programas usa <strong>Python 3 completo</strong>.</p>
       </section>
       <section class="full-view" hidden>`
-  root.innerHTML=editorPane+'<section class="terminal-pane">'+quick+(local?`
+  root.innerHTML=editorPane+'<section class="terminal-pane">'+quick+(fileOnly?`
       <div class="local-help"><h3>Python 3 sin conexión</h3>
-      <p>Para usar el intérprete completo necesitas Python 3 instalado en tu ordenador.</p>
+      <p>Para ejecutar Python dentro de esta página sin conexión, abre el lanzador <strong>Abrir-curso.py</strong> del ZIP con Python 3. También puedes usar la consola nativa:</p>
       <ol><li>Abre <strong>Consola-MrMars.py</strong> del ZIP con IDLE y pulsa F5.</li>
       <li class="free-native">Elige L para abrir la consola libre.</li><li class="guided-native">Selecciona la práctica <strong class="local-id"></strong>. La consola ejecuta el ejemplo y conserva sus variables.</li>
       <li>Pulsa «Copiar comando», pégalo junto a <code>&gt;&gt;&gt;</code> y pulsa Intro.</li></ol>
       <button class="download-shell">Descargar consola .py</button>
       <p>También puedes usar <code>python3 Consola-MrMars.py</code> en una terminal o <code>py Consola-MrMars.py</code> en Windows. Ejecuta solo código de confianza.</p></div>`:`
-      <div class="lab-tools"><strong>Python 3 · Pyodide</strong><button class="restart">Reiniciar consola</button></div>
-      <p>Escribe junto a <code>&gt;&gt;&gt;</code>. Para usar el editor, pulsa «Copiar comando», pega aquí y pulsa Intro.</p>
-      <div class="terminal"></div>
-      <div class="lab-foot"><span>Usa ↑ y ↓ para recuperar comandos.</span><a target="_blank" rel="noopener noreferrer">Abrir en otra pestaña ↗</a></div>`)+
+      <p>Python 3 se ejecuta en este navegador. Escribe tu programa en el editor y pulsa «Ejecutar».</p>
+      <details><summary>Entradas para input()</summary>
+       <label for="python-stdin">Escribe una respuesta por línea, en orden.</label>
+       <textarea id="python-stdin" rows="3" maxlength="4000"></textarea>
+      </details>
+      <div class="lab-tools"><strong class="python-status" role="status">Python 3 · Listo</strong><button class="python-stop" hidden>Detener</button></div>
+      <pre class="run-log python-output" tabindex="0" aria-label="Salida de Python 3"></pre>
+      ${local?'':'<button class="python-offline">Guardar Python 3 sin conexión · 13 MB</button><p class="python-cache-status" role="status"></p>'}`)+
       '</section>'+mentor+'</section></div>'
 
   const select=find('#exercisePick'),editor=find('#draft'),feedback=find('.copy-msg'),fallback=find('.fallback-copy')
@@ -1040,12 +1044,14 @@ function mountPractice(root, lessons, initial, localFile = "") {
   const board=find('.workbench'),state=find('.run-state'),inputBox=find('.stdin')
   const numbers=find('.line-gutter'),runButton=find('.play-run')
   let pending=null,objectURL,timeoutId,inputs=[],errorLine=0
+  let fullMode=false,pythonWorker,pythonTimer
   function groupView(full){
+    if(!full&&fullMode&&!fileOnly&&runButton.disabled)finishPython('Ejecución detenida.',true)
+    fullMode=full
     find('.quick-tab').setAttribute('aria-pressed',String(!full))
     find('.full-tab').setAttribute('aria-pressed',String(full))
     find('.quick-view').hidden=full
     find('.full-view').hidden=!full
-    if(full&&!local&&!find('.terminal iframe'))connect()
   }
   function reveal(){
     if(window.innerWidth<=860)panel.scrollIntoView({block:'start'})
@@ -1183,6 +1189,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
     execute()
   }
   runButton.onclick=()=>{
+    if(fullMode&&!fileOnly){runFullPython();return}
     wipe()
     groupView(false)
     reveal()
@@ -1217,6 +1224,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
    feedback.textContent='';fallback.hidden=true
   }
   function loadExercise(){
+    if(fullMode&&!fileOnly&&runButton.disabled)finishPython('Ejecución detenida.',true)
     const idx=selected()
     const free=idx===drills.length
     board.classList.toggle('free-mode',free)
@@ -1308,20 +1316,61 @@ function mountPractice(root, lessons, initial, localFile = "") {
       fallback.hidden=false;fallback.value=command;fallback.focus();fallback.select()
     }
   }
-  function connect(){
-      const frame=document.createElement('iframe')
-      frame.title='Consola interactiva de Python 3'
-      frame.setAttribute('sandbox','allow-scripts allow-same-origin')
-      frame.referrerPolicy='no-referrer'
-      frame.src=url
-      find('.terminal').replaceChildren(frame)
+  function finishPython(status,reset=false){
+    clearTimeout(pythonTimer)
+    if(reset){pythonWorker?.terminate();pythonWorker=null}
+    if(status)find('.python-status').textContent=status
+    if(!fileOnly)find('.python-stop').hidden=true
+    runButton.disabled=false
+  }
+  function runFullPython(){
+    const output=find('.python-output')
+    output.textContent=''
+    if(!editor.value.trim()){finishPython('Escribe código antes de ejecutar.');return}
+    done()
+    find('.python-status').textContent='Preparando Python 3…'
+    find('.python-stop').hidden=false
+    runButton.disabled=true
+    reveal()
+    const failed=()=>finishPython('Python 3 no se pudo cargar. En la web, guarda el motor antes de desconectarte.',true)
+    try{
+      pythonWorker??=new Worker('./python-worker.js')
+      pythonWorker.onerror=failed
+      pythonWorker.onmessage=({data})=>{
+        if(data.type==='running'){
+          clearTimeout(pythonTimer)
+          find('.python-status').textContent='Ejecutando…'
+          pythonTimer=setTimeout(()=>finishPython('Tiempo agotado. Revisa los bucles.',true),10000)
+        }else if(data.type==='output')output.append(data.text)
+        else if(data.type==='load-error')failed()
+        else finishPython(data.type==='error'?'El programa terminó con un error.':'Ejecución terminada.')
+      }
+      pythonTimer=setTimeout(failed,60000)
+      const stdin=find('#python-stdin').value
+      pythonWorker.postMessage({source:editor.value,inputs:stdin?stdin.split('\n'):[]})
+    }catch{failed()}
+  }
+  if(fileOnly)find('.download-shell').onclick=()=>download(localFile,'Consola-MrMars.py')
+  else{
+    find('.copy-shell').hidden=true
+    find('.python-stop').onclick=()=>finishPython('Ejecución detenida.',true)
+    const saveEngine=find('.python-offline')
+    if(saveEngine)saveEngine.onclick=()=>{
+      const status=find('.python-cache-status')
+      const controller=navigator.serviceWorker?.controller
+      if(!controller){status.textContent='Recarga el curso y vuelve a intentarlo.';return}
+      const channel=new MessageChannel()
+      saveEngine.disabled=true
+      status.textContent='Guardando Python 3…'
+      channel.port1.onmessage=({data})=>{
+        saveEngine.disabled=false
+        status.textContent=data.ok?'Python 3 guardado para usar sin conexión.':'No se pudo guardar Python 3. Comprueba tu conexión y el espacio disponible.'
+        channel.port1.close()
+      }
+      controller.postMessage({type:'save-python'},[channel.port2])
     }
-  if(local)find('.download-shell').onclick=()=>download(localFile,'Consola-MrMars.py')
-  else {
-    find('.restart').onclick=connect
-    find('.lab-foot a').href=url
   }
   loadExercise()
-  return ()=>{done();resetTutor(true)}
+  return ()=>{done();finishPython(null,true);resetTutor(true)}
 }
 

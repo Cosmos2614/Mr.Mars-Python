@@ -1,11 +1,26 @@
 // Change the version whenever the files in the offline course change.
 const prefix='mr-mars-python-course-'
-const version=prefix+'20'
+const version=prefix+'21'
 const root=self.registration.scope
 const assets=['index.html','estilos.css','curso.js','consola.js','app.js','app.webmanifest',
  'mars-192.png','mars-512.png','marte.png','practica-worker.js','pythonlearn.pdf','libro-texto.json',
  ...Array.from({length:38},(_,i)=>'lectura-'+String(i+1).padStart(2,'0')+'.json')]
 const paths=new Set(assets.map(name=>new URL(name,root).href))
+const pythonCache='mr-mars-pyodide-0.27.7-1'
+const pythonPaths=new Set(['python-worker.js', ...[
+ 'pyodide.js','pyodide.asm.js','pyodide.asm.wasm','python_stdlib.zip','pyodide-lock.json',
+ 'sqlite3-1.0.0-cp312-cp312-pyodide_2024_0_wasm32.whl',
+].map(name=>'vendor/pyodide/'+name)].map(name=>new URL(name,root).href))
+self.addEventListener('message',event=>{
+ if(event.data?.type!=='save-python'||!event.ports[0])return
+ event.waitUntil((async()=>{
+  try{
+   const cache=await caches.open(pythonCache)
+   await cache.addAll([...pythonPaths])
+   event.ports[0].postMessage({ok:true})
+  }catch{event.ports[0].postMessage({ok:false})}
+ })())
+})
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll([...paths].map(url=>new Request(url,{cache:'reload'})))
@@ -38,5 +53,9 @@ self.addEventListener('fetch',event=>{
  url.search=''
  url.hash=''
  if(url.href===root)url.pathname+='index.html'
+ if(pythonPaths.has(url.href)){
+  event.respondWith((async()=>await (await caches.open(pythonCache)).match(url.href)??fetch(req))())
+  return
+ }
  if(paths.has(url.href))event.respondWith(local(req,url.href))
 })

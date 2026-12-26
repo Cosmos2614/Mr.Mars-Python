@@ -437,6 +437,10 @@ dialog.lab{width:min(1200px,96vw);max-height:94dvh}
 [data-tone=warn] .verdict{color:#ffc1a8}
 .lab .workbench .run-note{font-size:14px;color:#a5b4cb;margin:15px 0 18px}
 .full-view{margin-bottom:18px}
+.full-view textarea{width:100%;margin:8px 0;padding:8px;background:#172238;border:1px solid var(--edge);border-radius:8px}
+.full-view .python-offline{padding:9px 12px;border:1px solid var(--edge);border-radius:8px}
+.full-view .python-output{margin:8px 0 12px}
+.lab .copy-shell[hidden]{display:none}
 .full-view .terminal iframe{min-height:390px}
 .workbench.max-console{display:block}
 .max-console .exercise-pane{display:none}

@@ -8,9 +8,9 @@ Curso de Python 3 en español creado por **Mr.Mars**. Incluye 32 lecciones junto
 
 - **Curso** abre el temario, con búsqueda por tema, código o página.
 - **Repaso** prepara una ronda de diez preguntas sin repetir. En **Repasar fallos** vuelves a practicar las que fallaste hasta acertarlas.
-- **Consola** permite ejecutar ejemplos con un simulador local limitado a las funciones de los retos. La pestaña **Python 3 completo** carga la consola externa de Pyodide bajo demanda y necesita conexión. El tutor empieza con fichas ya escritas. Pulsa **Activar IA** para generar respuestas a preguntas nuevas en el dispositivo. Si una consulta quedó pendiente, el tutor la envía al modelo local cuando termina de cargar.
+- **Consola** permite ejecutar ejemplos con un simulador local limitado a las funciones de los retos. La pestaña **Python 3 completo** ejecuta Python en el navegador con Pyodide alojado en este repositorio. El tutor empieza con fichas ya escritas. Pulsa **Activar IA** para generar respuestas a preguntas nuevas en el dispositivo. Si una consulta quedó pendiente, el tutor la envía al modelo local cuando termina de cargar.
 - **Mi progreso** guarda tus aciertos en el navegador. Usa **Exportar** e **Importar** para trasladarlos de otra web o de la edición anterior. Se conservan las respuestas antiguas, pero al duplicar el número de preguntas cambia el porcentaje.
-- **Curso offline** descarga el ZIP. Extrae los archivos y abre MrMars.html en tu navegador. Para usar la consola nativa completa, abre Consola-MrMars.py con Python 3.
+- **Curso offline** descarga el ZIP. Extrae los archivos y abre MrMars.html en tu navegador. Para ejecutar Pyodide en el navegador sin conexión, abre Abrir-curso.py con Python 3. También puedes abrir Consola-MrMars.py para usar la consola nativa.
 
 ## Tutor de la web
 
@@ -38,7 +38,7 @@ El Worker comprueba el origen de GitHub Pages y aplica un límite de seis solici
 
 Abre [Instalar aplicación](https://cosmos2614.github.io/Mr.Mars-Python/#instalar) en una ventana normal de Chrome en Android, Windows o Linux, o en Edge de escritorio. Espera al aviso «Curso guardado» antes de desconectarte. La primera visita guarda unos 36 MB de contenido en el navegador. El progreso se conserva en ese perfil y se puede exportar desde «Mi progreso».
 
-La aplicación web progresiva incluye las lecciones, el lector del libro, el PDF, las fichas y la práctica rápida sin conexión. El ZIP, la consola completa y la descarga de modelos requieren internet. Al cambiar los recursos guardados, incrementa la versión en sw.js para actualizar la caché. Cierra todas las ventanas del curso y vuelve a entrar para aplicar una actualización.
+La aplicación web progresiva incluye las lecciones, el lector del libro, el PDF, las fichas y la práctica rápida sin conexión. Para guardar también Pyodide (unos 13 MB), abre «Python 3 completo» y pulsa «Guardar Python 3 sin conexión». El motor incluye Python 3.12 y SQLite. Pyodide se distribuye bajo MPL 2.0 y sus fuentes están en https://github.com/pyodide/pyodide/tree/0.27.7. Los avisos del motor y de CPython están en vendor/pyodide. Al cambiar los recursos guardados, incrementa la versión en sw.js para actualizar la caché. Cierra todas las ventanas del curso y vuelve a entrar para aplicar una actualización.
 
 La prueba tests/app.cjs usa Playwright y Chromium en perfiles temporales. Configura MARS_URL con la dirección de la aplicación acabada en barra y ejecuta `node tests/app.cjs`.
 

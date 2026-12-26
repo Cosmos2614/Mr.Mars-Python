@@ -58,8 +58,10 @@ readme = readme.split('Web y ejercicios de Mr.Mars.')[0] + (
     'Web y ejercicios de Mr.Mars.\n' + license_text + '\n'
     'Edición española publicada en https://es.py4e.com/book. '
     'El PDF conserva sus créditos originales. Los subrayados se aplican en el lector del curso.\n'
+    'Para ejecutar Pyodide sin internet, extrae el ZIP y abre Abrir-curso.py con Python 3.\n'
 )
 standalone = template[:template.index('<script id="worker-source"')]
+standalone = standalone.replace("worker-src blob:", "worker-src 'self' blob:")
 standalone = re.sub(r'<style>.*?</style>',lambda _: '<style>'+Path('estilos.css').read_text()+'</style>',standalone,flags=re.S)
 standalone = standalone.replace(
     '<a href="https://github.com/Cosmos2614/Mr.Mars-Python/issues" target="_blank" rel="noopener">Avisar de un fallo ↗</a>',
@@ -100,6 +102,10 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.writestr('MrMars.html',standalone)
     out.writestr('Consola-MrMars.py',native)
     out.writestr('LEEME.txt',readme)
+    out.write('scripts/Abrir-curso.py','Abrir-curso.py')
+    out.write('python-worker.js')
+    for asset in sorted(Path('vendor/pyodide').iterdir()):
+        out.write(asset)
     out.write('pythonlearn.pdf')
     out.write('LICENSE')
     for i,lesson in enumerate(course['lessons'],1):
