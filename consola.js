@@ -662,7 +662,7 @@ function lookupTutor(lessons,query){
  if(best<.21||best-second<.025&&best<.65)return null
  return match
 }
-function cpuTutor(status){
+function cpuTutor(status,variant){
  let stream
  const worker=new Worker('./tutor-cpu.mjs',{type:'module'})
  let pending,timer,terminated=false
@@ -696,7 +696,7 @@ function cpuTutor(status){
   pending=null
  }
  return {
-  ready:request({type:'load'}),
+  ready:request({type:'load',variant}),
   async complete(messages,onText){
    stream=onText
    try{return await request({type:'ask',messages})}finally{stream=null}
@@ -755,6 +755,7 @@ function setupTutor(root,lessons,current,download){
  const output=get('.mentor-output'), label=get('.mentor-label')
  let engine,history=[],revision=0,busy=false,closed=false
  const aiStatus=get('.ai-status'),aiLoad=get('.ai-load'),aiSend=get('.ai-send'),aiAnswer=output
+ const modelVariant=get('.ai-variant')
  const input=q,release=get('.ai-release'),stop=get('.ai-stop')
  const lowMemory=navigator.deviceMemory>0&&navigator.deviceMemory<=2
  const cloud=get('.cloud-send'),include=get('.cloud-code')
@@ -797,14 +798,16 @@ function setupTutor(root,lessons,current,download){
  const status=text=>{if(!closed)aiStatus.textContent=text}
  if(lowMemory){
   aiLoad.hidden=true
+  modelVariant.disabled=true
   status('Fichas del curso · El navegador indica poca memoria. No se descargará ningún modelo.')
  }
  aiLoad.onclick=async()=>{
   if(lowMemory||engine||aiLoad.disabled||closed)return
   aiLoad.disabled=true
-  status('Preparando la descarga desde GitHub Pages…')
+  modelVariant.disabled=true
+  status('Preparando la descarga desde Hugging Face…')
   try{
-   loadingCPU=cpuTutor(status)
+   loadingCPU=cpuTutor(status,modelVariant.value)
    await loadingCPU.ready
    engine=loadingCPU
    loadingCPU=null
@@ -818,7 +821,7 @@ function setupTutor(root,lessons,current,download){
    await loadingCPU?.unload()
    loadingCPU=null
    status('Fichas disponibles · '+(error.message||'No se pudo cargar la IA. Vuelve a intentarlo.'))
-  }finally{aiLoad.disabled=false}
+  }finally{aiLoad.disabled=false;modelVariant.disabled=Boolean(engine)}
  }
  function clearChat(){
   revision++;history=[];queued='';input.value='';aiAnswer.textContent='';label.textContent=''
@@ -844,7 +847,7 @@ function setupTutor(root,lessons,current,download){
   engine=null
   try{await previous.unload();aiStatus.textContent='IA desactivada. Fichas locales disponibles.'}
   catch{aiStatus.textContent='Cierra la pestaña para terminar de liberar memoria.'}
-  finally{release.hidden=true;aiLoad.hidden=false;release.disabled=false}
+  finally{release.hidden=true;aiLoad.hidden=false;release.disabled=false;modelVariant.disabled=false}
  }
  function reply(question,answer,source){
   label.textContent=source
@@ -915,7 +918,7 @@ function setupTutor(root,lessons,current,download){
    const failed=engine
    engine=null
    await failed?.unload().catch(()=>{})
-   release.hidden=true;aiLoad.hidden=false
+   release.hidden=true;aiLoad.hidden=false;modelVariant.disabled=false
    status('Fichas del curso · La IA se detuvo. Puedes volver a activarla.')
    if(ticket===revision){
     label.textContent=hit?source(hit[2]):'Fichas del curso'
@@ -1009,8 +1012,16 @@ function mountPractice(root, lessons, initial, localFile = "") {
         </form>
         <div role="status"><strong class="mentor-label"></strong><div class="mentor-output ai-answer"></div></div>
         <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button><a href="faq.html">FAQ · ES / EN</a></div>
-        <details class="model experimental"><summary>IA experimental</summary>
-         <p class="experimental-note">Qwen2.5 Coder se ejecuta en este navegador y puede equivocarse. La primera descarga ocupa unos 491 MB.</p>
+        <details class="model experimental" ${local?'hidden':''}><summary>IA experimental</summary>
+         <p class="experimental-note">Qwen2.5 Coder se ejecuta en este navegador y puede equivocarse.</p>
+         <label for="ai-variant">Modelo para descargar desde Hugging Face</label>
+         <select class="ai-variant" id="ai-variant">
+          <option value="q4_k_m" selected>Q4_K_M · 491 MB · Recomendado</option>
+          <option value="q2_k">Q2_K · 415 MB · Menor consumo</option>
+          <option value="fp16">FP16 · 1,27 GB · Mayor fidelidad</option>
+         </select>
+         <ul class="ai-variants-info"><li><strong>Q4_K_M:</strong> equilibrio entre fidelidad y memoria.</li><li><strong>Q2_K:</strong> menor descarga y memoria para los pesos, con mayor pérdida de calidad.</li><li><strong>FP16:</strong> conserva más precisión y requiere más memoria. La velocidad depende del dispositivo.</li></ul>
+         <p>Para cambiar de modelo, pulsa «Liberar memoria», elige otra variante y actívala.</p>
          <div class="quick-ask"><button class="ai-load">Activar IA experimental</button><button class="ai-release" hidden>Liberar memoria</button><button class="ai-clear">Nueva conversación</button><button class="ai-stop" hidden>Detener respuesta</button></div>
          <p class="ai-status" role="status">Modo fichas · IA desactivada</p>
         </details>

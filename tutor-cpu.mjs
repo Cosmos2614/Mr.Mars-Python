@@ -6,6 +6,8 @@ const modelSize=491400064
 const partSize=80*1024*1024
 const chunkSize=8*1024*1024
 const modelCache='mr-mars-qwen-ebb2015'
+const hubRevision='https://huggingface.co/Ian26/Qwen_2.5_Coder_0.5B/resolve/fc2cea7d222fdadcc2648e226efc12de85f8b68b/'
+const variants={fp16:1266425728,q4_k_m:491400064,q2_k:415182720}
 
 async function fetchChunk(url,start,end,total){
  let failure
@@ -44,13 +46,17 @@ async function fetchChunk(url,start,end,total){
  throw Error(failure)
 }
 
-async function downloadModel(){
+async function downloadModel(variant){
+ if(variant&&!Object.hasOwn(variants,variant))throw Error('Variante del modelo desconocida.')
+ const filename='qwen2.5-coder-0.5b-instruct-'+(variant||'q4_k_m')+'.gguf'
+ const total=variant?variants[variant]:modelSize
+ const segmentSize=variant?total:partSize
  const cache=await globalThis.caches?.open(modelCache).catch(()=>null)
  const parts=[]
  let loaded=0
  let cacheWarning=!cache
  const progress=()=>{
-  postMessage({progress:Math.floor(100*loaded/modelSize),loaded,total:modelSize,cacheWarning})
+  postMessage({progress:Math.floor(100*loaded/total),loaded,total,cacheWarning})
  }
  const read=async key=>{
   try{return await (await cache?.match(key))?.blob()}
@@ -61,9 +67,9 @@ async function downloadModel(){
   catch{cacheWarning=true}
  }
  progress()
- for(let partIndex=0,offset=0;offset<modelSize;partIndex++,offset+=partSize){
-  const url=new URL('part-'+String(partIndex).padStart(2,'0'),modelDirectory).href
-  const size=Math.min(partSize,modelSize-offset)
+ for(let partIndex=0,offset=0;offset<total;partIndex++,offset+=segmentSize){
+  const url=variant?new URL(filename,hubRevision).href:new URL('part-'+String(partIndex).padStart(2,'0'),modelDirectory).href
+  const size=Math.min(segmentSize,total-offset)
   const stored=await read(url)
   if(stored?.size===size){
    parts.push(stored)
@@ -91,7 +97,7 @@ async function downloadModel(){
    progress()
   }
  }
- return new File(parts,'qwen2.5-coder-0.5b-instruct-q4_k_m.gguf')
+ return new File(parts,filename)
 }
 let model,controller
 self.onmessage=async ({data})=>{
@@ -99,7 +105,7 @@ self.onmessage=async ({data})=>{
   if(data.type==='interrupt')return controller?.abort()
   if(data.type==='load'){
    let weights
-   try{weights=await downloadModel()}
+   try{weights=await downloadModel(data.variant??'q4_k_m')}
    catch(error){postMessage({failed:true,message:'Descarga interrumpida. '+error.message+' Vuelve a activar la IA para recuperar lo guardado.'});return}
    postMessage({stage:'Descarga completa · Iniciando Qwen en memoria…'})
    model=new Wllama({'single-thread/wllama.wasm':new URL('./vendor/wllama/wllama.wasm',import.meta.url).href})
