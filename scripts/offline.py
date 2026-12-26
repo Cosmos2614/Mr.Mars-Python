@@ -40,6 +40,7 @@ course['pages'] = [
     for page in json.loads(file.read_text())
 ]
 course['pdf'] = base64.b64encode(Path('pythonlearn.pdf').read_bytes()).decode()
+course['bookText'] = json.loads(Path('libro-texto.json').read_text(encoding='utf-8'))
 assert len(course['pages']) == course['bookPages']
 console = Path('consola.js').read_text()
 code = console + ';console.log(JSON.stringify(drills))'

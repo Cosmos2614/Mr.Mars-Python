@@ -971,7 +971,6 @@ function mountPractice(root, lessons, initial, localFile = "") {
       <select id="exercisePick" aria-label="Elige una práctica"></select>
       <div class="stages"><button class="guided">01 · Guiado</button><button class="extra">02 · Desafío</button><button class="free">Libre</button></div>
       <div class="lab-tools"><strong class="lesson-ref"></strong><button class="jump-tutor">Consultar al tutor ↓</button></div><p class="challenge"></p>
-      <p class="python-required" hidden><strong>Requiere Python 3 completo</strong></p>
       <div class="lab-tools"><label for="draft">Código editable</label><button class="restore-code">Restaurar ejemplo</button></div>
       <div class="code-frame"><pre class="line-gutter" aria-hidden="true"></pre><textarea id="draft" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" maxlength="8000" aria-label="Código de Python"></textarea></div><div class="code-keys" aria-label="Atajos para escribir Python"><button type="button" data-key="0" aria-label="Sangría">Sangría</button><button type="button" data-key="1" aria-label="( )">( )</button><button type="button" data-key="2" aria-label="Comillas">Comillas</button><button type="button" data-key="3" aria-label="Dos puntos">Dos puntos</button><button type="button" data-key="4" aria-label="Corchetes">Corchetes</button><button type="button" data-key="5" aria-label="Borrar sangría">Borrar sangría</button></div><div class="code-foot"><span class="cursor-pos"></span><span>Ctrl / ⌘ + Intro</span></div>
       <div class="buffer-actions"><button class="play-run" title="Ctrl o ⌘ + Intro"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>Ejecutar</button><button class="copy-shell">Copiar comando</button><button class="save-code">Guardar .py</button></div>
@@ -1231,7 +1230,6 @@ function mountPractice(root, lessons, initial, localFile = "") {
     find('.checked-msg').textContent=''
     resetTutor()
     find('.challenge').textContent=goal
-    find('.python-required').hidden=![17,18,49,50].includes(idx+1)
     const originalLines=new Set(starter.split('\n'))
     find('.code-hint').textContent=solution.split('\n').find(line=>line.trim()&&!originalLines.has(line))||solution.split('\n')[0]
     for(const step of board.querySelectorAll('.lab-help details'))step.open=false

@@ -1,6 +1,6 @@
 'use strict';
 const $=selector=>document.querySelector(selector);
-const {lessons,modules,bank,pages,icons,pdf,highlights,bookPages,extensions}=JSON.parse($('#data').textContent);
+const {lessons,modules,bank,pages,icons,pdf,highlights,bookPages,extensions,bookText}=JSON.parse($('#data').textContent);
 const dlg=$('#win'),key='mr-mars-1';
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pad=n=>String(n).padStart(2,'0');
@@ -84,12 +84,14 @@ function closeView(){
  dlg.close();view='';document.body.style.overflow='';home()
 }
 dlg.oncancel=e=>{e.preventDefault();closeView()};
+let textMode=matchMedia('(max-width:730px)').matches
+let textRequest
 function book(n,from=false){
  back=from;zoom=false;
  const original = pdf
    ? '<button data-act="pdf">Descargar PDF original</button>'
    : '<a href="pythonlearn.pdf" target="_blank" rel="noopener">PDF</a>';
- show('reader','Python para todos','<div class="book-head"><span>Charles R. Severance · '+bookPages+' páginas</span><div>'+(from?'<button data-act="close">‹ Lección</button>':'')+original+'</div></div><div class="paper"><div class="book-sheet"><img alt=""></div></div><div class="tools"><button data-act="prev" aria-label="Página anterior">‹</button><label><input id="page" type="number" min="1" max="'+bookPages+'" aria-label="Página"> / '+bookPages+'</label><button data-act="next" aria-label="Página siguiente">›</button><button data-act="zoom"></button><select aria-label="Índice del libro"><option value="">Índice</option><option value="1">Portada</option>'+lessons.filter(([,p])=>p).map(([name,p])=>'<option value="'+p+'">'+p+'. '+esc(name)+'</option>').join('')+'<option value="258">Índice analítico</option></select></div>');
+ show('reader','Python para todos','<div class="book-head"><span>Charles R. Severance · '+bookPages+' páginas</span><div>'+(from?'<button data-act="close">‹ Lección</button>':'')+original+'</div></div><div class="reader-format"><button data-act="format" aria-pressed="false">Texto adaptable</button></div><div class="paper"><div class="book-sheet"><img alt=""></div><div class="book-text" lang="es" hidden></div></div><div class="tools"><button data-act="prev" aria-label="Página anterior">‹</button><label><input id="page" type="number" min="1" max="'+bookPages+'" aria-label="Página"> / '+bookPages+'</label><button data-act="next" aria-label="Página siguiente">›</button><button data-act="zoom"></button><select aria-label="Índice del libro"><option value="">Índice</option><option value="1">Portada</option>'+lessons.filter(([,p])=>p).map(([name,p])=>'<option value="'+p+'">'+p+'. '+esc(name)+'</option>').join('')+'<option value="258">Índice analítico</option></select></div>');
  $('#page').onchange=e=>go(+e.target.value||page);$('#page').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
  $('.tools select').onchange=e=>{if(e.target.value)go(+e.target.value);e.target.value=''};go(n)
 }
@@ -126,6 +128,36 @@ async function showPage(img,n){
   if(img.dataset.page===String(n))img.src=pictures[(n-1)%7]
  }catch{chunks.delete(part);if(img.dataset.page===String(n))img.alt='No se pudo cargar la página. Vuelve a intentarlo o descarga el PDF.'}
 }
+async function showBookText(panel,n){
+ panel.textContent='Cargando texto…'
+ try{
+  textRequest??=bookText?Promise.resolve(bookText):fetch('libro-texto.json').then(res=>{
+   if(!res.ok)throw Error()
+   return res.json()
+  })
+  const blocks=(await textRequest)[n-1]
+  if(!panel.isConnected||panel.hidden||page!==n)return
+  const [reading,topic]=bank[idx][step]
+  const marks=back&&reading===n?highlights[n+'|'+topic]??[]:[]
+  panel.replaceChildren()
+  for(const [code,lines] of blocks){
+   const block=document.createElement(code?'pre':'p')
+   for(const [index,[line,y]] of lines.entries()){
+    if(index)block.append(code?'\n':' ')
+    if(marks.some(([,top])=>Math.abs(y-top)<.65)){
+     const mark=document.createElement('mark')
+     mark.textContent=line
+     block.append(mark)
+    }else block.append(line)
+   }
+   panel.append(block)
+  }
+  if(!blocks.length)panel.textContent='Esta página solo se puede ver en la vista «Página original».'
+ }catch{
+  textRequest=null
+  if(panel.isConnected&&page===n)panel.textContent='No se pudo cargar el texto. Prueba «Página original».'
+ }
+}
 function go(n){
  page=clamp(n);save();$('#page').value=page;
  const img=$('.paper img');
@@ -136,7 +168,15 @@ function go(n){
   const first=$('.paper .book-highlight rect')
   if(first)first.scrollIntoView({block:'center',inline:'nearest'})
  };
- showPage(img,page);
+ const panel=$('.book-text')
+ const format=$('[data-act="format"]')
+ format.setAttribute('aria-pressed',String(textMode))
+ format.textContent=textMode?'Página original':'Texto adaptable'
+ img.parentElement.hidden=textMode
+ panel.hidden=!textMode
+ $('[data-act="zoom"]').disabled=textMode
+ if(textMode)showBookText(panel,page)
+ else showPage(img,page)
  $('.paper').scrollTo(0,0);$('[data-act="zoom"]').textContent=zoom?'A−':'A+';
  $('[data-act="prev"]').disabled=page===1;$('[data-act="next"]').disabled=page===bookPages
 }
@@ -285,6 +325,7 @@ document.addEventListener('click',async e=>{
   break;
  case 'sync':pagePanel(bank[idx][step][0]);break;
  case 'zoom':zoom=!zoom;go(page);break;
+ case 'format':textMode=!textMode;go(page);break;
  case 'pdf':$('#pdf').click();break;
  case 'answer':answer=i;remember(idx*8+step,i===bank[idx][step][4]);renderQuiz();break;
  case 'forward':if(upcoming()>=0)task(upcoming());else if(idx<lessons.length-1&&(score(idx+1)<8||review))lesson(idx+1);else if(first()>=0)lesson(first());else progress();break;
