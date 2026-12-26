@@ -269,6 +269,15 @@ function study(){
  const written=writtenQuestion(idx,step)
  if(written?.[1])$('.question-title').textContent=written[1]
  if(reading)pagePanel(leaf);renderQuiz()
+ const extraSection={20:'#profundizar-sql',30:'#profundizar-busqueda'}[idx]
+ if(extraSection){
+  const link=document.createElement('a')
+  link.href=extraSection
+  link.className='reading-jump'
+  link.textContent='Practicar este tema con un ejemplo más largo'
+  link.onclick=()=>{closeView();$(extraSection).open=true}
+  $('.study-label').before(link)
+ }
 }
 const upcoming=()=>review?(step===7?-1:step+1):[1,2,3,4,5,6,7].map(k=>(step+k)%8).find(j=>!has(idx,j))??-1;
 function renderQuiz(){
@@ -410,6 +419,16 @@ document.addEventListener('click',async e=>{
  case 'tutor':openShell(false);$('.jump-tutor').click();break;
  case 'lesson-help':openShell(true);$('.jump-tutor').click();break;
  case 'project':openShell(false);$('#exercisePick').value=String(i);$('.extra').click();break;
+ case 'deep-practice':{
+  const source=button.closest('details').querySelector('.deep-code').content.textContent
+  openShell(false)
+  $('.free').click()
+  const editor=$('#draft')
+  editor.value=source
+  editor.dispatchEvent(new Event('input',{bubbles:true}))
+  if(i===0)$('.full-tab').click()
+  break
+ }
  case 'final-mission':{
   openShell(false)
   $('.free').click()

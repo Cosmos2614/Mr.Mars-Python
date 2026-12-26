@@ -50,6 +50,7 @@
   <button type="button" data-act="start">Empezar curso</button>
  </section>
  <div class="meter"><progress aria-label="Progreso del curso" max="256" value="0"></progress><span></span><small id="checkpoint"></small></div>
+ <div class="course-shortcuts"><button data-act="backup">Guardar o recuperar progreso</button><a href="#avisar">Ayuda</a></div>
  <div class="filters"><label><input id="query" type="search" aria-label="Buscar lecciones" placeholder="Buscar"></label><button data-act="pending" aria-pressed="false">Solo lecciones por completar</button></div>
  <div id="modules"></div>
  </div><aside class="course-resources" aria-label="Recursos del curso">
@@ -58,13 +59,12 @@
    <div class="course-book-actions"><a href="pythonlearn.pdf" target="_blank" rel="noopener">Abrir PDF original</a><button type="button" data-act="book">Leer en el curso</button></div>
   </section>
   <a class="faq-card" href="faq.html"><span><strong>Preguntas frecuentes</strong><small>Español / English</small></span><span aria-hidden="true">›</span></a>
-  <button class="faq-card resource-button" data-act="backup"><span><strong>Copia de progreso</strong><small>Exporta o importa tu avance</small></span><span aria-hidden="true">›</span></button>
   <a class="faq-card" href="#avisar"><span><strong>¿Necesitas ayuda?</strong><small>Tutor, FAQ y avisos</small></span><span aria-hidden="true">›</span></a>
  </aside></div>
  <div class="missions">
  <section class="mission">
   <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4"/><path d="m6 8 4 4-4 4m7 0h5"/></svg>Laboratorio de Python 3</h3>
-  <p>Empieza con la vista rápida. Python 3 completo descarga su motor cuando lo usas por primera vez. La IA del tutor es opcional.</p>
+  <p>Empieza con la vista rápida. Python 3 completo necesita unos 13 MB la primera vez en la web. Puedes usar el tutor de fichas sin descargar un modelo de IA.</p>
   <div><button data-act="practice">Abrir consola →</button><button data-act="free">Modo libre</button></div>
  </section>
  <section class="mission">
@@ -93,6 +93,56 @@
   <p>Para ampliar el proyecto, devuelve un diccionario con el número de descartes y la media de las lecturas válidas.</p>
  </details>
  <button class="review-go" data-act="final-mission">Abrir plantilla en la consola</button>
+</section>
+<section class="course-deep-dives" id="profundizar" aria-labelledby="deep-title">
+ <h3 id="deep-title">Prácticas para profundizar</h3>
+ <details id="profundizar-sql">
+  <summary>SQLite · Agrupa las lecturas por sensor</summary>
+  <p>La tabla contiene cuatro lecturas. Primero agrúpalas con <code>GROUP BY</code>. Después usa <code>COUNT(*)</code> y <code>AVG(lectura)</code> para obtener la cantidad y la media de cada sensor.</p>
+  <p>Añade <code>WHERE lectura &gt;= ?</code> antes de agrupar y pasa <code>(5,)</code> a <code>execute()</code>. Ordena por <code>sensor</code>. Debes obtener <code>('A', 1, 8.0)</code> y <code>('B', 1, 6.0)</code>.</p>
+  <button data-act="deep-practice" data-i="0">Abrir ejemplo en Python 3 completo</button>
+  <template class="deep-code">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE datos (sensor TEXT, lectura INTEGER)")
+db.executemany("INSERT INTO datos VALUES (?, ?)", [
+    ("A", 2), ("A", 8), ("B", 4), ("B", 6)
+])
+sql = """
+SELECT sensor, COUNT(*), AVG(lectura)
+FROM datos
+GROUP BY sensor
+ORDER BY sensor
+"""
+for fila in db.execute(sql):
+    print(fila)
+db.close()</template>
+ </details>
+ <details id="profundizar-busqueda">
+  <summary>Algoritmos · Compara dos formas de buscar</summary>
+  <p>El ejemplo cuenta cuántos elementos examina una búsqueda lineal. Escribe <code>binaria()</code> para comparar el valor central y descartar la mitad de una lista ordenada en cada paso.</p>
+  <p>Con 128 elementos, buscar el último requiere 128 comparaciones lineales y 8 binarias. Prueba también el primer valor, un valor ausente y una lista vacía. La búsqueda binaria solo es válida si la lista está ordenada.</p>
+  <button data-act="deep-practice" data-i="1">Abrir ejemplo en vista rápida</button>
+  <template class="deep-code">def lineal(datos, objetivo):
+    pasos = 0
+    for valor in datos:
+        pasos += 1
+        if valor == objetivo:
+            return pasos
+    return pasos
+
+def binaria(datos, objetivo):
+    inferior = 0
+    superior = len(datos) - 1
+    pasos = 0
+    # Mientras quede un intervalo, compara su centro.
+    # Actualiza inferior o superior y cuenta el paso.
+    return pasos
+
+datos = list(range(128))
+print("Lineal:", lineal(datos, 127))
+print("Binaria:", binaria(datos, 127))</template>
+ </details>
 </section>
 <section id="avisar" class="course-book report-problem" aria-labelledby="report-title">
  <div><h3 id="report-title">¿Necesitas ayuda?</h3>
