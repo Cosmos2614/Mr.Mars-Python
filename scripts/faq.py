@@ -93,7 +93,9 @@ def render(lang):
     title = "Preguntas frecuentes de Python" if es else "Python FAQ"
     intro = ("Abre una ficha para ver la explicación, un ejemplo y su resultado." if es else
              "Open a card to read the explanation, see an example and check its output.")
-    brand = re.search(r'<a href="#inicio" class="brand".*?</a>', Path("index.html").read_text(), re.S)[0]
+    home = Path("index.html").read_text(encoding="utf-8")
+    brand = re.search(r'<a href="#inicio" class="brand".*?</a>', home, re.S)[0]
+    google_tag = re.search(r'<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->', home, re.S)[0]
     brand = brand.replace('href="#inicio"', 'href="./"')
     if not es:
         brand = brand.replace('Mr.Mars, inicio', 'Mr.Mars, home')
@@ -105,7 +107,9 @@ def render(lang):
     credits = ("Fichas adaptadas de la documentación oficial. Mr.Mars resumió las explicaciones, reformuló las preguntas y añadió ejemplos breves. Las fichas se distribuyen bajo la licencia PSF versión 2 y quedan fuera de la CC BY-NC-ND de Mr.Mars. La PSF no avala este sitio." if es else
                "Adapted from the official documentation. Mr.Mars shortened the explanations, rephrased the questions and added short examples. The cards are distributed under the PSF License Version 2 and are excluded from the Mr.Mars CC BY-NC-ND licence. The PSF does not endorse this site.")
     return f"""<!doctype html>
-<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="{lang}"><head>
+{google_tag}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · Mr.Mars Python</title><link rel="stylesheet" href="estilos.css"></head>
 <body><header><div class="wrap bar">{brand}
 <nav class="faq-language" aria-label="{'Idiomas' if es else 'Languages'}">{languages}</nav></div></header>

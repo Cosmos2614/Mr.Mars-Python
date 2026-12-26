@@ -103,7 +103,9 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.writestr('Consola-MrMars.py',native)
     out.writestr('LEEME.txt',readme)
     for filename in ['faq.html','faq-en.html']:
-        out.writestr(filename,Path(filename).read_text(encoding='utf-8').replace('href="./"', 'href="MrMars.html"'))
+        faq = Path(filename).read_text(encoding='utf-8').replace('href="./"', 'href="MrMars.html"')
+        faq = re.sub(r'<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->\n?', '', faq, flags=re.S)
+        out.writestr(filename,faq)
     out.write('estilos.css')
     out.write('LICENSE-FAQ-PYTHON.txt')
     out.write('scripts/Abrir-curso.py','Abrir-curso.py')
