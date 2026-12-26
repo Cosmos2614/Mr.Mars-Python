@@ -14,7 +14,7 @@ Curso de Python 3 en español creado por **Mr.Mars**. Incluye 32 lecciones junto
 
 ## Tutor de la web
 
-Qwen2.5 Coder 0.5B Instruct utiliza WebGPU mediante WebLLM o CPU mediante WebAssembly. El navegador descarga los pesos bajo demanda desde Hugging Face. En CPU son unos 491 MB. El navegador puede conservarlos en caché. Si informa de 2 GB de memoria o menos se mantienen las fichas. El ZIP del curso no incluye esta IA.
+La IA experimental para preguntas abiertas usa Qwen2.5 Coder 0.5B Instruct en CPU mediante WebAssembly. Los pesos (491 MB) se descargan bajo demanda desde GitHub Pages y el navegador puede conservarlos en caché. Si informa de 2 GB de memoria o menos, se mantienen las fichas. El ZIP del curso funciona con las fichas.
 
 Escribe «revisa mi código» para incluir los primeros 600 caracteres del editor. Usa Mayús + Intro para cambiar de línea. El tutor conserva el último intercambio como contexto. Pulsa **Nueva conversación** para borrarlo. El código generado puede contener errores. Revísalo antes de ejecutarlo.
 

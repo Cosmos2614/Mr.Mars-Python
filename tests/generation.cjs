@@ -2,8 +2,8 @@ const assert=require('node:assert/strict')
 const vm=require('node:vm')
 const fs=require('node:fs')
 const {lessons}=JSON.parse(fs.readFileSync('index.html','utf8').match(/id="data".*?>(.*?)<\/script>/s)[1])
-const code=fs.readFileSync('consola.js','utf8').replace("await import('./webllm.mjs')","web")
-async function check(gpu){
+const code=fs.readFileSync('consola.js','utf8')
+async function check(){
  const calls=[]
  const generate=messages=>{
   calls.push(messages)
@@ -16,18 +16,21 @@ async function check(gpu){
   }
   terminate(){}
  }
- const ctx=vm.createContext({Worker,clearTimeout,setTimeout,
-  navigator:{deviceMemory:8,gpu:gpu?{requestAdapter:()=>({features:new Set()})}:null},
-  web:{CreateMLCEngine:async()=>({chat:{completions:{create:({messages})=>generate(messages)}},async unload(){}})}
- })
+ const ctx=vm.createContext({Worker,clearTimeout,setTimeout,navigator:{deviceMemory:8}})
  vm.runInContext(code,ctx)
  const fields={},el=s=>fields[s]??={}
  const reset=ctx.setupTutor({querySelector:el},lessons,()=>64)
  const q=el('#tutor-query'),out=el('.mentor-output')
+ q.value='¿Qué falla en este código?\nfor i in range(3):\nprint(i)'
+ await el('.ai-send').onclick()
+ assert.match(out.textContent,/IndentationError en la línea 2/)
+ assert.match(out.textContent,/for i in range\(3\):\n    print\(i\)/)
+ assert.equal(calls.length,0)
+ el('.ai-clear').onclick()
  q.value='¿Cómo intercalo dos secuencias sin perder sus sobrantes?'
  assert.equal(ctx.lookupTutor(lessons,q.value),null)
  await el('.ai-send').onclick()
- assert.match(out.textContent,/Activar IA|Preguntar en línea/)
+ assert.match(out.textContent,/activar la IA experimental/i)
  await el('.ai-load').onclick()
  await new Promise(resolve=>setImmediate(resolve))
  assert.equal(out.textContent,'Respuesta 1')
@@ -55,4 +58,4 @@ async function check(gpu){
  assert.equal(calls[4][1].content,'¿Cómo se redondea una fracción?')
  reset(true)
 }
-Promise.all([check(true),check(false)]).then(()=>console.log('Generation routing OK'))
+check().then(()=>console.log('Generation routing OK'))

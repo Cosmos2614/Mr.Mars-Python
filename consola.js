@@ -704,7 +704,13 @@ function cpuTutor(status){
   async unload(){close()}
  }
 }
-const programmingPrompt='Solo ayudas con programación. Escribe código Python 3 con print y explica brevemente en español. Conserva los datos del enunciado. Para retos da una pista.'
+const programmingPrompt='Solo ayudas con programación. Responde en español. Si revisas código, identifica el error concreto y la línea, y explica por qué falla antes de proponer un cambio. No inventes errores. Conserva la sangría y los datos. Para retos da una pista.'
+function indentationHelp(code){
+ const match=/^([ \t]*)(for [^\n]+:)[ \t]*\r?\n\1(print\([^\n]*\))[ \t]*(?:\r?\n|$)/.exec(code.trimEnd())
+ if(!match)return null
+ const [,indent,header,body]=match
+ return 'IndentationError en la línea 2. Falta la sangría de `print`: después de los dos puntos, Python espera el cuerpo del bucle. Añade cuatro espacios al inicio de la segunda línea.\n\n```python\n'+indent+header+'\n'+indent+'    '+body+'\n```'
+}
 const scopeHint='Soy tu tutor de programación. ¿Qué quieres programar? Describe los datos de entrada y el resultado que buscas, pega el código o escribe «revisa mi código».'
 function programmingQuestion(question,hasContext=false){
  const text=question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!.,;:]+$/,'').replace(/^[¿¡]+/,'').trim()
@@ -773,29 +779,14 @@ function setupTutor(root,lessons,current,download){
  aiLoad.onclick=async()=>{
   if(lowMemory||engine||aiLoad.disabled||closed)return
   aiLoad.disabled=true
-  status('Comprobando WebGPU…')
-  let mode='WebGPU'
+  status('Preparando la descarga desde GitHub Pages…')
   try{
-   try{
-    const adapter=await navigator.gpu?.requestAdapter()
-    if(closed)return
-    if(!adapter||adapter.isFallbackAdapter)throw Error()
-    const precision=adapter.features.has('shader-f16')?'f16':'f32'
-    const webllm=await import('./webllm.mjs')
-    if(closed)return
-    engine=await webllm.CreateMLCEngine('Qwen2.5-Coder-0.5B-Instruct-q4'+precision+'_1-MLC',{initProgressCallback:r=>status(r.text)})
-   }catch(error){
-    if(closed)return
-    if(/out of memory|allocation failed/i.test(error.message))throw error
-    mode='CPU · WASM'
-    status('WebGPU no disponible. Cargando el modelo para CPU…')
-    loadingCPU=cpuTutor(status)
-    await loadingCPU.ready
-    engine=loadingCPU
-    loadingCPU=null
-   }
+   loadingCPU=cpuTutor(status)
+   await loadingCPU.ready
+   engine=loadingCPU
+   loadingCPU=null
    if(closed){await engine.unload();engine=null;return}
-   status(mode+' · Qwen2.5 Coder listo. Comprueba los ejemplos en la consola.')
+   status('CPU · WASM · Qwen2.5 Coder listo. La IA experimental puede equivocarse.')
    aiLoad.hidden=true;release.hidden=false
    aiSend.textContent='Preguntar a la IA'
    if(queued&&queued===input.value.trim())aiSend.onclick()
@@ -847,10 +838,15 @@ function setupTutor(root,lessons,current,download){
   const ticket=revision
   const source=n=>'Curso · '+lessons[n][0]+(lessons[n][1]?' · Pág. '+lessons[n][1]:' · Contenido extra')
   if(drill&&/^(dame una |otra )?(pista|ayuda|reto)\W*$/i.test(question))return reply(question,drill[2],source(i))
+  const draft=/\b(?:mi código|mi codigo|mi programa|mi borrador|editor)\b/i.test(question)?get('#draft').value.slice(0,600):''
+  const fenced=question.match(/```(?:python|py)?[ \t]*\r?\n([\s\S]*?)```/i)?.[1]
+  const snippet=fenced??(question.startsWith('for ')?question:question.slice(question.indexOf('\n')+1))
+  const diagnosis=indentationHelp(draft||snippet)
+  if(diagnosis)return reply(question,diagnosis,'Diagnóstico del tutor · Sangría')
   const hit=lookupTutor(lessons,question)
   const custom=hit&&imported.includes(hit)
   const relevant=programmingQuestion(question,history.length>0)
-  if(hit&&(custom||hit[3]==='print-review'||(!engine&&relevant))){
+  if(hit&&(custom||hit[3]==='print-review'||(!engine&&relevant&&!/\b(?:falla|falle|fallo|revisa|corrige|depura)\b/i.test(question)))){
    return reply(question,hit[1],custom?'Ficha de tu archivo':source(hit[2]))
   }
   if(!relevant){
@@ -864,7 +860,7 @@ function setupTutor(root,lessons,current,download){
    aiAnswer.textContent=lowMemory&&!cloudEndpoint?'Solo hay fichas disponibles. '+clarify:
     aiLoad.disabled?'Enviaré tu pregunta cuando termine de cargar la IA.':
     cloudEndpoint?'Pulsa «Preguntar en línea» para usar Cloudflare o activa la IA local.':
-    'Esta pregunta necesita una respuesta nueva. Pulsa «Activar IA» para descargar el modelo y enviarle tu pregunta en este dispositivo.'
+    'Para preguntas abiertas, puedes activar la IA experimental. El modelo se descarga y responde en este dispositivo.'
    return
   }
   if(cloud)cloud.disabled=true
@@ -872,13 +868,12 @@ function setupTutor(root,lessons,current,download){
   try{
    const aboutTask=/\b(reto|ejercicio|pista|lección)\b/i.test(question)
    const context=drill&&aboutTask?'Reto: '+drill[1]+' Pista: '+drill[2]+'\n':''
-   const draft=/\b(mi código|mi codigo|mi programa|mi borrador|editor)\b/i.test(question)?get('#draft').value.slice(0,600):''
    const messages=[
     {role:'system',content:programmingPrompt},
     ...history.slice(-2),
     {role:'user',content:context+(draft?'Código del editor:\n'+draft+'\n':'')+question}
    ]
-   label.textContent='IA local · Qwen2.5'
+   label.textContent='IA experimental · Qwen2.5 Coder'
    const response=engine.complete?await engine.complete(messages,text=>{
     if(ticket===revision)aiAnswer.textContent=text
    }):await engine.chat.completions.create({messages,max_tokens:192,temperature:0.15,repetition_penalty:1.08})
@@ -891,7 +886,7 @@ function setupTutor(root,lessons,current,download){
     return
    }
    if(choice.finish_reason==='length'){aiAnswer.textContent=answer+'\n\nRespuesta incompleta. Pide una versión más breve antes de probar el código.';return}
-   reply(question,answer,'IA local · Comprueba el resultado en la consola')
+   reply(question,answer,'IA experimental · Puede equivocarse')
   }catch{
    aiSend.textContent='Consultar'
    const failed=engine
@@ -985,8 +980,9 @@ function mountPractice(root, lessons, initial, localFile = "") {
   const mentor=`<details class="mentor">
        <summary>Tutor de Python <span>${cloudEndpoint?'IA en línea y local':'Fichas e IA local'}</span></summary>
        <div class="mentor-inner">
-        <p>Las fichas están disponibles al instante. El tutor se centra en programación. Para usar IA local, activa Qwen2.5 Coder 0.5B. La primera descarga ocupa unos 491 MB en CPU y puede variar con WebGPU. La IA funciona en tu dispositivo y puede equivocarse.</p>
-        <div class="quick-ask"><button class="ai-load">Activar IA</button><button class="ai-release" hidden>Liberar memoria</button><button class="ai-clear">Nueva conversación</button><button class="ai-stop" hidden>Detener respuesta</button></div>
+        <p>Consulta las fichas del curso y las pistas al instante. Para preguntas abiertas, puedes activar la IA experimental.</p>
+        <p class="experimental-note"><strong>IA experimental.</strong> Qwen2.5 Coder 0.5B se ejecuta en este navegador y puede equivocarse. La primera descarga ocupa unos 491 MB desde GitHub Pages.</p>
+        <div class="quick-ask"><button class="ai-load">Activar IA experimental</button><button class="ai-release" hidden>Liberar memoria</button><button class="ai-clear">Nueva conversación</button><button class="ai-stop" hidden>Detener respuesta</button></div>
         <p class="ai-status" role="status">Modo fichas · IA desactivada</p>
         <form class="mentor-form" autocomplete="off">
          <textarea id="tutor-query" class="ai-question" aria-label="Pregunta al tutor" maxlength="800" placeholder="Pregunta sobre Python o escribe «revisa mi código» para incluir el editor" rows="3"></textarea>
