@@ -646,5 +646,55 @@ details.outline summary{cursor:pointer;color:#bdcbe3;margin-bottom:10px;font-siz
 .faq-language{display:flex;gap:6px}
 .faq-language a{min-width:44px;text-align:center;padding:7px;border-radius:8px;color:var(--muted)}
 .faq-language a[aria-current]{background:#293247;color:var(--ink);font-weight:650}
+
+/* Portada y ruta del curso */
+.trip{background:var(--night)}
+.flight .scroll-scrub__title{color:#ff8075;letter-spacing:-.045em}
+.flight .scroll-scrub__body{color:#e0e2ee}
+.flight .launch{background:#ff756c;color:#220e15;box-shadow:none}
+.flight .launch:hover{background:#ff9a8d}
+.flight .scroll-scrub__actions>.read{background:#171623;border-color:#554452}
+.down{display:none}
+.syllabus{max-width:1120px;padding-top:36px}
+.route-heading{align-items:baseline;border-bottom:1px solid var(--edge);padding-bottom:18px;margin-bottom:20px}
+.route-heading span{font-size:14px}
+.course-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(232px,.38fr);align-items:start;gap:24px}
+.course-track{min-width:0}
+.course-track .study-resume{margin:0;background:linear-gradient(120deg,#2c202d,#171a29 75%);border-color:#5a414d}
+.course-track .study-resume small{color:#e4b7b2}
+.course-track .meter{margin:16px 0;flex-wrap:wrap}
+.course-track .meter progress{min-width:100px}
+.course-track .module{background:#121928;border-radius:12px}
+.course-track .module:has([aria-expanded=true]){border-color:#62434f}
+.course-track .module h3>[aria-expanded=true]{background:#2b212e}
+.course-track .module h3 img{height:46px;width:46px;background:#1a2030}
+.course-track .module li button{min-height:50px}
+.course-resources{display:grid;gap:12px}
+.course-resources .course-book,.faq-card{margin:0;border:1px solid var(--edge);border-radius:12px;padding:16px;background:#121928}
+.course-book-actions a{color:#ffc4b6}
+.faq-card{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.faq-card:hover{background:#221c2a;border-color:#62434f}
+.faq-card strong,.faq-card small{display:block}
+.faq-card small{color:var(--muted)}
+.faq-card>span:last-child{color:#ffc4b6}
+.syllabus .mission{background:#141c2b}
+.syllabus .mission:last-child{background:#201c2b}
+@media(min-width:861px){
+ .flight.scroll-scrub{--frame:clamp(490px,68svh,690px)}
+ .flight .scroll-scrub__chapter{min-height:calc(var(--frame) + 6svh)!important}
+ .flight .scroll-scrub__chapter-pin{padding-inline:max(var(--gutter),(100vw - 1120px)/2)}
+ .flight .scroll-scrub__media{left:32%;width:68%;mask-image:none}
+ .flight .scroll-scrub__media:after{background:linear-gradient(90deg,#090d19 0,transparent 49%),linear-gradient(0deg,#090d19 0,transparent 24%)}
+ .flight .scroll-scrub__title{font-size:clamp(72px,8.5vw,120px)}
+}
+@media(max-width:860px){
+ .course-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+ .route-heading{flex-wrap:wrap;gap:4px 12px}
+}
+@media(max-width:730px){
+ .flight .scroll-scrub__title{font-size:clamp(52px,15vw,76px)}
+ .syllabus{padding-top:10px}
+ .course-track .module h3 img{height:40px;width:40px}
+}
 .lab .ai-variant{display:block;width:100%;margin:7px 0;padding:8px;border:1px solid var(--edge);border-radius:8px;background:#172238}
 .lab .ai-variants-info{list-style:disc;padding-left:22px}
