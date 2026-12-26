@@ -59,6 +59,8 @@ readme = readme.split('Web y ejercicios de Mr.Mars.')[0] + (
     'Edición española publicada en https://es.py4e.com/book. '
     'El PDF conserva sus créditos originales. Los subrayados se aplican en el lector del curso.\n'
     'Para ejecutar Pyodide sin internet, extrae el ZIP y abre Abrir-curso.py con Python 3.\n'
+    'Para elegir Q2_K, Q4_K_M o FP16, usa el mismo lanzador y abre Consola → Tutor de Python → IA experimental.\n'
+    'Los modelos se descargan de Hugging Face la primera vez. Si el navegador conserva la descarga, puedes activarla sin internet desde el mismo lanzador.\n'
 )
 standalone = template[:template.index('<script id="worker-source"')]
 standalone = standalone.replace("worker-src blob:", "worker-src 'self' blob:")
@@ -89,15 +91,12 @@ standalone = re.sub(r'<p class="scroll-scrub__body">.*?</p>', lambda _: intro, s
 actions = re.search(r'<div class="scroll-scrub__actions">.*?</div>', html, re.S)[0]
 standalone = re.sub(r'<div class="scroll-scrub__actions">.*?</div>', lambda _: actions, standalone)
 standalone = re.sub(r'<p class="hero-tutor">.*?</p>', '', standalone, flags=re.S)
-local_console = console.replace('const lowMemory=navigator.deviceMemory>0&&navigator.deviceMemory<=2','const lowMemory=true').replace('El navegador indica poca memoria. No se descargará ningún modelo.','Modo sin conexión.').replace('Fichas e IA local','Fichas del curso')
-local_console = re.sub(r'<p class="experimental-note">.*?</p>', '',local_console)
-local_console = local_console.replace('Para preguntas abiertas, puedes activar la IA experimental.', '')
 local_course = Path('curso.js').read_text().replace('lessons,from?idx:last);','lessons,from?idx:last,localPython);')
 worker = Path('practica-worker.js').read_text()
 standalone += (
     '<script id="worker-source" type="text/plain">'+worker+'</script>'
     '<script id="data" type="application/json">'+encode(course)+'</script>'
-    '<script>\n'+local_console+'\nconst localPython='+encode(native)+';\n'+local_course+'\n</script></body></html>'
+    '<script>\n'+console+'\nconst localPython='+encode(native)+';\n'+local_course+'\n</script></body></html>'
 )
 with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.writestr('MrMars.html',standalone)
@@ -109,6 +108,9 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.write('LICENSE-FAQ-PYTHON.txt')
     out.write('scripts/Abrir-curso.py','Abrir-curso.py')
     out.write('python-worker.js')
+    out.write('tutor-cpu.mjs')
+    for asset in sorted(Path('vendor/wllama').iterdir()):
+        out.write(asset)
     for asset in sorted(Path('vendor/pyodide').iterdir()):
         out.write(asset)
     out.write('pythonlearn.pdf')

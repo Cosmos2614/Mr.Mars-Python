@@ -750,7 +750,7 @@ function programmingQuestion(question,hasContext=false){
 }
 
 const cloudEndpoint=''
-function setupTutor(root,lessons,current,download){
+function setupTutor(root,lessons,current,download,fileOnly=false){
  const get=s=>root.querySelector(s),box=get('.mentor'),q=get('#tutor-query')
  const output=get('.mentor-output'), label=get('.mentor-label')
  let engine,history=[],revision=0,busy=false,closed=false
@@ -796,13 +796,13 @@ function setupTutor(root,lessons,current,download){
  }
  let loadingCPU,queued=''
  const status=text=>{if(!closed)aiStatus.textContent=text}
- if(lowMemory){
+ if(fileOnly||lowMemory){
   aiLoad.hidden=true
   modelVariant.disabled=true
-  status('Fichas del curso · El navegador indica poca memoria. No se descargará ningún modelo.')
+  status(fileOnly?'Abre Abrir-curso.py con Python 3 para descargar y usar el modelo.':'Fichas del curso · El navegador indica poca memoria. No se descargará ningún modelo.')
  }
  aiLoad.onclick=async()=>{
-  if(lowMemory||engine||aiLoad.disabled||closed)return
+  if(fileOnly||lowMemory||engine||aiLoad.disabled||closed)return
   aiLoad.disabled=true
   modelVariant.disabled=true
   status('Preparando la descarga desde Hugging Face…')
@@ -883,7 +883,8 @@ function setupTutor(root,lessons,current,download){
   const clarify='Indica el tema, el código que probaste y el mensaje de error exacto.'
   if(!engine){
    queued=question
-   aiAnswer.textContent=lowMemory&&!cloudEndpoint?'Solo hay fichas disponibles. '+clarify:
+   aiAnswer.textContent=fileOnly?'Para usar la IA en el ZIP, abre Abrir-curso.py con Python 3.':
+    lowMemory&&!cloudEndpoint?'Solo hay fichas disponibles. '+clarify:
     aiLoad.disabled?'Enviaré tu pregunta cuando termine de cargar la IA.':
     cloudEndpoint?'Pulsa «Preguntar en línea» para usar Cloudflare o activa la IA local.':
     'Para preguntas abiertas, puedes activar la IA experimental. El modelo se descarga y responde en este dispositivo.'
@@ -1012,8 +1013,9 @@ function mountPractice(root, lessons, initial, localFile = "") {
         </form>
         <div role="status"><strong class="mentor-label"></strong><div class="mentor-output ai-answer"></div></div>
         <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button><a href="faq.html">FAQ · ES / EN</a></div>
-        <details class="model experimental" ${local?'hidden':''}><summary>IA experimental</summary>
+        <details class="model experimental"><summary>IA experimental</summary>
          <p class="experimental-note">Qwen2.5 Coder se ejecuta en este navegador y puede equivocarse.</p>
+         ${local?'<p>La primera descarga requiere internet. Si el navegador conserva el modelo, puedes activarlo después sin conexión desde este mismo lanzador.</p>':''}
          <label for="ai-variant">Modelo para descargar desde Hugging Face</label>
          <select class="ai-variant" id="ai-variant">
           <option value="q4_k_m" selected>Q4_K_M · 491 MB · Recomendado</option>
@@ -1235,7 +1237,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
 
   let level=0
   const selected=()=>level===2?drills.length:Number(select.value)+level*lessons.length
-  const resetTutor=setupTutor(root,lessons,selected,download)
+  const resetTutor=setupTutor(root,lessons,selected,download,fileOnly)
   find('.model-load').onclick=()=>find('.model-file').click()
   find('.guided').onclick=()=>{if(level!==0){level=0;loadExercise()}}
   find('.extra').onclick=()=>{if(level!==1){level=1;loadExercise()}}
