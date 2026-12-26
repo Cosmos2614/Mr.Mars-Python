@@ -5,6 +5,54 @@ const dlg=$('#win'),key='mr-mars-1';
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pad=n=>String(n).padStart(2,'0');
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+// Una pregunta existente por lección conserva su identificador de progreso.
+const writtenQuestions=[
+ [5,'Escribe el texto que resulta de sumar las cadenas "2" y "3".',['23','"23"',"'23'"]],
+ [7,'¿Qué texto se imprime con print("Base", end=" ") y luego print("lista")?',['Base lista']],
+ [5,null,['14']],
+ [7,null,['False']],
+ [5,null,['[6, 8]'],true],
+ [5,null,['0']],
+ [7,'Escribe la condición que activa la alerta cuando t vale 20 o más.',['t >= 20','20 <= t'],true],
+ [5,null,['continue'],true],
+ [7,null,['7']],
+ [7,null,['Aurora','"Aurora"',"'Aurora'"]],
+ [5,null,['0']],
+ [5,null,['[]'],true],
+ [7,'Con datos = [14, 17], ¿qué excepción produce datos[2]?',['IndexError']],
+ [5,'Después de from math import floor, escribe la llamada para redondear 3.9 hacia abajo.',['floor(3.9)'],true],
+ [5,'Escribe la letra del modo de apertura de un archivo para solo lectura.',['r',"'r'",'"r"'],true],
+ [7,'¿Qué función de re devuelve coincidencias con un método start()?',['re.finditer','finditer','re.finditer()','finditer()'],true],
+ [7,'¿Cuál es el máximo de bytes que puede devolver recv(64) en una llamada?',['64','64 bytes']],
+ [7,null,['example.org']],
+ [7,null,['name'],true],
+ [5,null,['2','dos']],
+ [7,null,['2','dos']],
+ [5,'¿Cómo se llama la cadena que va al principio de una función para documentarla?',['docstring','cadena de documentación']],
+ [5,null,['12']],
+ [5,null,['description'],true],
+ [5,'Escribe la expresión con / que divide la suma 11 entre las dos muestras.',['11 / 2'],true],
+ [7,'Con las variables cantidad y record, ¿qué comparación actualiza el líder solo si la cantidad es mayor?',['cantidad > record','record < cantidad'],true],
+ [7,null,['5','cinco']],
+ [7,'Con fila f y columna c, escribe la condición de la diagonal principal.',['f == c','c == f'],true],
+ [5,'Escribe la condición con x que acepta una señal de 7 o más.',['x >= 7','7 <= x'],true],
+ [5,null,['True']],
+ [7,null,['4','cuatro']],
+ [5,null,['0']],
+]
+function writtenQuestion(lessonIndex,questionIndex){
+ const entry=writtenQuestions[lessonIndex]
+ return entry?.[0]===questionIndex?entry:null
+}
+function sameWritten(input,entry){
+ const clean=entry[3]
+  ? value=>(value.match(/"[^"\\]*"|'[^'\\]*'|>=|<=|==|[\w]+|[^\s]/g)??[]).map(token=>token.startsWith("'")?JSON.stringify(token.slice(1,-1)):token).join(' ')
+  : value=>normalize(value).replace(/\s+/g,' ')
+ return entry[2].some(expected=>clean(input)===clean(expected))
+}
+function writtenForm(value='',done=false){
+ return '<form class="written-answer"><label for="written-value">Escribe una respuesta corta</label><div><input id="written-value" type="text" required maxlength="160" spellcheck="false" autocapitalize="off" autocomplete="off" value="'+esc(value)+'" '+(done?'readonly':'')+'>'+(done?'':'<button type="submit">Comprobar</button>')+'</div></form>'
+}
 const levels=['Inicial','Intermedio','Avanzado','Difícil','Experto']
 const tier=m=>m<6?Math.floor(m/2):m-3
 const difficulty=m=>levels[tier(m)]
@@ -218,6 +266,8 @@ function study(){
   const labButton=document.createElement('button');labButton.className='try-shell';labButton.dataset.act='challenge';labButton.textContent='Practicar en la consola';
   $('.snippet').after(labButton);
  }
+ const written=writtenQuestion(idx,step)
+ if(written?.[1])$('.question-title').textContent=written[1]
  if(reading)pagePanel(leaf);renderQuiz()
 }
 const upcoming=()=>review?(step===7?-1:step+1):[1,2,3,4,5,6,7].map(k=>(step+k)%8).find(j=>!has(idx,j))??-1;
@@ -225,7 +275,8 @@ function renderQuiz(){
  const [p,name,q,choices,k,why,hint]=bank[idx][step],ok=answer===k;
  $('.dialog-top span').textContent='Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos';
  $('.topic-list').innerHTML=bank[idx].map(([n,t],j)=>'<button class="topic" data-act="task" data-i="'+j+'" '+(step===j?'aria-current="step"':'')+'><span class="'+(has(idx,j)?'earned':'')+'">'+(has(idx,j)?'✓':j+1)+'</span><span>'+esc(t)+'</span><small>'+readingLabel(n)+'</small></button>').join('');
- $('.options').innerHTML=choices.map((opt,j)=>'<button data-act="answer" data-i="'+j+'" class="'+(j===answer?ok?'yes':'no':'')+'" '+(ok?'disabled':'')+'><b>'+'ABC'[j]+'</b><span>'+esc(opt)+'</span></button>').join('');
+ const written=writtenQuestion(idx,step)
+ $('.options').innerHTML=written?writtenForm($('#written-value')?.value,ok):choices.map((opt,j)=>'<button data-act="answer" data-i="'+j+'" class="'+(j===answer?ok?'yes':'no':'')+'" '+(ok?'disabled':'')+'><b>'+'ABC'[j]+'</b><span>'+esc(opt)+'</span></button>').join('');
  $('.explain').innerHTML=answer<0?'':ok?'<p class="feedback"><strong>¡Correcto! </strong>'+esc(why)+'</p><button class="forward" data-act="forward">'+(upcoming()>=0?'Siguiente pregunta':first()<0&&(!review||idx===lessons.length-1)?'Ver resultado':'Siguiente lección')+' →</button>':'<p class="feedback">Revisa «'+esc(name)+'»'+(p?' en la página '+p:' en la explicación')+' y vuelve a intentarlo. Podrás practicarla en «Repasar fallos».</p>';
  if(answer>=0){
   if(!ok){
@@ -244,7 +295,7 @@ function renderQuiz(){
    feedback.append(link)
    }
   }else $('.explain').classList.remove('try-again')
-  const target=ok?$('.forward'):$('.options .no')
+  const target=ok?$('.forward'):written?$('#written-value'):$('.options .no')
   target?.focus({preventScroll:true})
   $('.explain').scrollIntoView({block:'nearest',behavior:'instant'})
  }else $('.explain').classList.remove('try-again')
@@ -287,12 +338,27 @@ function startRound(errors){
 function showCard(){
  const id=round[turn],i=Math.floor(id/8),j=id%8
  const [pg,topic,q,opts,right,why]=card(id),choice=replies[turn],done=choice!==undefined
- const optionList=opts.map((item,k)=>'<button data-act="pick" data-i="'+k+'" '+(done?'disabled':'')+' class="'+(done?(k===right?'yes':choice===k?'no':''):'')+'"><b>'+'ABC'[k]+'</b><span>'+esc(item)+'</span></button>').join('')
- const result=done?'<div role="status" class="round-feedback"><b>'+(choice===right?'¡Correcto!':'La respuesta es la '+ 'ABC'[right]+'.')+'</b> '+esc(why)+'</div><button data-act="advance" class="forward">'+(turn+1===round.length?'Ver resultado':'Siguiente pregunta →')+'</button>':''
+ const written=writtenQuestion(i,j)
+ const optionList=written?writtenForm(done?$('#written-value')?.value:'',done):opts.map((item,k)=>'<button data-act="pick" data-i="'+k+'" '+(done?'disabled':'')+' class="'+(done?(k===right?'yes':choice===k?'no':''):'')+'"><b>'+'ABC'[k]+'</b><span>'+esc(item)+'</span></button>').join('')
+ const result=done?'<div role="status" class="round-feedback"><b>'+(choice===right?'¡Correcto!':written?'Respuesta esperada: '+esc(written[2][0])+'.':'La respuesta es la '+ 'ABC'[right]+'.')+'</b> '+esc(why)+'</div><button data-act="advance" class="forward">'+(turn+1===round.length?'Ver resultado':'Siguiente pregunta →')+'</button>':''
  const snippet=j===3?'<pre><code>'+esc(lessons[i][3])+'</code></pre>':''
- show('panel round',reviewing?'Repasar fallos':'Prueba rápida','<div class="content"><div class="round-line"><span>'+(turn+1)+' de '+round.length+'</span><span>'+readingLabel(pg)+'</span></div><progress max="'+round.length+'" value="'+(turn+Number(done))+'"></progress><p class="round-sub">'+esc(lessons[i][0])+' · '+esc(topic)+'</p>'+snippet+'<h3>'+esc(q)+'</h3><div class="options">'+optionList+'</div>'+result+'</div>')
+ show('panel round',reviewing?'Repasar fallos':'Prueba rápida','<div class="content"><div class="round-line"><span>'+(turn+1)+' de '+round.length+'</span><span>'+readingLabel(pg)+'</span></div><progress max="'+round.length+'" value="'+(turn+Number(done))+'"></progress><p class="round-sub">'+esc(lessons[i][0])+' · '+esc(topic)+'</p>'+snippet+'<h3>'+esc(written?.[1]??q)+'</h3><div class="options">'+optionList+'</div>'+result+'</div>')
  if(done){$('.round .forward').focus({preventScroll:true});$('.round-feedback').scrollIntoView({block:'nearest'})}
 }
+dlg.addEventListener('submit',event=>{
+ if(!event.target.matches('.written-answer'))return
+ event.preventDefault()
+ const field=event.target.querySelector('input'),input=field.value.trim()
+ if(!input||field.readOnly)return
+ const inLesson=view==='classroom'
+ const id=inLesson?idx*8+step:round[turn]
+ const entry=writtenQuestion(Math.floor(id/8),id%8)
+ if(!entry)return
+ const right=card(id)[4],ok=sameWritten(input,entry)
+ remember(id,ok,!inLesson)
+ if(inLesson){answer=ok?right:3;renderQuiz()}
+ else{replies[turn]=ok?right:-1;showCard()}
+})
 function endRound(){
  const bad=round.filter((id,t)=>replies[t]!==card(id)[4])
  const recap=bad.map(id=>'<button class="summary" data-act="revisit" data-i="'+id+'">'+esc(card(id)[1])+'<small>'+readingLabel(card(id)[0])+'</small> →</button>').join('')
