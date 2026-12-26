@@ -666,12 +666,12 @@ function cpuTutor(status){
  let stream
  const worker=new Worker('./tutor-cpu.mjs',{type:'module'})
  let pending,timer,terminated=false
- function close(){
+ function close(message='La IA dejó de responder. Vuelve a intentarlo.'){
   if(terminated)return
   clearTimeout(timer)
   terminated=true
   worker.terminate()
-  pending?.reject(Error('CPU no disponible'))
+  pending?.reject(Error(message))
   pending=null
  }
  function request(data){
@@ -682,14 +682,15 @@ function cpuTutor(status){
    worker.postMessage(data)
   })
  }
- worker.onerror=close
- worker.onmessageerror=close
+ worker.onerror=()=>close('El navegador no pudo iniciar el motor de IA. Recarga el curso y vuelve a intentarlo.')
+ worker.onmessageerror=()=>close()
  worker.onmessage=({data})=>{
-  if(data.failed)return close()
+  if(data.failed)return close(data.message)
   clearTimeout(timer)
   timer=setTimeout(close,180000)
   if(data.partial!=null)return stream?.(data.partial)
-  if(data.progress!=null)return status('CPU · Descargando modelo… '+data.progress+' %')
+  if(data.stage)return status(data.stage)
+  if(data.progress!=null)return status('Descargando modelo… '+data.progress+' % · '+Math.floor(data.loaded/1e6)+' de '+Math.ceil(data.total/1e6)+' MB'+(data.cacheWarning?' · El navegador no puede guardar algunos tramos.':''))
   clearTimeout(timer)
   pending?.resolve(data)
   pending=null
@@ -791,10 +792,10 @@ function setupTutor(root,lessons,current,download){
    aiSend.textContent='Preguntar a la IA'
    if(queued&&queued===input.value.trim())aiSend.onclick()
    queued=''
-  }catch{
+  }catch(error){
    await loadingCPU?.unload()
    loadingCPU=null
-   status('Fichas del curso · No se pudo cargar la IA. Comprueba la conexión y la memoria antes de reintentar.')
+   status('Fichas disponibles · '+(error.message||'No se pudo cargar la IA. Vuelve a intentarlo.'))
   }finally{aiLoad.disabled=false}
  }
  function clearChat(){
