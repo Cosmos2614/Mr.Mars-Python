@@ -1,5 +1,5 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
-const ctx=vm.createContext({self:{}})
+const ctx=vm.createContext({self:{},TextEncoder,TextDecoder,Uint8Array,URL,URLSearchParams})
 const drills=vm.runInContext(fs.readFileSync('consola.js','utf8')+';drills',ctx)
 vm.runInContext(fs.readFileSync('practica-worker.js','utf8'),ctx)
 const {bank,lessons,modules,highlights}=JSON.parse(fs.readFileSync('index.html','utf8').match(/id="data".*?>(.*?)<\/script>/s)[1])
@@ -7,6 +7,11 @@ assert.equal(lessons.length,32)
 assert.equal(bank.length,lessons.length)
 assert.equal(drills.length,lessons.length*2)
 assert.equal(modules.length*4,lessons.length)
+for(const [id,, ,expected,,solution] of drills){
+ const result=ctx.preview(solution,id===39?['3','9','7']:[])
+ assert.ifError(result.error)
+ assert.equal(result.output.trim(),expected,'Salida del reto '+(id+1))
+}
 for(let i=24;i<32;i++){
  assert.equal(bank[i].length,8)
  for(const [p,t,q,options,answer,why] of bank[i]){

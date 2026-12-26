@@ -27,7 +27,7 @@
  <div class="scroll-scrub__stage"><div class="scroll-scrub__media"><video muted playsinline preload="none" class="scroll-scrub__video" poster="marte.png" data-src="viaje.mp4"></video></div></div>
  <div class="scroll-scrub__story"><article class="scroll-scrub__chapter"><div class="scroll-scrub__chapter-pin"><div class="scroll-scrub__copy">
  <h1 class="scroll-scrub__title">Aprende Python</h1>
- <p class="scroll-scrub__body">Aprende desde cero en tu navegador. Lee, practica y comprueba lo que sabes, desde tu primer programa hasta bases de datos y algoritmos.</p>
+ <p class="scroll-scrub__body">Aprende desde cero en tu navegador. Escribe tus primeros programas y explora los fundamentos de las bases de datos y los algoritmos.</p>
  <div class="scroll-scrub__actions"><button class="launch" data-act="start">Empezar curso →</button><a class="read" href="#curso">Ver temario</a></div>
  <button id="install-guide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Instalar aplicación</span></button>
  </div></div></article></div></section><a class="down" href="#curso" aria-label="Ir al curso">↓</a></div>
@@ -47,11 +47,13 @@
    <div class="course-book-actions"><a href="pythonlearn.pdf" target="_blank" rel="noopener">Abrir PDF original</a><button type="button" data-act="book">Leer en el curso</button></div>
   </section>
   <a class="faq-card" href="faq.html"><span><strong>Preguntas frecuentes</strong><small>Español / English</small></span><span aria-hidden="true">›</span></a>
+  <button class="faq-card resource-button" data-act="backup"><span><strong>Copia de progreso</strong><small>Exporta o importa tu avance</small></span><span aria-hidden="true">›</span></button>
+  <a class="faq-card" href="#avisar"><span><strong>¿Necesitas ayuda?</strong><small>Tutor, FAQ y avisos</small></span><span aria-hidden="true">›</span></a>
  </aside></div>
  <div class="missions">
  <section class="mission">
   <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4"/><path d="m6 8 4 4-4 4m7 0h5"/></svg>Laboratorio de Python 3</h3>
-  <p>Practica con un ejercicio guiado o escribe tu propio programa.</p>
+  <p>Empieza con la vista rápida. Python 3 completo descarga su motor cuando lo usas por primera vez. La IA del tutor es opcional.</p>
   <div><button data-act="practice">Abrir consola →</button><button data-act="free">Modo libre</button></div>
  </section>
  <section class="mission">
@@ -64,9 +66,27 @@
 <button data-act="project" data-i="2">Calculadora <small>Tras números y operaciones</small></button>
 <button data-act="project" data-i="5">Lista de tareas <small>Tras diccionarios</small></button>
 <button data-act="project" data-i="7">Adivina el número <small>Tras bucles · prueba 3, 9 y 7</small></button>
-</div></section><section id="avisar" class="course-book report-problem" aria-labelledby="report-title">
- <div><h3 id="report-title">¿Encontraste un problema?</h3>
- <p>Indica dónde ocurrió y qué pasó. El aviso es público y requiere iniciar sesión en GitHub. Evita incluir datos personales.</p></div>
+</div></section>
+<section class="final-mission" aria-labelledby="final-title">
+ <h3 id="final-title">Proyecto final · Informe de telemetría</h3>
+ <p>Usa funciones, listas y condicionales para resumir las lecturas de un sensor marciano. Los números negativos son lecturas inválidas y el cero sí cuenta.</p>
+ <details><summary>Guía y casos de prueba</summary>
+  <ol>
+   <li>Recorre las lecturas con un bucle y guarda en una lista las que sean mayores o iguales a cero.</li>
+   <li>Si la lista queda vacía, devuelve <code>Sin datos</code>. Si hay datos, calcula el máximo y la cantidad de lecturas válidas.</li>
+   <li>Imprime los resultados de estos tres casos. Después añade un caso propio con el máximo al principio.</li>
+  </ol>
+  <pre><code>[4, -1, 0, 7] → Válidas: 3 · Máximo: 7
+[-3, -1] → Sin datos
+[0] → Válidas: 1 · Máximo: 0</code></pre>
+  <p>Para ampliar el proyecto, devuelve un diccionario con el número de descartes y la media de las lecturas válidas.</p>
+ </details>
+ <button class="review-go" data-act="final-mission">Abrir plantilla en la consola</button>
+</section>
+<section id="avisar" class="course-book report-problem" aria-labelledby="report-title">
+ <div><h3 id="report-title">¿Necesitas ayuda?</h3>
+ <p>Para una duda de Python, abre el tutor o la FAQ. Si falla la web o un reto, indica dónde ocurrió y qué esperabas. El aviso en GitHub es público y requiere iniciar sesión. Evita incluir datos personales.</p></div>
+ <div class="course-book-actions"><button data-act="tutor">Abrir tutor</button><a href="faq.html">Consultar FAQ</a><a href="https://github.com/Cosmos2614/Mr.Mars-Python">Ver repositorio</a></div>
  <div class="course-book-actions"><a href="https://github.com/Cosmos2614/Mr.Mars-Python/issues/new?title=Problema+en+Mr.Mars+Python&amp;body=%23%23%23+%C2%BFD%C3%B3nde+ocurri%C3%B3%3F%0AIndica+la+secci%C3%B3n%2C+la+lecci%C3%B3n+o+la+pregunta.%0A%0A%23%23%23+%C2%BFQu%C3%A9+pas%C3%B3%3F%0ADescribe+el+problema+y+qu%C3%A9+esperabas+que+ocurriera.%0A%0A%23%23%23+%C2%BFC%C3%B3mo+puedo+reproducirlo%3F%0AEscribe+los+pasos+y%2C+si+ayuda%2C+indica+el+dispositivo+y+el+navegador.%0A" target="_blank" rel="noopener">Avisar de un problema en GitHub ↗</a></div>
 </section>
 <section class="offline-download" aria-labelledby="offline-title">

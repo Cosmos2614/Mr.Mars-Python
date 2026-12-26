@@ -286,6 +286,19 @@ function renderQuiz(){
     const text=feedback.querySelector('.feedback')
     text.textContent='Pista. '+hint
    }
+   if(written){
+    $('#written-value').setAttribute('aria-invalid','true')
+    const example=document.createElement('details')
+    example.className='answer-example'
+    const summary=document.createElement('summary')
+    summary.textContent='Ver respuesta y explicación'
+    const body=document.createElement('p')
+    const code=document.createElement('code')
+    code.textContent=written[2][0]
+    body.append(code,' · '+why)
+    example.append(summary,body)
+    feedback.append(example)
+   }
    if(p){
    const link=document.createElement('button')
    link.type='button'
@@ -294,6 +307,12 @@ function renderQuiz(){
    link.dataset.act='reading'
    feedback.append(link)
    }
+   const help=document.createElement('button')
+   help.type='button'
+   help.className='reading-jump'
+   help.dataset.act='lesson-help'
+   help.textContent='Abrir tutor de la lección'
+   feedback.append(help)
   }else $('.explain').classList.remove('try-again')
   const target=ok?$('.forward'):written?$('#written-value'):$('.options .no')
   target?.focus({preventScroll:true})
@@ -301,7 +320,12 @@ function renderQuiz(){
  }else $('.explain').classList.remove('try-again')
 }
 function progress(){
- show('panel','Mi progreso','<div class="content stats"><h2>'+(count()===lessons.length?'¡Misión cumplida!':Math.round(100*solved()/256)+'% completado')+'</h2><p>Llevas '+solved()+' de 256 preguntas correctas y '+count()+' de 32 lecciones completas.</p>'+modules.map((n,m)=>'<button class="summary" data-act="jump" data-i="'+m+'">'+esc(n)+'<small>'+perModule(m)+' / 4</small>›</button>').join('')+'<button class="resume" data-act="start">'+startLabel()+' →</button><h3>Copia de progreso</h3><div class="transfer"><div><button data-act="export">Exportar</button><label>Importar<input type="file" accept=".json,application/json" aria-label="Importar progreso"></label></div><p role="status">Exporta tu avance antes de cambiar de navegador o mover el archivo. Importar combina los aciertos de ambas versiones. Los fallos se retiran al acertar en una ronda de repaso.</p></div>'+(solved()?'<button class="reset" data-act="reset">Reiniciar progreso</button>':'')+'</div>');
+ const title=count()===lessons.length?'¡Misión cumplida!':Math.round(100*solved()/256)+'% completado'
+ const modulesList=modules.map((name,i)=>'<button class="summary" data-act="jump" data-i="'+i+'">'+esc(name)+'<small>'+perModule(i)+' / 4</small>›</button>').join('')
+ const reset=solved()?'<button class="reset" data-act="reset">Reiniciar progreso</button>':''
+ show('panel','Mi progreso','<div class="content stats"><h2>'+title+'</h2><p>Llevas '+solved()+' de 256 preguntas correctas y '+count()+' de 32 lecciones completas.</p>'+
+  '<h3>Copia de progreso</h3><div class="transfer"><div><button data-act="export">Exportar</button><label>Importar<input type="file" accept=".json,application/json" aria-label="Importar progreso"></label></div><p role="status">Tu avance se guarda en este navegador. Exporta una copia para llevarlo a otro dispositivo. Importar combina los aciertos de ambas versiones. Los fallos se retiran al acertar en una ronda de repaso.</p></div>'+
+  modulesList+'<button class="resume" data-act="start">'+startLabel()+' →</button>'+reset+'</div>');
  $('.transfer input').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{if(f.size>4096)throw Error();validate(JSON.parse(await f.text()));save();pickModule();home();progress();$('.transfer p').textContent='Progreso combinado. Se han conservado todos tus aciertos.'}
@@ -384,7 +408,26 @@ document.addEventListener('click',async e=>{
  case 'advance':if(++turn===round.length)endRound();else showCard();break;
  case 'revisit':lesson(Math.floor(i/8));task(i%8);break;
  case 'tutor':openShell(false);$('.jump-tutor').click();break;
+ case 'lesson-help':openShell(true);$('.jump-tutor').click();break;
  case 'project':openShell(false);$('#exercisePick').value=String(i);$('.extra').click();break;
+ case 'final-mission':{
+  openShell(false)
+  $('.free').click()
+  const editor=$('#draft')
+  editor.value=[
+   'def informe(lecturas):',
+   '    # 1. Conserva las lecturas mayores o iguales a cero.',
+   '    validas = []',
+   '    # 2. Devuelve un resumen, o "Sin datos" si no hay lecturas válidas.',
+   '    return "Por completar"',
+   '',
+   'print(informe([4, -1, 0, 7]))',
+   'print(informe([-3, -1]))',
+   'print(informe([0]))',
+  ].join('\n')
+  editor.dispatchEvent(new Event('input',{bubbles:true}))
+  break
+ }
  case 'practice':openShell(false);break;
  case 'challenge':openShell(true);break;
  case 'menu':toggleMenu(!$('.links').classList.contains('shown'));break;
@@ -416,6 +459,7 @@ document.addEventListener('click',async e=>{
  case 'answer':answer=i;remember(idx*8+step,i===bank[idx][step][4]);renderQuiz();break;
  case 'forward':if(upcoming()>=0)task(upcoming());else if(idx<lessons.length-1&&(score(idx+1)<8||review))lesson(idx+1);else if(first()>=0)lesson(first());else progress();break;
  case 'progress':progress();break;
+ case 'backup':progress();$('[data-act="export"]').focus();break;
  case 'reset':if(confirm('¿Borrar todo tu progreso de esta copia?')){marks=Array(8).fill(0);mistakes.clear();last=-1;page=1;save();pickModule();home();progress()}break;
  case 'export':{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([serialize()],{type:'application/json'}));a.download='Mi-progreso-MrMars.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);break}

@@ -702,3 +702,13 @@ details.outline summary{cursor:pointer;color:#bdcbe3;margin-bottom:10px;font-siz
 .written-answer>div{display:flex;flex-wrap:wrap;gap:8px}
 .written-answer input{flex:1 1 190px;min-width:0;background:#111827;border:1px solid #53617b;border-radius:10px;padding:10px 12px;min-height:44px}
 .options .written-answer button{width:auto;min-height:44px;padding:8px 14px}
+.resource-button{text-align:left}
+.final-mission{margin:24px 0;padding:20px;border:1px solid #62434f;border-radius:14px;background:#1e1a29}
+.final-mission h3{margin:0;font-size:23px}
+.final-mission details,.answer-example{margin:12px 0}
+.final-mission summary,.answer-example summary{cursor:pointer;color:#ffc4b6}
+.final-mission ol{list-style:decimal;padding-inline-start:24px}
+.final-mission pre{overflow:auto;background:var(--night);padding:12px;border-radius:8px}
+.final-mission button{min-height:44px;padding:8px 13px;border:1px solid #765260;border-radius:9px}
+.final-mission button:hover{background:#342333}
+.written-answer input[aria-invalid=true]{border-color:#ff8075}

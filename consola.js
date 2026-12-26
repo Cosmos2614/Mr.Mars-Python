@@ -1014,7 +1014,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
         <div role="status"><strong class="mentor-label"></strong><div class="mentor-output ai-answer"></div></div>
         <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button><a href="faq.html">FAQ · ES / EN</a></div>
         <details class="model experimental"><summary>IA experimental</summary>
-         <p class="experimental-note">Qwen2.5 Coder se ejecuta en este navegador y puede equivocarse.</p>
+         <p class="experimental-note">Qwen2.5 Coder se ejecuta en este navegador y puede equivocarse. Para depurar código, ejecuta primero el programa y usa el mensaje de error para orientar tu pregunta.</p>
          ${local?'<p>La primera descarga requiere internet. Si el navegador conserva el modelo, puedes activarlo después sin conexión desde este mismo lanzador.</p>':''}
          <label for="ai-variant">Modelo para descargar desde Hugging Face</label>
          <select class="ai-variant" id="ai-variant">
