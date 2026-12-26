@@ -729,3 +729,4 @@ details.outline summary{cursor:pointer;color:#bdcbe3;margin-bottom:10px;font-siz
 .book-chapter button:hover{background:#242031}
 .book-chapter button small{color:#ffc4b6;white-space:nowrap}
 .book-chapter h4{margin:12px 0 3px;color:#ffc4b6}
+.hero-next{font-size:14px;color:var(--muted);margin:10px 0 0}

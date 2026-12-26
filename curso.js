@@ -117,9 +117,12 @@ function home(){
  picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.i)===selectedTier)))
  updateReview();
  $('.launch').textContent=startLabel()+' →';
+ const next=nextLesson()
+ $('.launch').setAttribute('aria-describedby','hero-next');
+ $('#hero-next').textContent=count()===lessons.length?'Vuelve a cualquier lección para repasar.':
+  'Lección '+(next+1)+' · '+lessons[next][0];
  const resume=$('#study-resume')
  if(resume){
-  const next=nextLesson()
   resume.querySelector('strong').textContent=lessons[next][0]
   resume.querySelector('small').textContent=count()===lessons.length?'Curso completo':('Lección '+(next+1)+' · '+score(next)+' de 8 aciertos')
   resume.querySelector('button').textContent=startLabel()

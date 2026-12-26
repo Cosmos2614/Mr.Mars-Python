@@ -90,6 +90,9 @@ intro = re.search(r'<p class="scroll-scrub__body">.*?</p>', html)[0]
 standalone = re.sub(r'<p class="scroll-scrub__body">.*?</p>', lambda _: intro, standalone)
 actions = re.search(r'<div class="scroll-scrub__actions">.*?</div>', html, re.S)[0]
 standalone = re.sub(r'<div class="scroll-scrub__actions">.*?</div>', lambda _: actions, standalone)
+next_lesson = re.search(r'<p class="hero-next"[^>]*>.*?</p>', html)[0]
+standalone = re.sub(r'\n\s*<p class="hero-next"[^>]*>.*?</p>', '', standalone)
+standalone = standalone.replace(actions, actions + '\n' + next_lesson, 1)
 standalone = re.sub(r'<p class="hero-tutor">.*?</p>', '', standalone, flags=re.S)
 local_course = Path('curso.js').read_text().replace('lessons,from?idx:last);','lessons,from?idx:last,localPython);')
 worker = Path('practica-worker.js').read_text()
