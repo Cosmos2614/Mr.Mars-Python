@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src data:; connect-src https: http://127.0.0.1:8766; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conectar mi IA · Mr.Mars Python</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="mi-ia.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar"><a href="./" class="brand">Mr<span>.</span>Mars Python</a><a href="./">Volver al curso</a></div></header>
+<main class="wrap own-ai">
+ <h1>Conectar mi IA</h1>
+ <p>Pregunta a un modelo que tú eliges. Puedes seguir usando las fichas y la IA local del tutor desde la consola del curso.</p>
+ <form id="own-ai-form" autocomplete="off">
+  <div class="own-ai-card">
+   <h2>Conexión</h2>
+   <label for="ai-connection">Tipo de conexión</label>
+   <select id="ai-connection"><option value="local">Conector en mi ordenador</option><option value="remote">Servidor HTTPS propio</option></select>
+   <div id="local-fields">
+    <p>Compatible con Ollama, OpenAI, Claude y Cloudflare Workers AI.</p>
+    <details>
+     <summary>Cómo iniciar el conector</summary>
+     <ol>
+      <li><a href="Conectar-IA.py" download>Descarga Conectar-IA.py</a> y ejecútalo con <code>python3 Conectar-IA.py</code> (en Windows, <code>py Conectar-IA.py</code>).</li>
+      <li>Elige proveedor y modelo. Si usas Ollama, arráncalo y descarga el modelo allí. Para un proveedor en línea, introduce su clave en la terminal. Cloudflare también pide el ID de cuenta.</li>
+      <li>Pega aquí el código de sesión que muestra la terminal. Mantén el conector abierto mientras lo uses.</li>
+     </ol>
+    </details>
+    <label for="ai-session">Código de sesión del conector</label>
+    <input id="ai-session" type="password" maxlength="64" required aria-describedby="ai-session-help">
+    <small id="ai-session-help">Es un código temporal distinto de la clave del proveedor. Si el navegador bloquea el acceso local desde la web, abre el ZIP del curso con <code>Abrir-curso.py</code>.</small>
+   </div>
+   <div id="remote-fields" hidden>
+    <label for="ai-endpoint">URL HTTPS del servidor</label>
+    <input id="ai-endpoint" type="url" maxlength="500" placeholder="https://tu-servidor.example/tutor" aria-describedby="ai-endpoint-help">
+    <small id="ai-endpoint-help">Tu servidor debe aceptar <code>POST</code> con <code>{"question":"…"}</code>, devolver <code>{"answer":"…"}</code> y permitir por CORS el origen de esta página. Usa un servidor que controles, con sus propias protecciones y credenciales.</small>
+   </div>
+  </div>
+  <div class="own-ai-card">
+   <h2>Consulta de Python</h2>
+   <label for="own-question">Tu pregunta</label>
+   <textarea id="own-question" rows="5" maxlength="800" required placeholder="¿Por qué mi bucle necesita sangría?"></textarea>
+   <p class="own-ai-notes">La pregunta se envía al destino que elijas. Evita incluir datos personales o claves. Los proveedores en línea pueden cobrar por el uso de su API.</p>
+   <button class="launch" id="own-submit" type="submit">Preguntar a mi IA</button>
+   <p id="own-ai-status" role="status"></p>
+   <div id="own-answer" aria-label="Respuesta del modelo" hidden></div>
+  </div>
+ </form>
+</main>
+</body></html>
