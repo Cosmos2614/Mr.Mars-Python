@@ -96,12 +96,13 @@ next_lesson = re.search(r'<p class="hero-next"[^>]*>.*?</p>', html)[0]
 standalone = re.sub(r'\n\s*<p class="hero-next"[^>]*>.*?</p>', '', standalone)
 standalone = standalone.replace(actions, actions + '\n' + next_lesson, 1)
 standalone = re.sub(r'<p class="hero-tutor">.*?</p>', '', standalone, flags=re.S)
-local_course = Path('curso.js').read_text().replace('lessons,from?idx:last);','lessons,from?idx:last,localPython);')
+local_course = Path('curso.js').read_text().replace("lessons,from?idx:last,'',tutorProgress);","lessons,from?idx:last,localPython,tutorProgress);")
+progress_js = Path('course-progress.js').read_text(encoding='utf-8')
 worker = Path('practica-worker.js').read_text()
 standalone += (
     '<script id="worker-source" type="text/plain">'+worker+'</script>'
     '<script id="data" type="application/json">'+encode(course)+'</script>'
-    '<script>\n'+console+'\nconst localPython='+encode(native)+';\n'+local_course+'\n</script></body></html>'
+    '<script>\n'+progress_js+'\n'+console+'\nconst localPython='+encode(native)+';\n'+local_course+'\n</script></body></html>'
 )
 with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.writestr('MrMars.html',standalone)
@@ -115,6 +116,7 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     own_ai = Path('mi-ia.html').read_text(encoding='utf-8').replace('href="./"', 'href="MrMars.html"')
     out.writestr('mi-ia.html',own_ai)
     out.write('mi-ia.js')
+    out.write('course-progress.js')
     out.write('Conectar-IA.py')
     out.write('LICENSE-FAQ-PYTHON.txt')
     out.write('scripts/Abrir-curso.py','Abrir-curso.py')

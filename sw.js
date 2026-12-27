@@ -1,8 +1,8 @@
 // Change the version whenever the files in the offline course change.
 const prefix='mr-mars-python-course-'
-const version=prefix+'40'
+const version=prefix+'41'
 const root=self.registration.scope
-const assets=['index.html','faq.html','faq-en.html','mi-ia.html','mi-ia.js','Conectar-IA.py','LICENSE-FAQ-PYTHON.txt','estilos.css','curso.js','consola.js','app.js','app.webmanifest',
+const assets=['index.html','faq.html','faq-en.html','mi-ia.html','mi-ia.js','course-progress.js','Conectar-IA.py','LICENSE-FAQ-PYTHON.txt','estilos.css','curso.js','consola.js','app.js','app.webmanifest',
  'mars-192.png','mars-512.png','marte.png','practica-worker.js','pythonlearn.pdf','libro-texto.json',
  ...Array.from({length:38},(_,i)=>'lectura-'+String(i+1).padStart(2,'0')+'.json')]
 const paths=new Set(assets.map(name=>new URL(name,root).href))

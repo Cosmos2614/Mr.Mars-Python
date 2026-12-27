@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conectar mi IA · Mr.Mars Python</title>
 <link rel="stylesheet" href="estilos.css">
+<script src="course-progress.js" defer></script>
 <script src="mi-ia.js" defer></script>
 </head>
 <body>
@@ -41,6 +42,8 @@
    <h2>Consulta de Python</h2>
    <label for="own-question">Tu pregunta</label>
    <textarea id="own-question" rows="5" maxlength="800" required placeholder="¿Por qué mi bucle necesita sangría?"></textarea>
+   <label class="progress-option"><input id="share-progress" type="checkbox" aria-describedby="share-preview"> Incluir mi progreso en próximas consultas</label>
+   <p class="own-ai-notes" id="share-preview"></p>
    <p class="own-ai-notes">La pregunta se envía al destino que elijas. Evita incluir datos personales o claves. Los proveedores en línea pueden cobrar por el uso de su API.</p>
    <button class="launch" id="own-submit" type="submit">Preguntar a mi IA</button>
    <p id="own-ai-status" role="status"></p>

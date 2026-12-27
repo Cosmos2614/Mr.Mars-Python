@@ -19,8 +19,20 @@ async function check(){
  const ctx=vm.createContext({Worker,clearTimeout,setTimeout,navigator:{deviceMemory:8}})
  vm.runInContext(code,ctx)
  const fields={},el=s=>fields[s]??={}
- const reset=ctx.setupTutor({querySelector:el},lessons,()=>64)
+ vm.runInContext(fs.readFileSync('course-progress.js','utf8'),ctx)
+ const progress=ctx.courseProgressSummary(Array(8).fill(2147483648),2,lessons.map(lesson=>lesson[0]))
+ assert.match(progress,/8 de 256 preguntas correctas/)
+ assert.match(progress,/1 de 32 lecciones completas/)
+ assert.match(progress,/Para continuar: lección 3/)
+ assert.match(ctx.courseProgressSummary(Array(8).fill(4294967295),31),/Curso terminado/)
+ assert.equal(ctx.courseProgressSummary(Array(4).fill(0),-1),'')
+ const reset=ctx.setupTutor({querySelector:el},lessons,()=>64,undefined,false,()=>progress)
+ el('.qwen-progress').checked=true
  const q=el('#tutor-query'),out=el('.mentor-output')
+ q.value='¿Qué lección sigue?'
+ await el('.ai-send').onclick()
+ assert.equal(out.textContent,progress)
+ assert.equal(calls.length,0)
  q.value='¿Qué falla en este código?\nfor i in range(1, 4):\n    print(i)'
  await el('.ai-send').onclick()
  assert.match(out.textContent,/No veo fallos de sangría ni de dos puntos/)
@@ -43,6 +55,7 @@ async function check(){
  await new Promise(resolve=>setImmediate(resolve))
  assert.equal(out.textContent,'Respuesta 1')
  assert.equal(calls[0].at(-1).content,q.value)
+ assert.ok(calls[0][0].content.includes(progress))
  q.value='range'
  await el('.ai-send').onclick()
  assert.equal(out.textContent,'Respuesta 2')
@@ -51,11 +64,13 @@ async function check(){
  q.value='Revisa mi código'
  await el('.ai-send').onclick()
  assert.ok(calls[2].at(-1).content.includes(el('#draft').value))
- el('.ai-clear').onclick()
+ el('.qwen-progress').checked=false
+ el('.qwen-progress').onchange()
  q.value='¿Cómo se redondea una fracción?'
  await el('.ai-send').onclick()
  assert.equal(calls[3].length,2)
  assert.match(calls[3][0].content,/Solo ayudas con programación/)
+ assert.ok(!calls[3][0].content.includes(progress))
  q.value='¿Quién ganó el mundial?'
  await el('.ai-send').onclick()
  assert.equal(calls.length,4)

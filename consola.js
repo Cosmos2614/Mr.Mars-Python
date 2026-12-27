@@ -763,7 +763,7 @@ function programmingQuestion(question,hasContext=false){
 }
 
 const cloudEndpoint=''
-function setupTutor(root,lessons,current,download,fileOnly=false){
+function setupTutor(root,lessons,current,download,fileOnly=false,getProgress=()=> ''){
  const get=s=>root.querySelector(s),box=get('.mentor'),q=get('#tutor-query')
  const output=get('.mentor-output'), label=get('.mentor-label')
  let engine,history=[],revision=0,busy=false,closed=false
@@ -851,6 +851,11 @@ function setupTutor(root,lessons,current,download,fileOnly=false){
   aiAnswer.textContent='Puedes editar la pregunta y volver a intentarlo.'
   stop.hidden=true
  }
+ const useProgress=get('.qwen-progress')
+ useProgress.onchange=()=>{
+  history=[]
+  if(busy)stop.onclick()
+ }
  get('.ai-clear').onclick=()=>{clearChat();aiAnswer.textContent='Conversación borrada.'}
  release.onclick=async()=>{
   clearChat()
@@ -876,6 +881,12 @@ function setupTutor(root,lessons,current,download,fileOnly=false){
   const idx=current(),i=idx%lessons.length,drill=drills[idx]
   const ticket=revision
   const source=n=>'Curso · '+lessons[n][0]+(lessons[n][1]?' · Pág. '+lessons[n][1]:' · Contenido extra')
+  const questionText=question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^[¿¡]+|[?!.]+$/g,'').trim()
+  if(/^(?:mi progreso|(?:cual es|como va) mi progreso|que leccion sigue|por donde sigo|que estudio ahora|cuantas lecciones llevo|cuantos aciertos llevo)$/.test(questionText)){
+   label.textContent='Tu progreso en el curso'
+   renderTutorAnswer(aiAnswer,getProgress()||'Todavía no hay avance guardado. Puedes empezar por la lección 1, «'+lessons[0][0]+'».')
+   return
+  }
   if(drill&&/^(dame una |otra )?(pista|ayuda|reto)\W*$/i.test(question))return reply(question,drill[2],source(i))
   const draft=/\b(?:mi código|mi codigo|mi programa|mi borrador|editor)\b/i.test(question)?get('#draft').value.slice(0,600):''
   const fenced=question.match(/```(?:python|py)?[ \t]*\r?\n([\s\S]*?)```/i)?.[1]
@@ -908,8 +919,9 @@ function setupTutor(root,lessons,current,download,fileOnly=false){
   try{
    const aboutTask=/\b(reto|ejercicio|pista|lección)\b/i.test(question)
    const context=drill&&aboutTask?'Reto: '+drill[1]+' Pista: '+drill[2]+'\n':''
+   const progress=useProgress.checked?getProgress():''
    const messages=[
-    {role:'system',content:programmingPrompt},
+    {role:'system',content:programmingPrompt+(progress?'\nAvance del curso: '+progress+' Puedes usarlo para ajustar la dificultad de tus ejemplos.':'')},
     ...history.slice(-2),
     {role:'user',content:context+(draft?'Código del editor:\n'+draft+'\n':'')+question}
    ]
@@ -995,7 +1007,7 @@ function setupTutor(root,lessons,current,download,fileOnly=false){
 }
 
 
-function mountPractice(root, lessons, initial, localFile = "") {
+function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=>'') {
   const local = Boolean(localFile)
   const fileOnly = location.protocol==='file:'
   const find = sel => root.querySelector(sel)
@@ -1030,6 +1042,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
         <details class="model experimental"><summary>IA experimental</summary>
          <p class="experimental-note">Usa la IA para explorar ideas o pedir otra explicación. Puede sugerir código incorrecto: pruébalo con un ejemplo pequeño. Si tu programa falla, ejecuta primero el código y pega el error exacto en tu pregunta.</p>
          ${local?'<p>La primera descarga requiere internet. Si el navegador conserva el modelo, puedes activarlo después sin conexión desde este mismo lanzador.</p>':''}
+         <label class="progress-option"><input class="qwen-progress" type="checkbox" checked> Usar mi progreso para orientar a Qwen (en este navegador)</label>
          <label for="ai-variant">Modelo para descargar desde Hugging Face</label>
          <select class="ai-variant" id="ai-variant">
           <option value="q4_k_m" selected>Q4_K_M · 491 MB · Recomendado</option>
@@ -1263,7 +1276,7 @@ function mountPractice(root, lessons, initial, localFile = "") {
 
   let level=0
   const selected=()=>level===2?drills.length:Number(select.value)+level*lessons.length
-  const resetTutor=setupTutor(root,lessons,selected,download,fileOnly)
+  const resetTutor=setupTutor(root,lessons,selected,download,fileOnly,getProgress)
   find('.model-load').onclick=()=>find('.model-file').click()
   find('.guided').onclick=()=>{if(level!==0){level=0;loadExercise()}}
   find('.extra').onclick=()=>{if(level!==1){level=1;loadExercise()}}

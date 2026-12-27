@@ -9,7 +9,21 @@ const questionField=byId('own-question')
 const submit=byId('own-submit')
 const status=byId('own-ai-status')
 const answer=byId('own-answer')
+const shareProgress=byId('share-progress')
 const localUrl='http://127.0.0.1:8766/tutor'
+
+function refreshProgressPreview(){
+ const summary=readCourseProgressSummary()
+ shareProgress.disabled=!summary
+ if(!summary)shareProgress.checked=false
+ byId('share-preview').textContent=summary?'Resumen que puedes compartir: '+summary:
+  'Aún no hay progreso guardado en este navegador.'
+ return summary
+}
+refreshProgressPreview()
+window.addEventListener('storage',event=>{
+ if(event.key===courseProgressKey||event.key===null)refreshProgressPreview()
+})
 
 function showConnection(){
  const local=connection.value==='local'
@@ -46,6 +60,12 @@ form.addEventListener('submit',async event=>{
   endpoint.focus()
   return
  }
+ const summary=refreshProgressPreview()
+ const message=shareProgress.checked&&summary?question+'\n\nMi progreso en Mr.Mars Python: '+summary:question
+ if(message.length>800){
+  status.textContent='Acorta la pregunta o desmarca el progreso para enviar hasta 800 caracteres.'
+  return
+ }
  const headers={'Content-Type':'application/json'}
  if(local){
   const code=session.value.trim()
@@ -63,7 +83,7 @@ form.addEventListener('submit',async event=>{
  submit.disabled=connection.disabled=true
  try{
   const response=await fetch(url,{
-   method:'POST',headers,body:JSON.stringify({question}),signal:controller.signal,
+   method:'POST',headers,body:JSON.stringify({question:message}),signal:controller.signal,
    credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
   })
   const data=await response.json().catch(()=>null)

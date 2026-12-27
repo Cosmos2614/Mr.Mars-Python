@@ -2,7 +2,7 @@
 const $=selector=>document.querySelector(selector);
 const {lessons,modules,bank,pages,icons,pdf,highlights,bookPages,extensions,bookText}=JSON.parse($('#data').textContent);
 const [appendixPage,chapters]=JSON.parse($('#book-index').textContent);
-const dlg=$('#win'),key='mr-mars-1';
+const dlg=$('#win'),key=courseProgressKey;
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pad=n=>String(n).padStart(2,'0');
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
@@ -151,10 +151,12 @@ function show(type,title,html){
  document.body.style.overflow='hidden';dlg.scrollTop=0;$('.close').focus({preventScroll:true})
 }
 let fromExercise=false,stopConsole;
+const lessonTitles=lessons.map(([title])=>title)
+const tutorProgress=()=>courseProgressSummary(marks,last,lessonTitles)
 function openShell(from){
  fromExercise=from;
  show('lab','Consola de Python 3','<div id="lab-root"></div>');
- stopConsole=mountPractice($('#lab-root'),lessons,from?idx:last);
+ stopConsole=mountPractice($('#lab-root'),lessons,from?idx:last,'',tutorProgress);
 }
 function closeView(){
  if(view==='lab'){stopConsole?.();stopConsole=null}
