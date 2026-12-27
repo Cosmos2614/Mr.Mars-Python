@@ -4,6 +4,9 @@ import fs from 'node:fs'
 import worker from '../cloudflare/tutor.mjs'
 const origin='https://cosmos2614.github.io',url='https://mr-mars-tutor.example.workers.dev/tutor'
 const requests=[]
+const landing=await worker.fetch(new Request(new URL('/',url)),{})
+assert.equal(landing.status,404)
+assert.match(landing.headers.get('content-type'),/application\/json/)
 let allowed=true
 const env={
  LIMIT:{limit:async()=>({success:allowed})},
