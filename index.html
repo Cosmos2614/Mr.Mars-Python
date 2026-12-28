@@ -64,7 +64,7 @@
  </section>
  <div class="meter"><progress aria-label="Progreso del curso" max="256" value="0"></progress><span></span><small id="checkpoint"></small></div>
  <details class="course-map"><summary>Mapa del curso</summary><ol id="course-planets" aria-label="Ruta de planetas"></ol></details>
- <div class="course-shortcuts"><button data-act="backup">Guardar o recuperar progreso</button><a href="#avisar">Ayuda</a></div>
+ <div class="course-shortcuts"><button data-act="backup">Guardar o recuperar progreso</button></div>
  <details id="chapter-route" class="chapter-route">
   <summary>Ruta por capítulos del libro</summary>
   <p>Sigue el orden de <em>Python para todos</em>. Abre un subtema en el lector o practica con una pregunta vinculada al capítulo. La ruta por dificultad está debajo y comparte el progreso.</p>
@@ -73,14 +73,12 @@
  </details>
  <div class="filters"><label><input id="query" type="search" aria-label="Buscar lecciones" placeholder="Buscar"></label><button data-act="pending" aria-pressed="false">Solo lecciones por completar</button></div>
  <div id="modules"></div>
- </div><aside class="course-resources" aria-label="Recursos del curso">
-  <section id="libro-del-curso" class="course-book" aria-label="Libro del curso">
-   <div><h3>Python para todos</h3><p>Explorando la información con Python 3 · Charles R. Severance</p></div>
-   <div class="course-book-actions"><a href="pythonlearn.pdf" target="_blank" rel="noopener">Abrir PDF original</a><button type="button" data-act="book">Leer en el curso</button></div>
-  </section>
-  <a class="faq-card" href="faq.html"><span><strong>Preguntas frecuentes</strong><small>Español / English</small></span><span aria-hidden="true">›</span></a>
-  <a class="faq-card" href="#avisar"><span><strong>¿Necesitas ayuda?</strong><small>Tutor, FAQ y avisos</small></span><span aria-hidden="true">›</span></a>
- </aside></div>
+ </div></div>
+ <nav class="course-resources" aria-label="Recursos del curso">
+  <button id="libro-del-curso" class="resource-access" type="button" data-act="book"><span aria-hidden="true">📖</span>Libro</button>
+  <a class="resource-access" href="faq.html"><span aria-hidden="true">❔</span>FAQ</a>
+  <a class="resource-access" href="#avisar"><span aria-hidden="true">💬</span>Ayuda</a>
+ </nav>
  <div class="missions" id="practicar">
  <section class="mission">
   <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4"/><path d="m6 8 4 4-4 4m7 0h5"/></svg>Laboratorio de Python 3</h3>
@@ -94,9 +92,9 @@
  </section>
 </div>
 <section class="project-list" aria-labelledby="projects-title"><h3 id="projects-title">Proyectos para practicar</h3><div>
-<button data-act="project" data-i="2">Calculadora <small>Tras números y operaciones</small></button>
-<button data-act="project" data-i="5">Lista de tareas <small>Tras diccionarios</small></button>
-<button data-act="project" data-i="7">Adivina el número <small>Tras bucles · prueba 3, 9 y 7</small></button>
+<button data-act="project" data-i="2"><span class="project-drawing" aria-hidden="true">🧮</span><strong>Calculadora</strong> <small>Tras números y operaciones</small></button>
+<button data-act="project" data-i="5"><span class="project-drawing" aria-hidden="true">📋</span><strong>Lista de tareas</strong> <small>Tras diccionarios</small></button>
+<button data-act="project" data-i="7"><span class="project-drawing" aria-hidden="true">🎲</span><strong>Adivina el número</strong> <small>Tras bucles · prueba 3, 9 y 7</small></button>
 </div></section>
 <section class="final-mission" aria-labelledby="final-title">
  <h3 id="final-title">Proyecto final · Informe de telemetría</h3>

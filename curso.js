@@ -122,7 +122,7 @@ function renderCourseMap(){
  const next=count()===lessons.length?-1:nextLesson()
  map.innerHTML=lessons.map(([title],i)=>{
   const progress=score(i)
-  return '<li><button data-act="lesson" data-i="'+i+'" '+(i===next?'aria-current="step"':'')+
+  return '<li class="route-tone-'+Math.floor(i/4)+'"><button data-act="lesson" data-i="'+i+'" '+(i===next?'aria-current="step"':'')+
    ' aria-label="'+esc(title)+', '+progress+' de 8 aciertos"><span class="planet" aria-hidden="true">'+
    (progress===8?'✓':i+1)+'</span><span>'+esc(title)+'</span></button></li>'
  }).join('')
@@ -157,11 +157,21 @@ function home(){
   if(!ids.length)return;
   n+=ids.length;
   const open=expanded.has(m);
-  html+='<article class="module"><h3><button data-act="module" data-i="'+m+'" aria-expanded="'+open+'"><img alt="" src="'+icons[m]+'"><span>'+pad(m+1)+'. '+esc(name)+'<em class="difficulty tier-'+tier(m)+'">'+difficulty(m)+'</em></span><small>'+perModule(m)+' / 4</small>'+(open?'⌃':'⌄')+'</button></h3>';
+  const completed=perModule(m)
+  const current=count()!==lessons.length&&Math.floor(next/4)===m
+  html+='<article class="module route-tone-'+m+(current?' module-current':'')+'"><h3>'+
+   '<button data-act="module" data-i="'+m+'" aria-expanded="'+open+'">'+
+   '<span class="module-planet" aria-hidden="true"><img alt="" src="'+icons[m]+'">'+(completed===4?'<b>✓</b>':'')+'</span>'+
+   '<span>'+pad(m+1)+'. '+esc(name)+(current?' <small class="route-current">En curso</small>':'')+
+   '<em class="difficulty tier-'+tier(m)+'">'+difficulty(m)+'</em></span>'+
+   '<small>'+completed+' / 4</small>'+(open?'⌃':'⌄')+'</button></h3>'+
+   '<progress class="animated-meter module-meter" aria-label="Lecciones completadas en '+esc(name)+'" max="4" value="'+completed+
+   '"></progress>';
   html+='<div class="module-fold" '+(open?'':'inert')+'><div><ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessons[i][0])+'<small class="row-info">'+score(i)+'/8 <span>· '+readingLabel(lessons[i][1])+'</span></small>›</button></li>').join('')+'</ol></div></div>';
   html+='</article>'
  });
  $('#modules').innerHTML=((selectedTier!==-1||pending||q)?'<div class="results" role="status">'+(n===0?'Sin coincidencias':n===1?'1 lección':n+' lecciones')+'<button data-act="clear">Quitar filtros</button></div>':'')+html
+ $('#modules').querySelectorAll('progress').forEach(bar=>fillProgress(bar,bar.value))
 }
 function filter(){expanded=new Set(selectedTier!==-1||pending||normalize($('#query').value)?modules.map((_,i)=>i):[0]);home()}
 $('#query').oninput=filter;

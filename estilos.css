@@ -808,3 +808,62 @@ button:not(:disabled):active,.scroll-scrub__actions .read:active{scale:.98}
 @media(prefers-reduced-motion:reduce){
  .answer-panel,.meter-hit,.answer-streak span::before,.completion-stars i,#course-planets [aria-current] .planet{animation:none}
 }
+
+/* Each chapter of the route has its own planet color. */
+.route-tone-0{--route-color:#fa7f84}
+.route-tone-1{--route-color:#ffab68}
+.route-tone-2{--route-color:#64ddcf}
+.route-tone-3{--route-color:#c3a0ff}
+.route-tone-4{--route-color:#f59ba9}
+.route-tone-5{--route-color:#ffd07a}
+.route-tone-6{--route-color:#8ad6f4}
+.route-tone-7{--route-color:#e4a5ff}
+.course-layout{grid-template-columns:minmax(0,1fr)}
+#modules{--route-lane:104px}
+.course-track .module{position:relative;margin-left:var(--route-lane);border-color:color-mix(in srgb,var(--route-color) 45%,var(--edge));background:#121928;overflow:visible}
+.course-track .module:not(:last-child)::before{
+ content:'';position:absolute;top:37px;bottom:-48px;left:calc(-1 * var(--route-lane) + 32px);width:32px;
+ background:linear-gradient(to bottom right,transparent 47%,#53647f 48% 52%,transparent 53%);pointer-events:none
+}
+.course-track .module:nth-of-type(even)::before{background:linear-gradient(to bottom left,transparent 47%,#53647f 48% 52%,transparent 53%)}
+.course-track .module h3 button{min-height:74px;border-radius:12px 12px 0 0}
+.course-track .module h3>[aria-expanded=true]{background:color-mix(in srgb,var(--route-color) 13%,#121928)}
+.module-planet{
+ position:absolute;top:13px;left:calc(-1 * var(--route-lane) + 4px);display:grid;place-items:center;
+ width:56px;height:56px;border:2px solid var(--route-color);border-radius:50%;
+ background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--route-color) 42%,#0d1323),#11192a 75%);
+}
+.module:nth-of-type(even) .module-planet{left:calc(-1 * var(--route-lane) + 36px)}
+.course-track .module h3 .module-planet img{width:48px;height:48px;background:transparent;object-fit:contain}
+.module-planet b{position:absolute;right:-4px;bottom:-3px;background:#163b34;color:#aff0dc;border-radius:50%;font-size:14px;padding:2px 6px}
+.module-current .module-planet{scale:1.13;box-shadow:0 0 18px color-mix(in srgb,var(--route-color) 58%,transparent)}
+.route-current{color:var(--route-color);font-size:.68em;white-space:nowrap}
+.course-track .module-meter{display:block;width:calc(100% - 24px);margin:0 12px 10px;height:5px;background-image:linear-gradient(var(--route-color),var(--route-color))}
+#course-planets li{padding-top:8px}
+#course-planets li:nth-child(even){padding-top:30px}
+#course-planets li:not(:last-child)::after{top:42px;transform:rotate(19deg)}
+#course-planets li:nth-child(even)::after{transform:rotate(-19deg)}
+#course-planets .planet{background:radial-gradient(circle at 30% 25%,var(--route-color),#28223e 80%);border:1px solid var(--route-color)}
+#course-planets [aria-current] .planet{scale:1.12;box-shadow:0 0 11px var(--route-color)}
+.course-resources{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.resource-access{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:#121928;border:1px solid var(--edge);border-radius:10px;color:var(--ink);font:inherit;text-decoration:none}
+.resource-access:hover{border-color:#9cacca}
+.mission h3 svg{width:34px;height:34px;flex:none}
+.project-list{
+ position:relative;overflow:hidden;padding:clamp(16px,4vw,36px);border:1px solid #55394f;border-radius:20px;
+ background:radial-gradient(circle at 9% 15%,#f0d7dc 1px,transparent 2px),
+ radial-gradient(circle at 72% 20%,#f0d7dc 1px,transparent 2px),
+ radial-gradient(circle at 89% 31%,#f0d7dc 1px,transparent 2px),
+ radial-gradient(ellipse at 70% 150%,#a74849 0%,#733747 35%,transparent 68%),linear-gradient(145deg,#111a31,#251b35);
+}
+.project-list>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.project-list button{display:grid;align-content:start;gap:6px;min-height:128px;background:#151e30ee}
+.project-drawing{font-size:34px;line-height:1.2}
+@media(max-width:600px){
+ #modules{--route-lane:78px}
+ .course-track .module:not(:last-child)::before{left:calc(-1 * var(--route-lane) + 26px);width:22px}
+ .module-planet{width:46px;height:46px;left:calc(-1 * var(--route-lane) + 3px);top:15px}
+ .module:nth-of-type(even) .module-planet{left:calc(-1 * var(--route-lane) + 25px)}
+ .course-track .module h3 .module-planet img{width:40px;height:40px}
+ .project-list>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
