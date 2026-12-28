@@ -1,6 +1,6 @@
 // Change the version whenever the files in the offline course change.
 const prefix='mr-mars-python-course-'
-const version=prefix+'46'
+const version=prefix+'47'
 const root=self.registration.scope
 const assets=['index.html','faq.html','faq-en.html','course-progress.js','LICENSE-FAQ-PYTHON.txt','estilos.css','curso.js','explicaciones.js','consola.js','app.js','app.webmanifest',
  'mars-192.png','mars-512.png','marte.png','practica-worker.js','pythonlearn.pdf','libro-texto.json',

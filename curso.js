@@ -117,7 +117,24 @@ function fillProgress(bar,value){
  bar.value=value
  bar.style.setProperty('--filled',100*value/bar.max+'%')
 }
+function renderCourseMap(){
+ const map=$('#course-planets')
+ const next=count()===lessons.length?-1:nextLesson()
+ map.innerHTML=lessons.map(([title],i)=>{
+  const progress=score(i)
+  return '<li><button data-act="lesson" data-i="'+i+'" '+(i===next?'aria-current="step"':'')+
+   ' aria-label="'+esc(title)+', '+progress+' de 8 aciertos"><span class="planet" aria-hidden="true">'+
+   (progress===8?'✓':i+1)+'</span><span>'+esc(title)+'</span></button></li>'
+ }).join('')
+}
+$('.course-map').addEventListener('toggle',event=>{
+ if(!event.target.open)return
+ const track=$('#course-planets')
+ const next=track.querySelector('[aria-current]')
+ if(next)track.scrollLeft=next.getBoundingClientRect().left-track.getBoundingClientRect().left+track.scrollLeft
+})
 function home(){
+ renderCourseMap()
  picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.i)===selectedTier)))
  updateReview();
  $('.launch').textContent=startLabel()+' →';
@@ -276,7 +293,10 @@ function updateBookZoom(){
  button.textContent=larger?'A−':'A+'
  button.setAttribute('aria-label',(larger?'Reducir ':'Ampliar ')+(textMode?'el texto':'la página'))
 }
+let answerStreak=0,streakLesson=-1
+const streakQuestions=new Set()
 function lesson(i,question){
+ if(streakLesson!==i){answerStreak=0;streakQuestions.clear();streakLesson=i}
  idx=i;last=i;save();review=score(i)===8;expanded.add(Math.floor(i/4));task(question??(review?0:bank[i].findIndex((_,j)=>!has(i,j))))
 }
 function task(j){
@@ -323,22 +343,36 @@ function study(){
  }
 }
 const upcoming=()=>review?(step===7?-1:step+1):[1,2,3,4,5,6,7].map(k=>(step+k)%8).find(j=>!has(idx,j))??-1;
-function renderQuiz(){
+function lessonFeedback(correct){
+ if(!correct)answerStreak=0
+ if(!correct||streakQuestions.has(step))return false
+ streakQuestions.add(step)
+ return ++answerStreak===3
+}
+function renderQuiz(submitted=false,streakReached=false){
  const [p,name,q,choices,k,why,hint]=bank[idx][step],ok=answer===k;
- fillProgress($('.lesson-meter'),score(idx))
+ const meter=$('.lesson-meter')
+ meter.classList.remove('meter-hit')
+ fillProgress(meter,score(idx))
+ if(submitted&&ok){
+  meter.getBoundingClientRect()
+  meter.classList.add('meter-hit')
+ }
  $('.dialog-top span').textContent='Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos';
  $('.topic-list').innerHTML=bank[idx].map(([n,t],j)=>'<button class="topic" data-act="task" data-i="'+j+'" '+(step===j?'aria-current="step"':'')+'><span class="'+(has(idx,j)?'earned':'')+'">'+(has(idx,j)?'✓':j+1)+'</span><span>'+esc(t)+'</span><small>'+readingLabel(n)+'</small></button>').join('');
  const written=writtenQuestion(idx,step)
  $('.options').innerHTML=written?writtenForm($('#written-value')?.value,ok):choices.map((opt,j)=>'<button data-act="answer" data-i="'+j+'" class="'+(j===answer?ok?'yes':'no':'')+'" '+(ok?'disabled':'')+'><b>'+'ABC'[j]+'</b><span>'+esc(opt)+'</span></button>').join('');
- $('.explain').innerHTML=answer<0?'':ok?'<p class="feedback"><span class="answer-check" aria-hidden="true">✓</span> <strong>¡Correcto! </strong>'+esc(why)+'</p><button class="forward" data-act="forward">'+(upcoming()>=0?'Siguiente pregunta':first()<0&&(!review||idx===lessons.length-1)?'Ver resultado':'Siguiente lección')+' →</button>':'<p class="feedback">Revisa «'+esc(name)+'»'+(p?' en la página '+p:' en la explicación')+' y vuelve a intentarlo. Podrás practicarla en «Repasar fallos».</p>';
+ const feedback=$('.explain')
+ feedback.className='explain'+(answer<0?'':ok?' answer-panel answer-success':' answer-panel answer-error')
+ feedback.innerHTML=answer<0?'':ok
+  ?'<p class="feedback"><span class="answer-check" aria-hidden="true">✓</span> <strong>¡Correcto! </strong>'+esc(why)+'</p>'+
+   (streakReached?'<p class="answer-streak"><span aria-hidden="true">🚀</span> ¡3 seguidas!</p>':'')+
+   '<button class="forward" data-act="forward">Continuar</button>'
+  :'<p class="feedback"><strong>Revisa tu respuesta.</strong> '+esc(why)+'</p>'+(hint&&hint!==why?'<p>'+esc(hint)+'</p>':'')+
+   '<button class="forward" data-act="retry">Continuar</button>';
  if(answer>=0){
   if(!ok){
-   const feedback=$('.explain')
-   feedback.classList.add('try-again','answer-shake')
-   if(hint){
-    const text=feedback.querySelector('.feedback')
-    text.textContent='Pista. '+hint
-   }
+   feedback.classList.add('try-again')
    if(written){
     $('#written-value').setAttribute('aria-invalid','true')
     const example=document.createElement('details')
@@ -367,7 +401,7 @@ function renderQuiz(){
    help.textContent='Abrir tutor de la lección'
    feedback.append(help)
   }else $('.explain').classList.remove('try-again')
-  const target=ok?$('.forward'):written?$('#written-value'):$('.options .no')
+  const target=$('.explain .forward')
   target?.focus({preventScroll:true})
   $('.explain').scrollIntoView({block:'nearest',behavior:'instant'})
  }else $('.explain').classList.remove('try-again')
@@ -409,7 +443,8 @@ function remember(id,ok,exam=false){
   const badge=document.createElement('p')
   badge.className='lesson-complete'
   badge.setAttribute('role','status')
-  badge.innerHTML='<span aria-hidden="true">🚀</span> Lección completada'
+  badge.innerHTML='<span class="completion-rocket" aria-hidden="true">🚀</span> Lección completada · '+score(i)+' de 8 aciertos'+
+   '<span class="completion-stars" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></span>'
   feedback.prepend(badge)
  })
 }
@@ -444,7 +479,7 @@ dlg.addEventListener('submit',event=>{
  if(!entry)return
  const right=card(id)[4],ok=sameWritten(input,entry)
  remember(id,ok,!inLesson)
- if(inLesson){answer=ok?right:3;renderQuiz()}
+ if(inLesson){answer=ok?right:3;renderQuiz(true,lessonFeedback(ok))}
  else{replies[turn]=ok?right:-1;showCard()}
 })
 function endRound(){
@@ -547,7 +582,18 @@ document.addEventListener('click',async e=>{
   break;
  case 'format':textMode=!textMode;go(page);break;
  case 'pdf':$('#pdf').click();break;
- case 'answer':answer=i;remember(idx*8+step,i===bank[idx][step][4]);renderQuiz();break;
+ case 'answer':{
+  answer=i
+  const ok=i===bank[idx][step][4]
+  remember(idx*8+step,ok)
+  renderQuiz(true,lessonFeedback(ok))
+  break
+ }
+ case 'retry':
+  answer=-1
+  renderQuiz()
+  ;($('.written-answer input')||$('.options button'))?.focus()
+  break;
  case 'forward':if(upcoming()>=0)task(upcoming());else if(idx<lessons.length-1&&(score(idx+1)<8||review))lesson(idx+1);else if(first()>=0)lesson(first());else progress();break;
  case 'progress':progress();break;
  case 'backup':progress();$('[data-act="export"]').focus();break;

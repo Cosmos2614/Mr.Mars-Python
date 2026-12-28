@@ -775,3 +775,36 @@ button:not(:disabled):active,.scroll-scrub__actions .read:active{scale:.98}
  .meter progress,.animated-meter,.module-fold,.bar .links,.bar .links.shown{transition:none}
  button:not(:disabled):active,.scroll-scrub__actions .read:active{scale:none}
 }
+
+.answer-panel{position:relative;margin-top:12px;padding:14px;border:1px solid var(--feedback-edge);border-radius:12px;background:var(--feedback-bg);animation:answer-slide .22s ease-out both}
+.answer-success{--feedback-edge:#4d9d7e;--feedback-bg:#15362e}
+.answer-error{--feedback-edge:#a25762;--feedback-bg:#401f2a}
+.answer-panel .feedback{margin-top:0}
+.answer-panel .forward{margin-top:10px}
+@keyframes answer-slide{from{transform:translateY(12px);opacity:0}}
+.meter-hit{animation:meter-hit .35s ease-out}
+@keyframes meter-hit{40%{transform:scaleY(1.34);box-shadow:0 0 12px #aff0dcaa}}
+.answer-streak{color:#ffe8a0;font-weight:700}
+.answer-streak span{display:inline-block;position:relative;isolation:isolate;margin-right:8px}
+.answer-streak span::before{content:'';position:absolute;z-index:-1;right:60%;top:70%;height:4px;width:20px;border-radius:20px;background:linear-gradient(90deg,transparent,#ffc65e);transform:rotate(-40deg);transform-origin:right;animation:trail-grow .45s ease-out both}
+@keyframes trail-grow{from{scale:0 1}}
+.lesson-complete{position:relative;overflow:hidden;padding:7px 0}
+.completion-stars{position:absolute;inset:0;pointer-events:none;color:#ffe8a0}
+.completion-stars i{position:absolute;top:-16px;left:var(--star-x,12%);font-style:normal;animation:star-fall .9s var(--star-delay,0s) ease-in both}
+.completion-stars i:nth-child(2){--star-x:28%;--star-delay:.08s}
+.completion-stars i:nth-child(3){--star-x:48%;--star-delay:.14s}
+.completion-stars i:nth-child(4){--star-x:69%;--star-delay:.04s}
+.completion-stars i:nth-child(5){--star-x:88%;--star-delay:.18s}
+@keyframes star-fall{0%,100%{opacity:0}25%{opacity:1}100%{transform:translate(8px,55px)}}
+.course-map{margin:12px 0;padding:12px;border:1px solid var(--edge);border-radius:12px}
+.course-map summary{cursor:pointer;font-weight:700}
+#course-planets{display:flex;list-style:none;padding:12px 4px 6px;margin:0;overflow-x:auto;scroll-snap-type:x proximity}
+#course-planets li{position:relative;flex:0 0 110px;text-align:center;scroll-snap-align:start}
+#course-planets li:not(:last-child)::after{content:'';position:absolute;top:23px;left:calc(50% + 24px);width:62px;border-top:2px dashed #566887;pointer-events:none}
+#course-planets button{display:grid;justify-items:center;gap:6px;width:100%;padding:4px;border:0;background:transparent;color:inherit;font:inherit;font-size:13px}
+.planet{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#995c70,#3b2b50);color:white;font-weight:700}
+#course-planets [aria-current] .planet{background:radial-gradient(circle at 30% 25%,#ed976d,#914555);animation:planet-pulse 2.8s ease-in-out infinite}
+@keyframes planet-pulse{50%{box-shadow:0 0 0 5px #ed976d44}}
+@media(prefers-reduced-motion:reduce){
+ .answer-panel,.meter-hit,.answer-streak span::before,.completion-stars i,#course-planets [aria-current] .planet{animation:none}
+}
