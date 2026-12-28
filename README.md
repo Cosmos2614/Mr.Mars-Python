@@ -60,3 +60,7 @@ La aplicación web progresiva incluye las lecciones, el lector del libro, el PDF
 La prueba tests/app.cjs usa Playwright y Chromium en perfiles temporales. Configura MARS_URL con la dirección de la aplicación acabada en barra y ejecuta `node tests/app.cjs`.
 
 Las lecciones, los textos y los ejercicios originales de Mr.Mars se publican bajo CC BY-NC-ND 4.0. El libro Python para todos, de Charles R. Severance, conserva su licencia CC BY-NC-SA 3.0.
+
+### Paquete para Arch Linux
+
+El selector «Estudia sin conexión» ofrece un paquete para Arch Linux. Instálalo con `sudo pacman -U ./mr-mars-python-1.0.0-1-any.pkg.tar.zst`. Requiere Python, xdg-utils y un navegador. Para reconstruirlo desde el paquete Debian del repositorio, ejecuta `sh scripts/arch.sh` (requiere dpkg-deb, tar y zstd).
