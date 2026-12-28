@@ -113,6 +113,10 @@ function renderChapterRoute(){
  }).join('')+'<details class="book-chapter"><summary>Contenido extra del curso</summary><ul class="chapter-exercises">'+
  extensions.map(i=>'<li><button data-act="lesson" data-i="'+i+'">'+esc(lessons[i][0])+'</button></li>').join('')+'</ul></details>'
 }
+function fillProgress(bar,value){
+ bar.value=value
+ bar.style.setProperty('--filled',100*value/bar.max+'%')
+}
 function home(){
  picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.i)===selectedTier)))
  updateReview();
@@ -127,7 +131,7 @@ function home(){
   resume.querySelector('small').textContent=count()===lessons.length?'Curso completo':('Lección '+(next+1)+' · '+score(next)+' de 8 aciertos')
   resume.querySelector('button').textContent=startLabel()
  }
- $('progress').value=solved();$('.meter span').textContent=Math.round(100*solved()/256)+'% completado';
+ fillProgress($('.meter progress'),solved());$('.meter span').textContent=Math.round(100*solved()/256)+'% completado';
  const q=normalize($('#query').value);let html='',n=0;
  $('[data-act="pending"]').setAttribute('aria-pressed',String(pending));
  modules.forEach((name,m)=>{
@@ -137,7 +141,7 @@ function home(){
   n+=ids.length;
   const open=expanded.has(m);
   html+='<article class="module"><h3><button data-act="module" data-i="'+m+'" aria-expanded="'+open+'"><img alt="" src="'+icons[m]+'"><span>'+pad(m+1)+'. '+esc(name)+'<em class="difficulty tier-'+tier(m)+'">'+difficulty(m)+'</em></span><small>'+perModule(m)+' / 4</small>'+(open?'⌃':'⌄')+'</button></h3>';
-  if(open)html+='<ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessons[i][0])+'<small class="row-info">'+score(i)+'/8 <span>· '+readingLabel(lessons[i][1])+'</span></small>›</button></li>').join('')+'</ol>';
+  html+='<div class="module-fold" '+(open?'':'inert')+'><div><ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessons[i][0])+'<small class="row-info">'+score(i)+'/8 <span>· '+readingLabel(lessons[i][1])+'</span></small>›</button></li>').join('')+'</ol></div></div>';
   html+='</article>'
  });
  $('#modules').innerHTML=((selectedTier!==-1||pending||q)?'<div class="results" role="status">'+(n===0?'Sin coincidencias':n===1?'1 lección':n+' lecciones')+'<button data-act="clear">Quitar filtros</button></div>':'')+html
@@ -299,14 +303,15 @@ function study(){
 
  const reading=bank[idx][step][0];
  const bookPanel=reading?'<section class="book-side" aria-label="Lectura del libro"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Abrir lector ampliado</button></section>':'';
- show('classroom','Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos','<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+explanation+(!reading?'<p class="extension-note">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong>Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
+ show('classroom','Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos','<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+explanation+(!reading?'<p class="extension-note">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong>Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
  if(step===3&&drills.some(d=>d[0]===idx)){
   const labButton=document.createElement('button');labButton.className='try-shell';labButton.dataset.act='challenge';labButton.textContent='Practicar en la consola';
   $('.snippet').after(labButton);
  }
  const written=writtenQuestion(idx,step)
  if(written?.[1])$('.question-title').textContent=written[1]
- if(reading)pagePanel(leaf);renderQuiz()
+ if(reading)pagePanel(leaf)
+ const bar=$('.lesson-meter');bar.classList.add('meter-initial');renderQuiz();bar.getBoundingClientRect();bar.classList.remove('meter-initial')
  const extraSection={20:'#profundizar-sql',30:'#profundizar-busqueda'}[idx]
  if(extraSection){
   const link=document.createElement('a')
@@ -320,15 +325,16 @@ function study(){
 const upcoming=()=>review?(step===7?-1:step+1):[1,2,3,4,5,6,7].map(k=>(step+k)%8).find(j=>!has(idx,j))??-1;
 function renderQuiz(){
  const [p,name,q,choices,k,why,hint]=bank[idx][step],ok=answer===k;
+ fillProgress($('.lesson-meter'),score(idx))
  $('.dialog-top span').textContent='Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos';
  $('.topic-list').innerHTML=bank[idx].map(([n,t],j)=>'<button class="topic" data-act="task" data-i="'+j+'" '+(step===j?'aria-current="step"':'')+'><span class="'+(has(idx,j)?'earned':'')+'">'+(has(idx,j)?'✓':j+1)+'</span><span>'+esc(t)+'</span><small>'+readingLabel(n)+'</small></button>').join('');
  const written=writtenQuestion(idx,step)
  $('.options').innerHTML=written?writtenForm($('#written-value')?.value,ok):choices.map((opt,j)=>'<button data-act="answer" data-i="'+j+'" class="'+(j===answer?ok?'yes':'no':'')+'" '+(ok?'disabled':'')+'><b>'+'ABC'[j]+'</b><span>'+esc(opt)+'</span></button>').join('');
- $('.explain').innerHTML=answer<0?'':ok?'<p class="feedback"><strong>¡Correcto! </strong>'+esc(why)+'</p><button class="forward" data-act="forward">'+(upcoming()>=0?'Siguiente pregunta':first()<0&&(!review||idx===lessons.length-1)?'Ver resultado':'Siguiente lección')+' →</button>':'<p class="feedback">Revisa «'+esc(name)+'»'+(p?' en la página '+p:' en la explicación')+' y vuelve a intentarlo. Podrás practicarla en «Repasar fallos».</p>';
+ $('.explain').innerHTML=answer<0?'':ok?'<p class="feedback"><span class="answer-check" aria-hidden="true">✓</span> <strong>¡Correcto! </strong>'+esc(why)+'</p><button class="forward" data-act="forward">'+(upcoming()>=0?'Siguiente pregunta':first()<0&&(!review||idx===lessons.length-1)?'Ver resultado':'Siguiente lección')+' →</button>':'<p class="feedback">Revisa «'+esc(name)+'»'+(p?' en la página '+p:' en la explicación')+' y vuelve a intentarlo. Podrás practicarla en «Repasar fallos».</p>';
  if(answer>=0){
   if(!ok){
    const feedback=$('.explain')
-   feedback.classList.add('try-again')
+   feedback.classList.add('try-again','answer-shake')
    if(hint){
     const text=feedback.querySelector('.feedback')
     text.textContent='Pista. '+hint
@@ -390,11 +396,22 @@ function updateReview(){
 }
 function remember(id,ok,exam=false){
  const i=Math.floor(id/8),j=id%8
+ const wasComplete=score(i)===8
  if(ok){
   marks[j]=(marks[j]|(1<<i))>>>0
   if(exam)mistakes.delete(id)
  }else mistakes.add(id)
  save();updateReview()
+ fillProgress($('.meter progress'),solved())
+ if(ok&&!wasComplete&&score(i)===8)queueMicrotask(()=>{
+  const feedback=$('.classroom .explain, .round-feedback')
+  if(!feedback)return
+  const badge=document.createElement('p')
+  badge.className='lesson-complete'
+  badge.setAttribute('role','status')
+  badge.innerHTML='<span aria-hidden="true">🚀</span> Lección completada'
+  feedback.prepend(badge)
+ })
 }
 function startRound(errors){
  reviewing=errors
@@ -411,7 +428,7 @@ function showCard(){
  const [pg,topic,q,opts,right,why]=card(id),choice=replies[turn],done=choice!==undefined
  const written=writtenQuestion(i,j)
  const optionList=written?writtenForm(done?$('#written-value')?.value:'',done):opts.map((item,k)=>'<button data-act="pick" data-i="'+k+'" '+(done?'disabled':'')+' class="'+(done?(k===right?'yes':choice===k?'no':''):'')+'"><b>'+'ABC'[k]+'</b><span>'+esc(item)+'</span></button>').join('')
- const result=done?'<div role="status" class="round-feedback"><b>'+(choice===right?'¡Correcto!':written?'Respuesta esperada: '+esc(written[2][0])+'.':'La respuesta es la '+ 'ABC'[right]+'.')+'</b> '+esc(why)+'</div><button data-act="advance" class="forward">'+(turn+1===round.length?'Ver resultado':'Siguiente pregunta →')+'</button>':''
+ const result=done?'<div role="status" class="round-feedback '+(choice===right?'':'answer-shake')+'"><b>'+(choice===right?'<span class="answer-check" aria-hidden="true">✓</span> ¡Correcto!':written?'Respuesta esperada: '+esc(written[2][0])+'.':'La respuesta es la '+ 'ABC'[right]+'.')+'</b> '+esc(why)+'</div><button data-act="advance" class="forward">'+(turn+1===round.length?'Ver resultado':'Siguiente pregunta →')+'</button>':''
  const snippet=j===3?'<pre><code>'+esc(lessons[i][3])+'</code></pre>':''
  show('panel round',reviewing?'Repasar fallos':'Prueba rápida','<div class="content"><div class="round-line"><span>'+(turn+1)+' de '+round.length+'</span><span>'+readingLabel(pg)+'</span></div><progress max="'+round.length+'" value="'+(turn+Number(done))+'"></progress><p class="round-sub">'+esc(lessons[i][0])+' · '+esc(topic)+'</p>'+snippet+'<h3>'+esc(written?.[1]??q)+'</h3><div class="options">'+optionList+'</div>'+result+'</div>')
  if(done){$('.round .forward').focus({preventScroll:true});$('.round-feedback').scrollIntoView({block:'nearest'})}
@@ -499,7 +516,15 @@ document.addEventListener('click',async e=>{
   lesson(lessonIndex,next>=0?next:i%8)
   break
  }
- case 'module':if(expanded.has(i))expanded.delete(i);else expanded.add(i);home();break;
+ case 'module':{
+  const open=!expanded.has(i)
+  if(open)expanded.add(i);else expanded.delete(i)
+  const button=$('[data-act="module"][data-i="'+i+'"]')
+  button.setAttribute('aria-expanded',String(open))
+  button.lastChild.textContent=open?'⌃':'⌄'
+  button.closest('.module').querySelector('.module-fold').inert=!open
+  break
+ }
  case 'tier':selectedTier=i;filter();break;
  case 'jump':selectedTier=-1;pending=false;$('#query').value='';expanded=new Set([i]);closeView();$('#curso').scrollIntoView();break;
  case 'pending':pending=!pending;filter();break;

@@ -744,3 +744,34 @@ details.outline summary{cursor:pointer;color:#bdcbe3;margin-bottom:10px;font-siz
 .lesson-explanation summary{cursor:pointer;font-weight:700}
 .lesson-explanation h3{margin:14px 0 6px;font-size:1rem}
 .lesson-explanation pre{margin:0 0 12px;padding:10px;overflow:auto;background:#090d19;border-radius:8px}
+
+/* Motion tied to feedback, navigation and course progress. */
+.flight .scroll-scrub__title::after{content:'🚀' / '';display:inline-block;position:absolute;margin-left:.4em;font-size:.28em;vertical-align:top;animation:rocket-float 7s ease-in-out infinite}
+@keyframes rocket-float{50%{transform:translateY(-8px)}}
+.answer-check,.lesson-complete span{display:inline-block}
+.answer-check{color:#aff0dc;animation:check-appear .22s ease-out both}
+.answer-shake{animation:answer-shake .24s ease-out}
+.lesson-complete{color:#aff0dc;font-weight:700}
+.lesson-complete span{animation:rocket-launch .7s ease-in-out both}
+@keyframes check-appear{from{opacity:0;transform:scale(.7)}}
+@keyframes answer-shake{25%{transform:translateX(-3px)}65%{transform:translateX(3px)}}
+@keyframes rocket-launch{60%{transform:translate(12px,-16px);opacity:0}61%{transform:none;opacity:0}}
+.meter progress,.animated-meter{appearance:none;display:block;height:8px;border:0;border-radius:20px;overflow:hidden;background:linear-gradient(90deg,#aff0dc,#aff0dc) 0 center/var(--filled,0%) 100% no-repeat,#283347;transition:background-size .28s ease-out}
+.meter progress::-webkit-progress-bar,.animated-meter::-webkit-progress-bar{background:transparent}
+.meter progress::-webkit-progress-value,.animated-meter::-webkit-progress-value{background:transparent}
+.meter progress::-moz-progress-bar,.animated-meter::-moz-progress-bar{background:transparent}
+.lesson-meter{width:100%;margin:0 0 12px}
+.meter-initial{transition:none}
+.module-fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .2s ease}
+.module-fold>div{min-height:0;overflow:hidden}
+.module-fold[inert]{grid-template-rows:0fr}
+button:not(:disabled):active,.scroll-scrub__actions .read:active{scale:.98}
+@media(max-width:860px){
+ .bar .links,.bar .links.shown{position:absolute;z-index:1;top:var(--bar);left:0;right:0;background:#101626;padding:12px 5vw 20px;display:grid;gap:3px;max-height:calc(100dvh - var(--bar));overflow:auto;box-shadow:0 16px 24px #02051070;transition:opacity .2s ease,translate .2s ease,visibility .2s}
+ .bar .links:not(.shown){opacity:0;translate:0 -8px;visibility:hidden;pointer-events:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .flight .scroll-scrub__title::after,.answer-check,.answer-shake,.lesson-complete span{animation:none}
+ .meter progress,.animated-meter,.module-fold,.bar .links,.bar .links.shown{transition:none}
+ button:not(:disabled):active,.scroll-scrub__actions .read:active{scale:none}
+}
