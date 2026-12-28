@@ -15,14 +15,6 @@ Curso de Python 3 en español creado por **Mr.Mars**. Incluye 32 lecciones junto
 
 ## Tutor de la web
 
-### Conectar mi IA
-
-En **Consola → Tutor de Python → Conectar mi IA** puedes usar un modelo propio. En un ordenador, descarga y ejecuta `Conectar-IA.py` con Python 3, elige proveedor y modelo, e introduce la clave del proveedor en la terminal si se solicita. Pega en la web solo el código temporal que muestra el conector. Para Ollama, el servicio local tiene que estar abierto y el modelo descargado. Para Cloudflare Workers AI, usa una clave con permiso de inferencia y tu ID de cuenta.
-
-El conector escucha solo en `127.0.0.1:8766` y termina con Ctrl+C. El navegador puede pedir permiso de acceso local. Puedes usar el conector desde GitHub Pages o desde el ZIP abierto con `Abrir-curso.py`. Las claves del proveedor se quedan fuera del navegador; el uso y los posibles costes dependen de la cuenta que conectes.
-
-Si ya administras un servidor, elige **Servidor HTTPS propio**. Debe aceptar `POST` con `{"question":"…"}`, responder `{"answer":"…"}` y autorizar por CORS el origen del curso. Configura tus credenciales y límites en ese servidor.
-
 La IA experimental usa Qwen2.5 Coder 0.5B Instruct en CPU mediante WebAssembly. Puedes elegir Q2_K (415 MB), Q4_K_M (491 MB) o FP16 (1,27 GB). Los pesos se descargan por tramos desde https://huggingface.co/Ian26/Qwen_2.5_Coder_0.5B y el navegador puede conservarlos en caché. Si informa de 2 GB de memoria o menos, se mantienen las fichas. En el ZIP, abre Abrir-curso.py con Python 3 para elegir y descargar una variante. Si el navegador conserva los pesos completos, puedes usarla después sin internet desde el mismo lanzador.
 
 Escribe «revisa mi código» para incluir los primeros 600 caracteres del editor. Usa Mayús + Intro para cambiar de línea. El tutor conserva el último intercambio como contexto. Pulsa **Nueva conversación** para borrarlo. El código generado puede contener errores. Revísalo antes de ejecutarlo.
@@ -47,7 +39,7 @@ El Worker comprueba el origen de GitHub Pages y aplica un límite de seis solici
 
 ### Paquete para Debian
 
-Para generar el instalador a partir del ZIP offline del repositorio, ejecuta `sh scripts/debian.sh 1.1.0 ./mr-mars-python_1.1.0_all.deb` en Debian. Instálalo con `sudo apt install ./mr-mars-python_1.1.0_all.deb` y busca **Python con Mr.Mars** en el menú, o ejecuta `mr-mars-python`. El lanzador abre el navegador y muestra una terminal que debe quedar abierta mientras estudias.
+Para generar el instalador a partir del ZIP offline del repositorio, ejecuta `sh scripts/debian.sh 1.1.1 ./mr-mars-python_1.1.1_all.deb` en Debian. Instálalo con `sudo apt install ./mr-mars-python_1.1.1_all.deb` y busca **Python con Mr.Mars** en el menú, o ejecuta `mr-mars-python`. El lanzador abre el navegador y muestra una terminal que debe quedar abierta mientras estudias.
 
 El paquete incluye el libro y el motor de Python en el navegador. Los modelos opcionales de Qwen se descargan por separado. Puedes trasladar el avance de la web con **Mi progreso → Exportar** y luego **Importar** en la versión instalada.
 
@@ -63,4 +55,4 @@ Las lecciones, los textos y los ejercicios originales de Mr.Mars se publican baj
 
 ### Paquete para Arch Linux
 
-El selector «Estudia sin conexión» ofrece un paquete para Arch Linux. Instálalo con `sudo pacman -U ./mr-mars-python-1.1.0-1-any.pkg.tar.zst`. Requiere Python, xdg-utils y un navegador. Para reconstruirlo desde el paquete Debian del repositorio, ejecuta `sh scripts/arch.sh` (requiere dpkg-deb, tar y zstd).
+El selector «Estudia sin conexión» ofrece un paquete para Arch Linux. Instálalo con `sudo pacman -U ./mr-mars-python-1.1.1-1-any.pkg.tar.zst`. Requiere Python, xdg-utils y un navegador. Para reconstruirlo desde el paquete Debian del repositorio, ejecuta `sh scripts/arch.sh` (requiere dpkg-deb, tar y zstd).

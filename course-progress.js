@@ -21,13 +21,3 @@ function courseProgressSummary(marks,last,titles=[]){
  return summary+' Para continuar: lección '+(next+1)+(titles[next]?' («'+titles[next]+'»)':'')+
   ', con '+scores[next]+' de '+questionsPerLesson+' aciertos.'
 }
-
-function readCourseProgressSummary(){
- try{
-  const saved=JSON.parse(localStorage.getItem(courseProgressKey))
-  if(saved?.course===courseProgressKey&&Number.isInteger(saved.last)&&saved.last>=-1&&saved.last<courseLessonCount){
-   return courseProgressSummary(saved.marks,saved.last)
-  }
- }catch{}
- return ''
-}
