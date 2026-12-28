@@ -746,16 +746,15 @@ details.outline summary{cursor:pointer;color:#bdcbe3;margin-bottom:10px;font-siz
 .lesson-explanation pre{margin:0 0 12px;padding:10px;overflow:auto;background:#090d19;border-radius:8px}
 
 /* Motion tied to feedback, navigation and course progress. */
-.flight .scroll-scrub__title::after{content:'🚀' / '';display:inline-block;position:absolute;margin-left:.4em;font-size:.28em;vertical-align:top;animation:rocket-float 7s ease-in-out infinite}
-@keyframes rocket-float{50%{transform:translateY(-8px)}}
-.answer-check,.lesson-complete span{display:inline-block}
-.answer-check{color:#aff0dc;animation:check-appear .22s ease-out both}
+.flight .scroll-scrub__title::after{content:'🚀' / '';display:inline-block;position:absolute;margin-left:.4em;font-size:.28em;vertical-align:top;animation:rocket-float 5.5s ease-in-out infinite}
+@keyframes rocket-float{50%{transform:translateY(-16px) rotate(5deg)}}
+.answer-check{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#286849}
+.answer-check{color:#aff0dc;animation:check-appear .42s ease-out both}
 .answer-shake{animation:answer-shake .24s ease-out}
 .lesson-complete{color:#aff0dc;font-weight:700}
-.lesson-complete span{animation:rocket-launch .7s ease-in-out both}
-@keyframes check-appear{from{opacity:0;transform:scale(.7)}}
+@keyframes check-appear{0%{opacity:0;transform:scale(.35)}65%{transform:scale(1.2)}}
 @keyframes answer-shake{25%{transform:translateX(-3px)}65%{transform:translateX(3px)}}
-@keyframes rocket-launch{60%{transform:translate(12px,-16px);opacity:0}61%{transform:none;opacity:0}}
+@keyframes rocket-launch{0%,18%{transform:translateY(25px) rotate(-35deg)}75%,100%{transform:translateY(-72px) rotate(-35deg);opacity:0}}
 .meter progress,.animated-meter{appearance:none;display:block;height:8px;border:0;border-radius:20px;overflow:hidden;background:linear-gradient(90deg,#aff0dc,#aff0dc) 0 center/var(--filled,0%) 100% no-repeat,#283347;transition:background-size .28s ease-out}
 .meter progress::-webkit-progress-bar,.animated-meter::-webkit-progress-bar{background:transparent}
 .meter progress::-webkit-progress-value,.animated-meter::-webkit-progress-value{background:transparent}
@@ -776,26 +775,30 @@ button:not(:disabled):active,.scroll-scrub__actions .read:active{scale:.98}
  button:not(:disabled):active,.scroll-scrub__actions .read:active{scale:none}
 }
 
-.answer-panel{position:relative;margin-top:12px;padding:14px;border:1px solid var(--feedback-edge);border-radius:12px;background:var(--feedback-bg);animation:answer-slide .22s ease-out both}
-.answer-success{--feedback-edge:#4d9d7e;--feedback-bg:#15362e}
-.answer-error{--feedback-edge:#a25762;--feedback-bg:#401f2a}
+.answer-panel{position:relative;margin-top:12px;padding:14px;border:1px solid var(--feedback-edge);border-radius:12px;background:var(--feedback-bg);animation:answer-slide .42s cubic-bezier(.16,1,.3,1) both}
+.answer-success{--feedback-edge:#72d9a8;--feedback-bg:#15362e}
+.answer-error{--feedback-edge:#eb8192;--feedback-bg:#401f2a}
 .answer-panel .feedback{margin-top:0}
 .answer-panel .forward{margin-top:10px}
-@keyframes answer-slide{from{transform:translateY(12px);opacity:0}}
-.meter-hit{animation:meter-hit .35s ease-out}
-@keyframes meter-hit{40%{transform:scaleY(1.34);box-shadow:0 0 12px #aff0dcaa}}
-.answer-streak{color:#ffe8a0;font-weight:700}
+@keyframes answer-slide{from{transform:translateY(34px);opacity:0}}
+.feedback-meter{width:100%;margin:12px 0 4px;height:11px;transition:background-size .56s .10s ease-out;background-image:linear-gradient(90deg,#56cdaa,#e0ffab)}
+.meter-hit{animation:meter-hit .64s .14s ease-out}
+@keyframes meter-hit{52%{transform:scaleY(1.46);box-shadow:0 0 16px #b6ffb5}}
+.answer-streak{width:max-content;max-width:100%;padding:7px 12px;border:1px solid #d5a856;border-radius:10px;background:#4b3720;color:#ffe8a0;font-weight:700;animation:check-appear .5s ease-out both}
 .answer-streak span{display:inline-block;position:relative;isolation:isolate;margin-right:8px}
-.answer-streak span::before{content:'';position:absolute;z-index:-1;right:60%;top:70%;height:4px;width:20px;border-radius:20px;background:linear-gradient(90deg,transparent,#ffc65e);transform:rotate(-40deg);transform-origin:right;animation:trail-grow .45s ease-out both}
+.answer-streak span::before{content:'';position:absolute;z-index:-1;right:60%;top:70%;height:6px;width:30px;border-radius:20px;background:linear-gradient(90deg,transparent,#ffc65e);transform:rotate(-40deg);transform-origin:right;animation:trail-grow .45s ease-out both}
 @keyframes trail-grow{from{scale:0 1}}
-.lesson-complete{position:relative;overflow:hidden;padding:7px 0}
+.lesson-complete{margin:12px 0;text-align:center;padding:0 0 10px;border:1px solid #538873;border-radius:12px;background:#141e34}
+.completion-scene{position:relative;display:grid;place-items:center;height:90px;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#90514a,transparent 70%)}
+.completion-rocket{display:inline-block;font-size:36px;animation:rocket-launch 1.15s ease-in both}
+.completion-rocket::after{content:'';position:absolute;right:75%;top:75%;width:32px;height:8px;transform:rotate(-43deg);background:linear-gradient(90deg,transparent,#ffb256);border-radius:8px}
 .completion-stars{position:absolute;inset:0;pointer-events:none;color:#ffe8a0}
-.completion-stars i{position:absolute;top:-16px;left:var(--star-x,12%);font-style:normal;animation:star-fall .9s var(--star-delay,0s) ease-in both}
+.completion-stars i{position:absolute;top:-16px;left:var(--star-x,12%);font-style:normal;animation:star-fall 1.25s var(--star-delay,0s) ease-in both}
 .completion-stars i:nth-child(2){--star-x:28%;--star-delay:.08s}
 .completion-stars i:nth-child(3){--star-x:48%;--star-delay:.14s}
 .completion-stars i:nth-child(4){--star-x:69%;--star-delay:.04s}
 .completion-stars i:nth-child(5){--star-x:88%;--star-delay:.18s}
-@keyframes star-fall{0%,100%{opacity:0}25%{opacity:1}100%{transform:translate(8px,55px)}}
+@keyframes star-fall{0%,100%{opacity:0}25%{opacity:1}100%{transform:translate(10px,112px)}}
 .course-map{margin:12px 0;padding:12px;border:1px solid var(--edge);border-radius:12px}
 .course-map summary{cursor:pointer;font-weight:700}
 #course-planets{display:flex;list-style:none;padding:12px 4px 6px;margin:0;overflow-x:auto;scroll-snap-type:x proximity}
@@ -806,7 +809,8 @@ button:not(:disabled):active,.scroll-scrub__actions .read:active{scale:.98}
 #course-planets [aria-current] .planet{background:radial-gradient(circle at 30% 25%,#ed976d,#914555);animation:planet-pulse 2.8s ease-in-out infinite}
 @keyframes planet-pulse{50%{box-shadow:0 0 0 5px #ed976d44}}
 @media(prefers-reduced-motion:reduce){
- .answer-panel,.meter-hit,.answer-streak span::before,.completion-stars i,#course-planets [aria-current] .planet{animation:none}
+ .answer-panel,.meter-hit,.answer-streak,.answer-streak span::before,.completion-rocket,.completion-stars i,#course-planets [aria-current] .planet{animation:none}
+ .feedback-meter{transition:none}
 }
 
 /* Each chapter of the route has its own planet color. */

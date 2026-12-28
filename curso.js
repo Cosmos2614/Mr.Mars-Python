@@ -362,12 +362,8 @@ function lessonFeedback(correct){
 function renderQuiz(submitted=false,streakReached=false){
  const [p,name,q,choices,k,why,hint]=bank[idx][step],ok=answer===k;
  const meter=$('.lesson-meter')
- meter.classList.remove('meter-hit')
+ const previousScore=meter.value
  fillProgress(meter,score(idx))
- if(submitted&&ok){
-  meter.getBoundingClientRect()
-  meter.classList.add('meter-hit')
- }
  $('.dialog-top span').textContent='Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos';
  $('.topic-list').innerHTML=bank[idx].map(([n,t],j)=>'<button class="topic" data-act="task" data-i="'+j+'" '+(step===j?'aria-current="step"':'')+'><span class="'+(has(idx,j)?'earned':'')+'">'+(has(idx,j)?'✓':j+1)+'</span><span>'+esc(t)+'</span><small>'+readingLabel(n)+'</small></button>').join('');
  const written=writtenQuestion(idx,step)
@@ -377,6 +373,7 @@ function renderQuiz(submitted=false,streakReached=false){
  feedback.innerHTML=answer<0?'':ok
   ?'<p class="feedback"><span class="answer-check" aria-hidden="true">✓</span> <strong>¡Correcto! </strong>'+esc(why)+'</p>'+
    (streakReached?'<p class="answer-streak"><span aria-hidden="true">🚀</span> ¡3 seguidas!</p>':'')+
+   '<progress class="animated-meter feedback-meter" aria-label="Aciertos de la lección" max="8" value="'+score(idx)+'"></progress>'+
    '<button class="forward" data-act="forward">Continuar</button>'
   :'<p class="feedback"><strong>Revisa tu respuesta.</strong> '+esc(why)+'</p>'+(hint&&hint!==why?'<p>'+esc(hint)+'</p>':'')+
    '<button class="forward" data-act="retry">Continuar</button>';
@@ -410,10 +407,16 @@ function renderQuiz(submitted=false,streakReached=false){
    help.dataset.act='lesson-help'
    help.textContent='Abrir tutor de la lección'
    feedback.append(help)
-  }else $('.explain').classList.remove('try-again')
+  }else{
+   const feedbackMeter=feedback.querySelector('.feedback-meter')
+   fillProgress(feedbackMeter,previousScore)
+   feedbackMeter.getBoundingClientRect()
+   fillProgress(feedbackMeter,score(idx))
+   if(submitted&&score(idx)>previousScore)feedbackMeter.classList.add('meter-hit')
+  }
   const target=$('.explain .forward')
   target?.focus({preventScroll:true})
-  $('.explain').scrollIntoView({block:'nearest',behavior:'instant'})
+  feedback.scrollIntoView({block:'center',behavior:'instant'})
  }else $('.explain').classList.remove('try-again')
 }
 function progress(){
@@ -453,9 +456,11 @@ function remember(id,ok,exam=false){
   const badge=document.createElement('p')
   badge.className='lesson-complete'
   badge.setAttribute('role','status')
-  badge.innerHTML='<span class="completion-rocket" aria-hidden="true">🚀</span> Lección completada · '+score(i)+' de 8 aciertos'+
-   '<span class="completion-stars" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></span>'
-  feedback.prepend(badge)
+  badge.innerHTML='<span class="completion-scene" aria-hidden="true"><span class="completion-rocket">🚀</span>'+
+   '<span class="completion-stars"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></span></span>'+
+   '<span>Lección completada · '+score(i)+' de 8 aciertos</span>'
+  feedback.insertBefore(badge,feedback.querySelector('.forward'))
+  badge.scrollIntoView({block:'nearest',behavior:'instant'})
  })
 }
 function startRound(errors){
