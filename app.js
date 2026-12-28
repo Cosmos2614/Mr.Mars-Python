@@ -1,4 +1,15 @@
 (()=>{
+ const os=document.querySelector('#offline-os')
+ if(os)os.onchange=()=>{
+  const debian=os.value==='debian'
+  const link=document.querySelector('#download-course')
+  link.href=debian?'mr-mars-python_1.0.0_all.deb':'MrMars-Offline.zip'
+  link.textContent=debian?'Descargar para Debian (.deb)':'Descargar para Windows (.zip)'
+  document.querySelector('#offline-help').textContent=debian
+   ?'Instala con sudo apt install ./mr-mars-python_1.0.0_all.deb y abre Python con Mr.Mars desde el menú.'
+   :'Extrae el ZIP y ejecuta Abrir-curso.py con Python 3.'
+ }
+
  const dialog=document.querySelector('#install-dialog')
  const guide=document.querySelector('#install-guide')
  const install=document.querySelector('#install-now')

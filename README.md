@@ -45,6 +45,14 @@ El Worker comprueba el origen de GitHub Pages y aplica un límite de seis solici
 
 ## Aplicación instalable
 
+### Paquete para Debian
+
+Para generar el instalador a partir del ZIP offline del repositorio, ejecuta `sh scripts/debian.sh 1.0.0 ./mr-mars-python_1.0.0_all.deb` en Debian. Instálalo con `sudo apt install ./mr-mars-python_1.0.0_all.deb` y busca **Python con Mr.Mars** en el menú, o ejecuta `mr-mars-python`. El lanzador abre el navegador y muestra una terminal que debe quedar abierta mientras estudias.
+
+El paquete incluye el libro y el motor de Python en el navegador. Los modelos opcionales de Qwen se descargan por separado. Puedes trasladar el avance de la web con **Mi progreso → Exportar** y luego **Importar** en la versión instalada.
+
+### Aplicación web
+
 Abre [Instalar aplicación](https://cosmos2614.github.io/Mr.Mars-Python/#instalar) en una ventana normal de Chrome en Android, Windows o Linux, o en Edge de escritorio. Espera al aviso «Curso guardado» antes de desconectarte. La primera visita guarda unos 36 MB de contenido en el navegador. El progreso se conserva en ese perfil y se puede exportar desde «Mi progreso».
 
 La aplicación web progresiva incluye las lecciones, el lector del libro, el PDF, las fichas y la práctica rápida sin conexión. Para guardar también Pyodide (unos 13 MB), abre «Python 3 completo» y pulsa «Guardar Python 3 sin conexión». El motor incluye Python 3.12 y SQLite. Pyodide se distribuye bajo MPL 2.0 y sus fuentes están en https://github.com/pyodide/pyodide/tree/0.27.7. Los avisos del motor y de CPython están en vendor/pyodide. Al cambiar los recursos guardados, incrementa la versión en sw.js para actualizar la caché. Cierra todas las ventanas del curso y vuelve a entrar para aplicar una actualización.
