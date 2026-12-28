@@ -3,8 +3,8 @@
  if(os)os.onchange=()=>{
   const downloads={
    windows:['MrMars-Offline.zip','Descargar para Windows (.zip)','Extrae el ZIP y ejecuta Abrir-curso.py con Python 3.'],
-   debian:['mr-mars-python_1.0.0_all.deb','Descargar para Debian (.deb)','Instala con sudo apt install ./mr-mars-python_1.0.0_all.deb y abre Python con Mr.Mars desde el menú.'],
-   arch:['mr-mars-python-1.0.0-1-any.pkg.tar.zst','Descargar para Arch Linux','Instala con sudo pacman -U ./mr-mars-python-1.0.0-1-any.pkg.tar.zst y abre Python con Mr.Mars desde el menú.']
+   debian:['mr-mars-python_1.1.0_all.deb','Descargar para Debian (.deb)','Instala con sudo apt install ./mr-mars-python_1.1.0_all.deb y abre Python con Mr.Mars desde el menú.'],
+   arch:['mr-mars-python-1.1.0-1-any.pkg.tar.zst','Descargar para Arch Linux','Instala con sudo pacman -U ./mr-mars-python-1.1.0-1-any.pkg.tar.zst y abre Python con Mr.Mars desde el menú.']
   }
   const [file,label,help]=downloads[os.value]
   const link=document.querySelector('#download-course')

@@ -755,3 +755,8 @@ details.outline summary{cursor:pointer;color:#bdcbe3;margin-bottom:10px;font-siz
 .progress-option input[type=checkbox]{flex:none;width:auto;min-height:0;margin:5px 0 0;padding:0;accent-color:#ffc4b6}
 
 .offline-choice{display:grid;gap:10px;min-width:0;max-width:100%}.offline-choice select{width:100%;padding:10px;border:1px solid var(--edge);border-radius:8px;background:#111726;color:var(--text,#edf2ff);font:inherit}.offline-choice #offline-help{max-width:42ch;overflow-wrap:anywhere}
+
+.lesson-explanation{margin:16px 0;padding:14px;border:1px solid var(--edge);border-radius:12px;background:#111726}
+.lesson-explanation summary{cursor:pointer;font-weight:700}
+.lesson-explanation h3{margin:14px 0 6px;font-size:1rem}
+.lesson-explanation pre{margin:0 0 12px;padding:10px;overflow:auto;background:#090d19;border-radius:8px}

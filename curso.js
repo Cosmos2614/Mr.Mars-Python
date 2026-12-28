@@ -292,9 +292,14 @@ function pagePanel(n){
 }
 function study(){
  const [title,,desc,code]=lessons[idx];
+ const [walkthrough,example,expected,tip]=lessonExplanations[idx]
+ const explanation='<details class="lesson-explanation" open><summary>Explicación paso a paso</summary>'+
+  '<p>'+esc(walkthrough)+'</p><h3>Ejemplo en Python</h3><pre><code>'+esc(example)+'</code></pre>'+
+  '<h3>Salida esperada</h3><pre><samp>'+esc(expected)+'</samp></pre><p>'+esc(tip)+'</p></details>'
+
  const reading=bank[idx][step][0];
  const bookPanel=reading?'<section class="book-side" aria-label="Lectura del libro"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Abrir lector ampliado</button></section>':'';
- show('classroom','Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos','<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+(!reading?'<p class="extension-note">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong>Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
+ show('classroom','Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos','<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+explanation+(!reading?'<p class="extension-note">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong>Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
  if(step===3&&drills.some(d=>d[0]===idx)){
   const labButton=document.createElement('button');labButton.className='try-shell';labButton.dataset.act='challenge';labButton.textContent='Practicar en la consola';
   $('.snippet').after(labButton);
