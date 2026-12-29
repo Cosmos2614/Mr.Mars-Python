@@ -762,6 +762,7 @@ function programmingQuestion(question,hasContext=false){
  if(/\b[a-z_]\w*\(|\b\w+error\b|\b[a-z_]\w*\s*(?:\[|\.[a-z_]\w*\(|[+*/%-]?=(?!=))|==|!=|:=|\*\*|\bc(?:\+\+|#)|\b(?:from \S+ import|import \w+|def \w+|for \w+ in|class \w+|if .+:|while .+:)/.test(text))return true
  if(/\b(?:python\d*|py|codigo|programo|programando|programacion|javascript|typescript|java|cpp|html|css|php|ruby|rust|kotlin|swift|bash|golang|sql|sqlite|programar|programa|programador|software|desarrollar|compilar|ejecutar|algoritmos?|pseudocodigo|depurar|debug|sintaxis|traceback|compilador|interprete|consola|terminal|editor|mi borrador|ejercicios?|retos?|leccion|pista|errores?|excepciones?|indentacion|sangria|apis?|git|github|pip|venv|django|flask|numpy|pandas|json|csv|regex|expresion regular|base de datos)\b/.test(text))return true
  if(/\b(?:variables?|bucles?|iterar|iteradores?|recursion|recursividad|funcion(?:es)?|parametros?|tuplas?|arrays?|diccionarios?|cadenas?|secuencias?|matrices|matriz|vectores?|booleanos?|enteros?|decimales?|sumar|multiplicar|division|divisor|valor absoluto|hola mundo|hello world|datos|bytes?|bits?|hilos?|sockets?|docstring|unittest|main|break|continue|abs|type|map|filter|def|import|f-string|strings?|indices?|metodos?|atributos?|instancias?|herencia|clases?|objetos?|modulos?|librerias?|archivos?|ficheros?|condicionales?|operadores?|imprimir|concatenar|serializar|redonde\w*|ordenar|filtrar|recorrer|listas?|convertir|invierto|invertir)\b/.test(text))return true
+ if(/\b(?:programming|debugging|code|function|functions|parameters|arguments|loop|loops|dictionary|dictionaries|tuples|iterations?|indentation|exceptions?|sorting|recursion|files|inheritance|syntax|boolean|integer|binary search)\b/.test(text))return true
  if(/\b(?:print|input|range|len|int|str|float|bool|list|dict|tuple|set|zip|divmod|enumerate|append|sort|sorted|split|join|lambda|yield|async|await|return|while|for|elif|else|if|try|except|none|true|false|self|assert)\b/.test(text))return true
  return /\b(?:crear|hacer|construir) una? (?:app|web|juego|calculadora)\b/.test(text)||text==='c'
 }
@@ -882,7 +883,7 @@ function setupTutor(root,lessons,current,download,fileOnly=false,getProgress=()=
   if(!question)return input.focus()
   if(busy)return
   label.textContent='';queued=''
-  const idx=current(),i=idx%lessons.length,drill=drills[idx]
+  const idx=current(),i=idx%lessons.length,drill=practiceDrill(idx)
   const ticket=revision
   const source=n=>'Curso · '+lessons[n][0]+(lessons[n][1]?' · Pág. '+lessons[n][1]:' · Contenido extra')
   const questionText=question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^[¿¡]+|[?!.]+$/g,'').trim()
@@ -892,7 +893,7 @@ function setupTutor(root,lessons,current,download,fileOnly=false,getProgress=()=
    return
   }
   if(drill&&/^(dame una |otra )?(pista|ayuda|reto)\W*$/i.test(question))return reply(question,drill[2],source(i))
-  const draft=/\b(?:mi código|mi codigo|mi programa|mi borrador|editor)\b/i.test(question)?get('#draft').value.slice(0,600):''
+  const draft=/\b(?:mi código|mi codigo|mi programa|mi borrador|my code|my program|editor)\b/i.test(question)?get('#draft').value.slice(0,600):''
   const fenced=question.match(/```(?:python|py)?[ \t]*\r?\n([\s\S]*?)```/i)?.[1]
   const snippet=fenced??(question.startsWith('for ')?question:question.slice(question.indexOf('\n')+1))
   const diagnosis=indentationHelp(draft||snippet)
@@ -904,28 +905,28 @@ function setupTutor(root,lessons,current,download,fileOnly=false,getProgress=()=
    return reply(question,hit[1],custom?'Ficha de tu archivo':source(hit[2]))
   }
   if(!relevant){
-   label.textContent='Tutor de programación'
-   aiAnswer.textContent=scopeHint
+   label.textContent=consoleText('Tutor de programación','Programming tutor')
+   aiAnswer.textContent=consoleText(scopeHint,'I can help with programming. Describe your input and goal, paste a snippet or type “check my code”.')
    return
   }
-  const clarify='Indica el tema, el código que probaste y el mensaje de error exacto.'
+  const clarify=consoleText('Indica el tema, el código que probaste y el mensaje de error exacto.','Include the topic, the code you tried and the exact error message.')
   if(!engine){
    queued=question
    aiAnswer.textContent=fileOnly?'Para usar la IA en el ZIP, abre Abrir-curso.py con Python 3.':
-    lowMemory&&!cloudEndpoint?'Solo hay fichas disponibles. '+clarify:
+    lowMemory&&!cloudEndpoint?consoleText('Solo hay fichas disponibles. ','Only reference cards are available. ')+clarify:
     aiLoad.disabled?'Enviaré tu pregunta cuando termine de cargar la IA.':
     cloudEndpoint?'Pulsa «Preguntar en línea» para usar Cloudflare o activa la IA local.':
-    'No encontré una ficha para esa pregunta. Prueba con el nombre del error, el tema de la lección o pega un fragmento corto. Para preguntas abiertas, puedes activar la IA experimental.'
+    consoleText('No encontré una ficha para esa pregunta. Prueba con el nombre del error, el tema de la lección o pega un fragmento corto. Para preguntas abiertas, puedes activar la IA experimental.','I could not find a matching card. Try the error name, the lesson topic or a short snippet. For open-ended questions, you can enable experimental AI.')
    return
   }
   if(cloud)cloud.disabled=true
   busy=true;stop.hidden=false;aiSend.disabled=true;release.disabled=true;aiAnswer.textContent='Pensando…'
   try{
-   const aboutTask=/\b(reto|ejercicio|pista|lección)\b/i.test(question)
+   const aboutTask=/\b(reto|ejercicio|pista|lección|challenge|exercise|hint|lesson)\b/i.test(question)
    const context=drill&&aboutTask?'Reto: '+drill[1]+' Pista: '+drill[2]+'\n':''
    const progress=useProgress.checked?getProgress():''
    const messages=[
-    {role:'system',content:programmingPrompt+(progress?'\nAvance del curso: '+progress+' Puedes usarlo para ajustar la dificultad de tus ejemplos.':'')},
+    {role:'system',content:consoleText(programmingPrompt,'You are a Python tutor. Answer in English. Explain the specific issue before suggesting a change. Keep supplied code identifiers and strings unchanged.')+(progress?'\nAvance del curso: '+progress+' Puedes usarlo para ajustar la dificultad de tus ejemplos.':'')},
     ...history.slice(-2),
     {role:'user',content:context+(draft?'Código del editor:\n'+draft+'\n':'')+question}
    ]
@@ -969,7 +970,7 @@ function setupTutor(root,lessons,current,download,fileOnly=false,getProgress=()=
   box.scrollIntoView({block:'center'})
   q.focus({preventScroll:true})
  }
- get('.ask-hint').onclick=()=>show(drills[current()][2],current()%lessons.length)
+ get('.ask-hint').onclick=()=>show(practiceDrill(current())[2],current()%lessons.length)
  get('.ask-topic').onclick=()=>show(lessons[current()%lessons.length][2],current()%lessons.length)
  get('.ask-example').onclick=()=>{
   const i=current()%lessons.length
@@ -1011,6 +1012,15 @@ function setupTutor(root,lessons,current,download,fileOnly=false,getProgress=()=
 }
 
 
+const consoleText=(spanish,english)=>typeof languageText==='function'?languageText(spanish,english):spanish
+
+function practiceDrill(index){
+ const original=drills[index]
+ const translation=typeof englishDrills!=='undefined'&&typeof courseLanguage!=='undefined'&&courseLanguage==='en'
+  ?englishDrills[index]:undefined
+ return translation?[original[0],...translation,...original.slice(3)]:original
+}
+
 function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=>'') {
   const local = Boolean(localFile)
   const fileOnly = location.protocol==='file:'
@@ -1018,44 +1028,44 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
   const editorPane = `
     <div class="workbench">
      <section class="exercise-pane">
-      <label class="lab-label" for="exercisePick">Elige una práctica</label>
+      <label class="lab-label" for="exercisePick" data-en="Choose a practice task">Elige una práctica</label>
       <select id="exercisePick" aria-label="Elige una práctica"></select>
-      <div class="stages"><button class="guided">01 · Guiado</button><button class="extra">02 · Desafío</button><button class="free">Libre</button></div>
-      <div class="lab-tools"><strong class="lesson-ref"></strong><button class="jump-tutor">Consultar al tutor ↓</button></div><p class="challenge"></p>
-      <div class="lab-tools"><label for="draft">Código editable</label><button class="restore-code">Restaurar ejemplo</button></div>
-      <div class="code-frame"><pre class="line-gutter" aria-hidden="true"></pre><textarea id="draft" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" maxlength="8000" aria-label="Código de Python"></textarea></div><div class="code-keys" aria-label="Atajos para escribir Python"><button type="button" data-key="0" aria-label="Sangría">Sangría</button><button type="button" data-key="1" aria-label="( )">( )</button><button type="button" data-key="2" aria-label="Comillas">Comillas</button><button type="button" data-key="3" aria-label="Dos puntos">Dos puntos</button><button type="button" data-key="4" aria-label="Corchetes">Corchetes</button><button type="button" data-key="5" aria-label="Borrar sangría">Borrar sangría</button></div><div class="code-foot"><span class="cursor-pos"></span><span>Ctrl / ⌘ + Intro</span></div>
-      <div class="buffer-actions"><button class="play-run" title="Ctrl o ⌘ + Intro"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>Ejecutar</button><button class="copy-shell">Copiar comando</button><button class="save-code">Guardar .py</button></div>
+      <div class="stages"><button class="guided" data-en="01 · Guided">01 · Guiado</button><button class="extra" data-en="02 · Challenge">02 · Desafío</button><button class="free" data-en="Free practice">Libre</button></div>
+      <div class="lab-tools"><strong class="lesson-ref"></strong><button class="jump-tutor" data-en="Ask the tutor ↓">Consultar al tutor ↓</button></div><p class="challenge"></p>
+      <div class="lab-tools"><label for="draft" data-en="Code editor">Código editable</label><button class="restore-code" data-en="Restore example">Restaurar ejemplo</button></div>
+      <div class="code-frame"><pre class="line-gutter" aria-hidden="true"></pre><textarea id="draft" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" maxlength="8000" aria-label="Código de Python"></textarea></div><div class="code-keys" aria-label="Atajos para escribir Python"><button type="button" data-key="0" aria-label="Sangría" data-en="Indent">Sangría</button><button type="button" data-key="1" aria-label="( )">( )</button><button type="button" data-key="2" aria-label="Comillas" data-en="Quotes">Comillas</button><button type="button" data-key="3" aria-label="Dos puntos" data-en="Colon">Dos puntos</button><button type="button" data-key="4" aria-label="Corchetes" data-en="Brackets">Corchetes</button><button type="button" data-key="5" aria-label="Borrar sangría" data-en="Remove indent">Borrar sangría</button></div><div class="code-foot"><span class="cursor-pos"></span><span>Ctrl / ⌘ + Intro</span></div>
+      <div class="buffer-actions"><button class="play-run" title="Ctrl o ⌘ + Intro" data-en="Run"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>Ejecutar</button><button class="copy-shell" data-en="Copy command">Copiar comando</button><button class="save-code" data-en="Save .py">Guardar .py</button></div>
       <p class="copy-msg" role="status"></p>
       <textarea class="fallback-copy" aria-label="Comando para copiar" rows="2" readonly hidden></textarea>
-      <div class="lab-help"><details class="idea-step"><summary>1. Idea</summary><p class="hint-msg"></p><button type="button" class="next-hint">Ver una línea de ayuda</button></details><details class="code-step" hidden><summary>2. Fragmento de código</summary><pre class="code-hint language-python"></pre><button type="button" class="next-solution">Ver la solución</button></details><details><summary>Resultado esperado</summary><pre class="goal-msg"></pre></details><details class="answer-step" hidden><summary>3. Solución</summary><pre class="solution-msg language-python"></pre></details></div>
-      <details class="check-output"><summary>Comprobar mi resultado</summary>
-       <label for="result-text">Pega solo la salida de tu programa, sin &gt;&gt;&gt;.</label>
+      <div class="lab-help"><details class="idea-step"><summary>1. Idea</summary><p class="hint-msg"></p><button type="button" class="next-hint" data-en="Show a line of help">Ver una línea de ayuda</button></details><details class="code-step" hidden><summary data-en="2. Code snippet">2. Fragmento de código</summary><pre class="code-hint language-python"></pre><button type="button" class="next-solution" data-en="Show solution">Ver la solución</button></details><details><summary data-en="Expected output">Resultado esperado</summary><pre class="goal-msg"></pre></details><details class="answer-step" hidden><summary data-en="3. Solution">3. Solución</summary><pre class="solution-msg language-python"></pre></details></div>
+      <details class="check-output"><summary data-en="Check my result">Comprobar mi resultado</summary>
+       <label for="result-text" data-en="Paste just your program output, without &gt;&gt;&gt;.">Pega solo la salida de tu programa, sin &gt;&gt;&gt;.</label>
        <textarea id="result-text" maxlength="2000" rows="2" spellcheck="false"></textarea>
-       <button class="check-now">Comparar salida</button><p class="checked-msg" role="status"></p></details>
+       <button class="check-now" data-en="Compare output">Comparar salida</button><p class="checked-msg" role="status"></p></details>
      </section>`
   const mentor=`<details class="mentor">
-       <summary>Tutor de Python <span>${cloudEndpoint?'IA en línea y local':'Fichas e IA local'}</span></summary>
+       <summary data-en="Python tutor ">Tutor de Python <span data-en="Reference cards and local AI">${cloudEndpoint?'IA en línea y local':'Fichas e IA local'}</span></summary>
        <div class="mentor-inner">
         <form class="mentor-form" autocomplete="off">
          <textarea id="tutor-query" class="ai-question" aria-label="Pregunta al tutor" maxlength="800" placeholder="Pregunta sobre Python o escribe «revisa mi código» para incluir el editor" rows="3"></textarea>
-         <button type="button" class="ai-send">Consultar aquí</button>
+         <button type="button" class="ai-send" data-en="Ask here">Consultar aquí</button>
         </form>
         <div role="status"><strong class="mentor-label"></strong><div class="mentor-output ai-answer"></div></div>
-        <div class="quick-ask"><button class="ask-hint">Dame una pista</button><button class="ask-topic">Explica el tema</button><button class="ask-example">Ejemplo de la lección</button><a href="faq.html">FAQ · ES / EN</a></div>
-        <details class="model experimental"><summary>IA experimental</summary>
+        <div class="quick-ask"><button class="ask-hint" data-en="Give me a hint">Dame una pista</button><button class="ask-topic" data-en="Explain the topic">Explica el tema</button><button class="ask-example" data-en="Lesson example">Ejemplo de la lección</button><a href="faq.html" data-course-faq>FAQ</a></div>
+        <details class="model experimental"><summary data-en="Experimental AI">IA experimental</summary>
          <p class="experimental-note">Usa la IA para explorar ideas o pedir otra explicación. Puede sugerir código incorrecto: pruébalo con un ejemplo pequeño. Si tu programa falla, ejecuta primero el código y pega el error exacto en tu pregunta.</p>
          ${local?'<p>La primera descarga requiere internet. Si el navegador conserva el modelo, puedes activarlo después sin conexión desde este mismo lanzador.</p>':''}
-         <label class="progress-option"><input class="qwen-progress" type="checkbox" checked> Usar mi progreso para orientar a Qwen (en este navegador)</label>
-         <label for="ai-variant">Modelo para descargar desde Hugging Face</label>
+         <label class="progress-option" data-en=" Use my progress to guide Qwen (in this browser)"><input class="qwen-progress" type="checkbox" checked> Usar mi progreso para orientar a Qwen (en este navegador)</label>
+         <label for="ai-variant" data-en="Model to download from Hugging Face">Modelo para descargar desde Hugging Face</label>
          <select class="ai-variant" id="ai-variant">
           <option value="q4_k_m" selected>Q4_K_M · 491 MB · Recomendado</option>
           <option value="q2_k">Q2_K · 415 MB · Menor consumo</option>
           <option value="fp16">FP16 · 1,27 GB · Mayor fidelidad</option>
          </select>
          <ul class="ai-variants-info"><li><strong>Q4_K_M:</strong> equilibrio entre fidelidad y memoria.</li><li><strong>Q2_K:</strong> menor descarga y memoria para los pesos, con mayor pérdida de calidad.</li><li><strong>FP16:</strong> conserva más precisión y requiere más memoria. La velocidad depende del dispositivo.</li></ul>
-         <p>Para cambiar de modelo, pulsa «Liberar memoria», elige otra variante y actívala.</p>
-         <div class="quick-ask"><button class="ai-load">Activar IA experimental</button><button class="ai-release" hidden>Liberar memoria</button><button class="ai-clear">Nueva conversación</button><button class="ai-stop" hidden>Detener respuesta</button></div>
-         <p class="ai-status" role="status">Modo fichas · IA desactivada</p>
+         <p data-en="To switch models, free memory, choose another variant and enable it.">Para cambiar de modelo, pulsa «Liberar memoria», elige otra variante y actívala.</p>
+         <div class="quick-ask"><button class="ai-load" data-en="Enable experimental AI">Activar IA experimental</button><button class="ai-release" hidden data-en="Free memory">Liberar memoria</button><button class="ai-clear" data-en="New conversation">Nueva conversación</button><button class="ai-stop" hidden data-en="Stop response">Detener respuesta</button></div>
+         <p class="ai-status" role="status" data-en="Reference cards · AI off">Modo fichas · IA desactivada</p>
         </details>
         ${cloudEndpoint?`<section class="cloud-tutor">
          <strong>IA en línea · Sin descargar modelos</strong>
@@ -1064,45 +1074,61 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
          <div class="quick-ask"><button class="cloud-send" type="button">Preguntar en línea</button></div>
         </section>`:''}
 
-        <details class="model"><summary>Usar mi propio modelo de consulta</summary>
+        <details class="model"><summary data-en="Use my own lookup model">Usar mi propio modelo de consulta</summary>
         <p>Este tutor busca la ficha más parecida a tu pregunta con un modelo de vecinos cercanos. Funciona en tu navegador y usa respuestas escritas de antemano.</p>
         <p>Puedes añadir un modelo JSON de ejemplos siguiendo la plantilla. Admite hasta 100 pares de pregunta y respuesta, con su número de lección. El archivo se queda en esta pestaña. No admite modelos generativos.</p>
-        <div class="quick-ask"><button class="model-sample">Descargar plantilla</button><button class="model-load">Abrir JSON</button><input type="file" accept=".json,application/json" class="model-file" hidden><button class="model-reset" hidden>Retirar modelo</button></div>
+        <div class="quick-ask"><button class="model-sample" data-en="Download template">Descargar plantilla</button><button class="model-load" data-en="Open JSON">Abrir JSON</button><input type="file" accept=".json,application/json" class="model-file" hidden><button class="model-reset" hidden data-en="Remove model">Retirar modelo</button></div>
         <p class="model-info" role="status"></p></details>
        </div></details>`
-  const quick=`<div class="console-tabs"><button class="quick-tab" aria-pressed="true">Salida</button><button class="full-tab" aria-pressed="false">Python 3 completo</button><button class="wide" title="Ampliar panel" aria-label="Ampliar panel" aria-pressed="false">⛶</button></div>
+  const quick=`<div class="console-tabs"><button class="quick-tab" aria-pressed="true" data-en="Output">Salida</button><button class="full-tab" aria-pressed="false" data-en="Full Python 3">Python 3 completo</button><button class="wide" title="Ampliar panel" aria-label="Ampliar panel" aria-pressed="false">⛶</button></div>
       <section class="quick-view">
        <div class="run-window">
-        <div class="run-header"><span class="run-state">Listo</span><button class="copy-out">Copiar</button><button class="clear-out">Limpiar</button></div>
+        <div class="run-header"><span class="run-state" data-en="Ready">Listo</span><button class="copy-out" data-en="Copy">Copiar</button><button class="clear-out" data-en="Clear">Limpiar</button></div>
         <pre class="run-log" tabindex="0" aria-label="Salida del programa"></pre>
-        <form class="stdin" hidden autocomplete="off"><label for="entry"></label><div><span>&gt;</span><input id="entry" maxlength="400" spellcheck="false"><button>Enviar</button></div></form>
-        <div class="run-bottom"><span>Vista rápida · Python básico</span><button class="stop-run" hidden>Detener</button></div>
+        <form class="stdin" hidden autocomplete="off"><label for="entry"></label><div><span>&gt;</span><input id="entry" maxlength="400" spellcheck="false"><button data-en="Send">Enviar</button></div></form>
+        <div class="run-bottom"><span data-en="Quick mode · Basic Python">Vista rápida · Python básico</span><button class="stop-run" hidden data-en="Stop">Detener</button></div>
        </div>
        <div class="verdict" role="status"></div>
-       <div class="verdict-actions"><button class="locate" hidden>Ir a la línea</button><button class="fix-help" hidden>Ver pista</button></div>
-       <p class="run-note">La vista rápida simula el Python de los retos en tu dispositivo. Para otros programas usa <strong>Python 3 completo</strong>.</p>
+       <div class="verdict-actions"><button class="locate" hidden data-en="Go to line">Ir a la línea</button><button class="fix-help" hidden data-en="Show hint">Ver pista</button></div>
+       <p class="run-note">La vista rápida simula el Python de los retos en tu dispositivo. Para otros programas usa <strong data-en="Full Python 3">Python 3 completo</strong>.</p>
       </section>
       <section class="full-view" hidden>`
   root.innerHTML=editorPane+'<section class="terminal-pane">'+quick+(fileOnly?`
-      <div class="local-help"><h3>Python 3 sin conexión</h3>
+      <div class="local-help"><h3 data-en="Python 3 offline">Python 3 sin conexión</h3>
       <p>Para ejecutar Python dentro de esta página sin conexión, abre el lanzador <strong>Abrir-curso.py</strong> del ZIP con Python 3. También puedes usar la consola nativa:</p>
       <ol><li>Abre <strong>Consola-MrMars.py</strong> del ZIP con IDLE y pulsa F5.</li>
       <li class="free-native">Elige L para abrir la consola libre.</li><li class="guided-native">Selecciona la práctica <strong class="local-id"></strong>. La consola ejecuta el ejemplo y conserva sus variables.</li>
       <li>Pulsa «Copiar comando», pégalo junto a <code>&gt;&gt;&gt;</code> y pulsa Intro.</li></ol>
-      <button class="download-shell">Descargar consola .py</button>
+      <button class="download-shell" data-en="Download .py console">Descargar consola .py</button>
       <p>También puedes usar <code>python3 Consola-MrMars.py</code> en una terminal o <code>py Consola-MrMars.py</code> en Windows. Ejecuta solo código de confianza.</p></div>`:`
-      <p>Python 3 se ejecuta en este navegador. Escribe tu programa en el editor y pulsa «Ejecutar».</p>
-      <details><summary>Entradas para input()</summary>
-       <label for="python-stdin">Escribe una respuesta por línea, en orden.</label>
+      <p data-en="Python 3 runs in this browser. Write your program in the editor and press Run.">Python 3 se ejecuta en este navegador. Escribe tu programa en el editor y pulsa «Ejecutar».</p>
+      <details><summary data-en="Values for input()">Entradas para input()</summary>
+       <label for="python-stdin" data-en="Enter one response per line, in order.">Escribe una respuesta por línea, en orden.</label>
        <textarea id="python-stdin" rows="3" maxlength="4000"></textarea>
       </details>
-      <div class="lab-tools"><strong class="python-status" role="status">Python 3 · Listo</strong><button class="python-stop" hidden>Detener</button></div>
+      <div class="lab-tools"><strong class="python-status" role="status" data-en="Python 3 · Ready">Python 3 · Listo</strong><button class="python-stop" hidden data-en="Stop">Detener</button></div>
       <pre class="run-log python-output" tabindex="0" aria-label="Salida de Python 3"></pre>
-      ${local?'':'<button class="python-offline">Guardar Python 3 sin conexión · 13 MB</button><p class="python-cache-status" role="status"></p>'}`)+
+      ${local?'':'<button class="python-offline" data-en="Save Python 3 offline · 13 MB">Guardar Python 3 sin conexión · 13 MB</button><p class="python-cache-status" role="status"></p>'}`)+
       '</section>'+mentor+'</section></div>'
 
   const select=find('#exercisePick'),editor=find('#draft'),feedback=find('.copy-msg'),fallback=find('.fallback-copy')
-  for(const [idx] of drills.slice(0,lessons.length))select.add(new Option(String(idx+1).padStart(2,'0')+'. '+lessons[idx][0],String(idx)))
+  for(const [idx] of drills.slice(0,lessons.length))select.add(new Option('',String(idx)))
+  function localizePractice(){
+   if(typeof translateLabels==='function')translateLabels(root)
+   const english=consoleText(false,true)
+   const titles=typeof englishLessons==='undefined'?[]:englishLessons
+   for(const option of select.options){
+    const index=Number(option.value)
+    option.textContent=String(index+1).padStart(2,'0')+'. '+(english?titles[index]?.[0]??lessons[index][0]:lessons[index][0])
+   }
+   const faq=find('[data-course-faq]')
+   faq.href=english?'faq-en.html':'faq.html'
+   const query=find('#tutor-query')
+   query.placeholder=consoleText('Pregunta sobre Python o escribe «revisa mi código» para incluir el editor',
+    'Ask about Python or type “check my code” to include the editor')
+   query.setAttribute('aria-label',consoleText('Pregunta al tutor','Ask the tutor'))
+  }
+  localizePractice()
   const panel=find('.terminal-pane'),log=find('.run-log'),entry=find('#entry'),notice=find('.verdict')
   const board=find('.workbench'),state=find('.run-state'),inputBox=find('.stdin')
   const numbers=find('.line-gutter'),runButton=find('.play-run')
@@ -1135,7 +1161,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
   let pending=null,objectURL,timeoutId,inputs=[],errorLine=0
   let fullMode=false,pythonWorker,pythonTimer
   function groupView(full){
-    if(!full&&fullMode&&!fileOnly&&runButton.disabled)finishPython('Ejecución detenida.',true)
+    if(!full&&fullMode&&!fileOnly&&runButton.disabled)finishPython(consoleText('Ejecución detenida.','Execution stopped.'),true)
     fullMode=full
     find('.quick-tab').setAttribute('aria-pressed',String(!full))
     find('.full-tab').setAttribute('aria-pressed',String(full))
@@ -1162,7 +1188,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
     const count=editor.value.split('\n').length
     numbers.textContent=Array.from({length:count},(_,i)=>i+1).join('\n')
     numbers.scrollTop=editor.scrollTop
-    find('.cursor-pos').textContent=count+(count===1?' línea':' líneas')
+    find('.cursor-pos').textContent=count+(count===1?consoleText(' línea',' line'):consoleText(' líneas',' lines'))
   }
   editor.onscroll=()=>numbers.scrollTop=editor.scrollTop
   function done(){
@@ -1184,20 +1210,20 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
     done()
     log.textContent=''
     find('.copy-out').disabled=true
-    find('.copy-out').textContent='Copiar'
+    find('.copy-out').textContent=consoleText('Copiar','Copy')
     find('.locate').hidden=find('.fix-help').hidden=true
     inputs=[];errorLine=0;latestError=null
-    message('Listo','')
+    message(consoleText('Listo','Ready'),'')
   }
   find('.clear-out').onclick=wipe
   find('.stop-run').onclick=()=>{done();message('Detenido','Puedes editar el programa y volver a probarlo.')}
   find('.copy-out').onclick=async()=>{
-    try{await navigator.clipboard.writeText(log.textContent);find('.copy-out').textContent='Copiado'}
+    try{await navigator.clipboard.writeText(log.textContent);find('.copy-out').textContent=consoleText('Copiado','Copied')}
     catch{
       const range=document.createRange()
       range.selectNodeContents(log)
       window.getSelection().removeAllRanges();window.getSelection().addRange(range)
-      find('.copy-out').textContent='Seleccionado'
+      find('.copy-out').textContent=consoleText('Seleccionado','Selected')
     }
   }
   find('.locate').onclick=()=>{
@@ -1258,18 +1284,18 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
       message(tip?.[0]??error.kind,[error.message,tip?.[1]].filter(Boolean).join(' '),'warn')
       find('.fix-help').textContent='Entender el error'
       find('.fix-help').hidden=!tip
-      log.textContent+=(output&&!output.endsWith('\n')?'\n':'')+(errorLine?'Línea '+errorLine+' · ':'')+error.kind
+      log.textContent+=(output&&!output.endsWith('\n')?'\n':'')+(errorLine?consoleText('Línea ','Line ')+errorLine+' · ':'')+error.kind
     }else if(selected()===drills.length){
-      message(output?'Ejecutado':'Sin salida',output?'':'Usa print() para mostrar un valor.')
+      message(output?consoleText('Ejecutado','Finished'):consoleText('Sin salida','No output'),output?'':consoleText('Usa print() para mostrar un valor.','Use print() to display a value.'))
     }else{
       const target=drills[selected()][3].replace(/\n+$/,'')
       const result=output.replace(/\n+$/,'')
-      if(result===target)message('Salida correcta','¡Coincide con el resultado esperado!','ok')
-      else if(!output)message('Sin salida','Usa print() para mostrar un valor.')
+      if(result===target)message(consoleText('Salida correcta','Correct output'),consoleText('¡Coincide con el resultado esperado!','Matches the expected output!'),'ok')
+      else if(!output)message(consoleText('Sin salida','No output'),consoleText('Usa print() para mostrar un valor.','Use print() to display a value.'))
       else{
        const a=result.split('\n'),b=target.split('\n')
        const i=b.findIndex((s,n)=>s!==a[n])
-       message('Ejecutado',i<0?'El reto espera menos líneas de salida.':'La salida difiere del objetivo en la línea '+(i+1)+'.')
+       message(consoleText('Ejecutado','Finished'),i<0?'El reto espera menos líneas de salida.':'La salida difiere del objetivo en la línea '+(i+1)+'.')
        find('.fix-help').textContent='Ver pista'
        find('.fix-help').hidden=false
       }
@@ -1278,7 +1304,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
   }
   function execute(){
     done()
-    message('Ejecutando…','')
+    message(consoleText('Ejecutando…','Running…'),'')
     find('.stop-run').hidden=false
     runButton.disabled=true
     const failed=()=>{done();message('Sin vista rápida','Usa Python 3 completo para probar el programa.','warn')}
@@ -1322,38 +1348,56 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
    const norm=s=>s.trim().replace(/\r\n/g,'\n')
    const actual=norm(find('#result-text').value),expected=norm(drills[selected()][3])
    const status=find('.checked-msg')
-   if(!actual){status.textContent='Introduce primero el resultado.';return}
+   if(!actual){status.textContent=consoleText('Introduce primero el resultado.','Enter the result first.');return}
    const ok=actual===expected
    const lines=actual.split('\n'),target=expected.split('\n')
    const n=target.findIndex((s,i)=>s!==lines[i])
-   status.textContent=ok?'¡La salida coincide! Se ha comparado el texto, sin evaluar el código.':n<0?'Sobran líneas al final del resultado.':'Revisa la línea '+(n+1)+'. '+drills[selected()][2]
+   status.textContent=ok?consoleText('¡La salida coincide! Se ha comparado el texto, sin evaluar el código.','The output matches! The text was compared without running the code.'):n<0?consoleText('Sobran líneas al final del resultado.','There are extra lines at the end.'):'Revisa la línea '+(n+1)+'. '+drills[selected()][2]
   }
   find('#result-text').oninput=()=>find('.checked-msg').textContent=''
   function clear(){
    feedback.textContent='';fallback.hidden=true
   }
+  function updatePracticeLanguage(index,goal,hint){
+   const free=index===drills.length
+   const bookPage=lessons[index%lessons.length][1]
+   find('.lesson-ref').textContent=free?consoleText('Modo libre','Free practice'):
+    consoleText('Reto ','Challenge ')+(index+1)+(bookPage?consoleText(' · Pág. ',' · p. ')+bookPage:
+     consoleText(' · Contenido extra',' · Extra material'))
+   find('.challenge').textContent=goal
+   find('.hint-msg').textContent=hint
+  }
+  function changePracticeLanguage(){
+   localizePractice()
+   const index=selected()
+   const free=index===drills.length
+   const [,goal,hint]=free?[index,
+    consoleText('Prueba tu propio programa. Usa print() para mostrar el resultado.','Try your own program. Use print() to display the result.'),'']:
+    practiceDrill(index)
+   updatePracticeLanguage(index,goal,hint)
+   updateLines()
+  }
+  document.addEventListener('course-language-change',changePracticeLanguage)
   function loadExercise(){
-    if(fullMode&&!fileOnly&&runButton.disabled)finishPython('Ejecución detenida.',true)
+    if(fullMode&&!fileOnly&&runButton.disabled)finishPython(consoleText('Ejecución detenida.','Execution stopped.'),true)
     const idx=selected()
     const free=idx===drills.length
     board.classList.toggle('free-mode',free)
     find('.free').setAttribute('aria-pressed',String(free))
-    const [,goal,hint,result,starter,solution]=free?[drills.length,'Prueba tu propio programa. Usa print() para mostrar el resultado.','','',"print('Hola, Marte')",'']:drills[idx]
+    const [,goal,hint,result,starter,solution]=free?[drills.length,consoleText('Prueba tu propio programa. Usa print() para mostrar el resultado.','Try your own program. Use print() to display the result.'),'','',"print('Hola, Marte')",'']:practiceDrill(idx)
     find('.guided').setAttribute('aria-pressed',String(level===0))
     find('.extra').setAttribute('aria-pressed',String(level===1))
-    find('.lesson-ref').textContent=free?'Modo libre':'Reto '+(idx+1)+(lessons[idx%lessons.length][1]?' · Pág. '+lessons[idx%lessons.length][1]:' · Contenido extra')
+    updatePracticeLanguage(idx,goal,hint)
     find('.solution-msg').textContent=solution
     globalThis.Prism?.highlightElement(find('.solution-msg'))
     find('#result-text').value=''
     find('.checked-msg').textContent=''
     resetTutor()
-    find('.challenge').textContent=goal
     const originalLines=new Set(starter.split('\n'))
     find('.code-hint').textContent=solution.split('\n').find(line=>line.trim()&&!originalLines.has(line))||solution.split('\n')[0]
     globalThis.Prism?.highlightElement(find('.code-hint'))
     for(const step of board.querySelectorAll('.lab-help details'))step.open=false
     find('.code-step').hidden=find('.answer-step').hidden=true
-    find('.hint-msg').textContent=hint
     find('.goal-msg').textContent=result
     root.querySelectorAll('.exercise-pane details').forEach(d=>d.open=false)
     if(local)find('.local-id').textContent=idx+1
@@ -1447,9 +1491,9 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
   function runFullPython(){
     const output=find('.python-output')
     output.textContent=''
-    if(!editor.value.trim()){finishPython('Escribe código antes de ejecutar.');return}
+    if(!editor.value.trim()){finishPython(consoleText('Escribe código antes de ejecutar.','Enter code before running.'));return}
     done()
-    find('.python-status').textContent='Preparando Python 3…'
+    find('.python-status').textContent=consoleText('Preparando Python 3…','Preparing Python 3…')
     find('.python-stop').hidden=false
     runButton.disabled=true
     reveal()
@@ -1460,11 +1504,11 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
       pythonWorker.onmessage=({data})=>{
         if(data.type==='running'){
           clearTimeout(pythonTimer)
-          find('.python-status').textContent='Ejecutando…'
-          pythonTimer=setTimeout(()=>finishPython('Tiempo agotado. Revisa los bucles.',true),10000)
+          find('.python-status').textContent=consoleText('Ejecutando…','Running…')
+          pythonTimer=setTimeout(()=>finishPython(consoleText('Tiempo agotado. Revisa los bucles.','Time limit reached. Check the loops.'),true),10000)
         }else if(data.type==='output')output.append(data.text)
         else if(data.type==='load-error')failed()
-        else finishPython(data.type==='error'?'El programa terminó con un error.':'Ejecución terminada.')
+        else finishPython(data.type==='error'?consoleText('El programa terminó con un error.','The program stopped with an error.'):consoleText('Ejecución terminada.','Execution finished.'))
       }
       pythonTimer=setTimeout(failed,60000)
       const stdin=find('#python-stdin').value
@@ -1474,7 +1518,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
   if(fileOnly)find('.download-shell').onclick=()=>download(localFile,'Consola-MrMars.py')
   else{
     find('.copy-shell').hidden=true
-    find('.python-stop').onclick=()=>finishPython('Ejecución detenida.',true)
+    find('.python-stop').onclick=()=>finishPython(consoleText('Ejecución detenida.','Execution stopped.'),true)
     const saveEngine=find('.python-offline')
     if(saveEngine)saveEngine.onclick=()=>{
       const status=find('.python-cache-status')
@@ -1492,6 +1536,6 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
     }
   }
   loadExercise()
-  return ()=>{done();finishPython(null,true);resetTutor(true);codeMirror?.toTextArea()}
+  return ()=>{done();finishPython(null,true);resetTutor(true);document.removeEventListener('course-language-change',changePracticeLanguage);codeMirror?.toTextArea()}
 }
 

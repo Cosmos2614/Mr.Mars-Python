@@ -4,8 +4,8 @@
   const english=document.documentElement.lang==='en'
   const downloads={
    windows:['MrMars-Offline.zip','Descargar para Windows (.zip)','Extrae el ZIP y ejecuta Abrir-curso.py con Python 3.'],
-   debian:['mr-mars-python_1.2.6_all.deb','Descargar para Debian (.deb)','Instala con sudo apt install ./mr-mars-python_1.2.6_all.deb y abre Python con Mr.Mars desde el menú.'],
-   arch:['mr-mars-python-1.2.6-1-any.pkg.tar.zst','Descargar para Arch Linux','Instala con sudo pacman -U ./mr-mars-python-1.2.6-1-any.pkg.tar.zst y abre Python con Mr.Mars desde el menú.']
+   debian:['mr-mars-python_1.2.7_all.deb','Descargar para Debian (.deb)','Instala con sudo apt install ./mr-mars-python_1.2.7_all.deb y abre Python con Mr.Mars desde el menú.'],
+   arch:['mr-mars-python-1.2.7-1-any.pkg.tar.zst','Descargar para Arch Linux','Instala con sudo pacman -U ./mr-mars-python-1.2.7-1-any.pkg.tar.zst y abre Python con Mr.Mars desde el menú.']
   }
   const [file,label,help]=downloads[os.value]
   const link=document.querySelector('#download-course')
@@ -78,10 +78,14 @@
     })
    }
    await navigator.serviceWorker.ready
-   state.textContent='Ya puedes abrir las lecciones, el libro y la práctica rápida sin conexión.'
+   state.textContent=languageText('Ya puedes abrir las lecciones, el libro y la práctica rápida sin conexión.','Lessons, the book and quick practice are now available offline.')
+   state.dataset.es='Ya puedes abrir las lecciones, el libro y la práctica rápida sin conexión.'
+   state.dataset.en='Lessons, the book and quick practice are now available offline.'
    state.classList.add('ready')
   }catch{
-   state.textContent='No se pudo guardar la aplicación. Comprueba la conexión y el espacio disponible o descarga el ZIP.'
+   state.textContent=languageText('No se pudo guardar la aplicación. Comprueba la conexión y el espacio disponible o descarga el ZIP.','The app could not be saved. Check your connection and free space, or download the ZIP.')
+   state.dataset.es='No se pudo guardar la aplicación. Comprueba la conexión y el espacio disponible o descarga el ZIP.'
+   state.dataset.en='The app could not be saved. Check your connection and free space, or download the ZIP.'
   }
  }
  prepare()
