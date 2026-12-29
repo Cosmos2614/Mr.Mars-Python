@@ -998,3 +998,15 @@ html:not([lang="en"]) .only-english{display:none}
 
 .lab .console-language-note{max-width:50ch;margin:0 0 12px;padding:4px 8px 4px 10px;font-size:.79rem;line-height:1.35}
 .lab .console-language-note button{justify-content:center;min-height:32px;min-width:32px}
+
+.bar .nav-tool{border:0;background:transparent;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+.bar .nav-tool:hover{color:#fff}
+@media(min-width:861px){
+ .bar .links{gap:clamp(12px,1.8vw,26px)}
+}
+@media(min-width:1120px){
+ .syllabus{--gutter:clamp(28px,5vw,120px);max-width:1360px}
+ .course-layout{grid-template-columns:minmax(0,1fr) 196px}
+ .study-index{font-size:1rem}
+ .course-plan,.course-map .chapter-route p,.syllabus .module .row-info,.project-list small{font-size:16px;color:#c5d1e4}
+}

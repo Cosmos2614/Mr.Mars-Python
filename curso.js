@@ -304,7 +304,7 @@ function home(){
    '<small>'+completed+' / 4</small>'+(open?'⌃':'⌄')+'</button></h3>'+
    '<progress class="animated-meter module-meter" aria-label="Lecciones completadas en '+esc(name)+'" max="4" value="'+completed+
    '"></progress>';
-  html+='<div class="module-fold" '+(open?'':'inert')+'><div><ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessonTitle(i))+(courseLanguage==='en'&&!englishQuestions[i]?'<small class="quiz-language-tag" title="Quiz in Spanish">ES</small>':'')+'<small class="row-info">'+score(i)+'/8 <span>· '+readingLabel(lessons[i][1])+'</span></small>›</button></li>').join('')+'</ol></div></div>';
+  html+='<div class="module-fold" '+(open?'':'inert')+'><div><ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessonTitle(i))+(courseLanguage==='en'&&!englishQuestions[i]?'<small class="quiz-language-tag" title="Quiz in Spanish">ES</small>':'')+'<small class="row-info">'+score(i)+'/8</small>›</button></li>').join('')+'</ol></div></div>';
   html+='</article>'
  });
  renderModuleList(((selectedTier!==-1||pending||q)?'<div class="results" role="status">'+(n===0?languageText('Sin coincidencias','No matches'):n===1?languageText('1 lección','1 lesson'):n+languageText(' lecciones',' lessons'))+'<button data-act="clear">'+languageText('Quitar filtros','Clear filters')+'</button></div>':'')+html)
@@ -766,10 +766,12 @@ document.addEventListener('click',async e=>{
   editor.dispatchEvent(new Event('input',{bubbles:true}))
   break
  }
+ case 'nav-console':
  case 'practice':openShell(false);break;
  case 'challenge':openShell(true);break;
  case 'menu':toggleMenu(!$('.links').classList.contains('shown'));break;
  case 'start':lesson(nextLesson());break;
+ case 'nav-book':
  case 'book':book(page);break;
  case 'book-page':book(i);break;
  case 'chapter-quiz':{
