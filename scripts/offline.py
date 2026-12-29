@@ -104,7 +104,7 @@ standalone = re.sub(r'<p class="hero-tutor">.*?</p>', '', standalone, flags=re.S
 local_course = Path('curso.js').read_text().replace("lessons,from?idx:last,'',tutorProgress);","lessons,from?idx:last,localPython,tutorProgress);")
 explanations = Path('explicaciones.js').read_text(encoding='utf-8')
 english_course = Path("curso-en.js").read_text(encoding="utf-8")
-language_js = Path("idioma.js").read_text(encoding="utf-8")
+language_js = Path("i18n.js").read_text(encoding="utf-8")
 progress_js = Path('course-progress.js').read_text(encoding='utf-8')
 worker = Path('practica-worker.js').read_text()
 standalone += (

@@ -195,7 +195,7 @@ function filter(){expanded=new Set(selectedTier!==-1||pending||normalize($('#que
 $('#query').oninput=filter;
 function show(type,title,html){
  view=type;dlg.className=type;dlg.setAttribute('aria-label',title);
- dlg.firstElementChild.innerHTML='<div class="dialog-top"><span>'+esc(title)+'</span>'+languagePicker+'<button aria-label="Cerrar" class="close" data-act="close">✕</button></div>'+html;
+ dlg.firstElementChild.innerHTML='<div class="dialog-top"><span>'+esc(title)+'</span>'+languagePicker+'<button aria-label="Cerrar" data-i18n-label="nav.close" class="close" data-act="close">✕</button></div>'+html;
  translateLabels(dlg)
  if(!dlg.open)dlg.showModal();
  document.body.style.overflow='hidden';dlg.scrollTop=0;$('.close').focus({preventScroll:true})
@@ -409,9 +409,9 @@ function renderQuiz(submitted=false,streakReached=false,moveFocus=true){
   ?'<p class="feedback"><span class="answer-check" aria-hidden="true">✓</span> <strong data-en="Correct! ">¡Correcto! </strong>'+esc(why)+'</p>'+
    (streakReached?'<p class="answer-streak"><span aria-hidden="true">🚀</span> ¡3 seguidas!</p>':'')+
    '<progress class="animated-meter feedback-meter" aria-label="Aciertos de la lección" max="8" value="'+score(idx)+'"></progress>'+
-   '<button class="forward" data-act="forward" data-en="Continue">Continuar</button>'
+   '<button class="forward" data-act="forward" data-i18n="quiz.continue">Continuar</button>'
   :'<p class="feedback"><strong data-en="Review your answer.">Revisa tu respuesta.</strong> '+esc(why)+'</p>'+(hint&&hint!==why?'<p>'+esc(hint)+'</p>':'')+
-   '<button class="forward" data-act="retry" data-en="Continue">Continuar</button>';
+   '<button class="forward" data-act="retry" data-i18n="quiz.continue">Continuar</button>';
  translateLabels($('.options'))
  if(answer>=0){
   if(!ok){
