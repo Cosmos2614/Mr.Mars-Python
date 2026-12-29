@@ -65,18 +65,56 @@ picker.className='level-filter'
 picker.setAttribute('role','group')
 picker.setAttribute('aria-label','Filtrar por dificultad')
 picker.innerHTML=['Todos',...levels].map((name,i)=>'<button data-act="tier" data-i="'+(i-1)+'" data-en="'+(['All',...englishLevels][i])+'">'+name+'</button>').join('')
-$('#modules').before(picker)
+$('.filters').before(picker)
 const terms=lessons.map(([title,,body,code],i)=>normalize([difficulty(Math.floor(i/4)),modules[Math.floor(i/4)],title,body,code,...englishLessons[i],...bank[i].flatMap(([p,name,q])=>[p,name,q])].join(' ')));
 let mistakes=new Set(),marks=Array(8).fill(0),page=1,last=-1,view='',pending=false,expanded=new Set(),idx=0,step=0,leaf=1,answer=-1,review=false,back=false,zoom=false;
-function validate(d){
+function validate(d,replace=false){
  if(!d||d.course!==key||!Array.isArray(d.marks)||![4,8].includes(d.marks.length)||!d.marks.every(n=>Number.isInteger(n)&&n>=0&&n<=4294967295)||!Number.isInteger(d.page)||d.page<1||d.page>bookPages||!Number.isInteger(d.last)||d.last< -1||d.last>=lessons.length)throw Error('Datos inválidos');
  if(d.mistakes!==undefined&&(!Array.isArray(d.mistakes)||d.mistakes.length>256||!d.mistakes.every(n=>Number.isInteger(n)&&n>=0&&n<256)))throw Error();
+ if(replace){marks=Array(8).fill(0);mistakes.clear()}
  for(const n of d.mistakes||[])mistakes.add(n)
  marks=marks.map((m,i)=>(m|(d.marks[i]||0))>>>0);page=d.edition==='py4e-es'?d.page:1;last=d.last
 }
-const serialize=()=>JSON.stringify({course:key,edition:'py4e-es',marks,page,last,mistakes:[...mistakes]});
-function save(){try{localStorage.setItem(key,serialize())}catch{$('#alert').hidden=false}}
-try{const initial=localStorage.getItem(key);if(initial)validate(JSON.parse(initial))}catch{$('#alert').hidden=false}
+const serialize=(savedAt)=>JSON.stringify({course:key,edition:'py4e-es',marks,page,last,mistakes:[...mistakes],savedAt})
+const backupDatabase=openProgressBackup()
+let savedVersion=0,progressUnsaved=false
+function reflectStorage(){
+ $('#alert').hidden=!progressUnsaved
+ $('#alert span').textContent=languageText(
+  'El navegador ha bloqueado el guardado. Conserva una copia antes de cerrar.',
+  'The browser blocked saving. Download a copy before closing.')
+ $('#alert button').textContent=languageText('Exportar progreso','Export progress')
+ const status=$('.transfer .storage-status')
+ if(status)status.textContent=progressUnsaved
+  ?languageText('El progreso solo está disponible en esta sesión. Descarga una copia antes de cerrar.','Progress is available for this session. Download a copy before closing.')
+  :languageText('Guardado automático en este dispositivo.','Automatically saved on this device.')
+}
+function save(){
+ const version=savedVersion=Math.max(Date.now(),savedVersion+1)
+ const snapshot=serialize(version)
+ let localSaved=false
+ try{localStorage.setItem(key,snapshot);localSaved=true}catch{}
+ if(localSaved){progressUnsaved=false;reflectStorage()}
+ accessProgressBackup(backupDatabase,snapshot).then(
+  ()=>{if(version===savedVersion){progressUnsaved=false;reflectStorage()}},
+  ()=>{if(version===savedVersion&&!localSaved){progressUnsaved=true;reflectStorage()}},
+ )
+}
+function restoreSnapshot(snapshot){
+ if(!snapshot)return false
+ try{
+  const data=JSON.parse(snapshot)
+  const version=Number.isSafeInteger(data.savedAt)?data.savedAt:0
+  if(version<savedVersion)return false
+  validate(data,true)
+  savedVersion=version
+  return true
+ }catch{return false}
+}
+try{restoreSnapshot(localStorage.getItem(key))}catch{}
+const progressReady=accessProgressBackup(backupDatabase).then(snapshot=>{
+ if(restoreSnapshot(snapshot))home()
+},()=>{})
 const has=(i,s)=>!!(marks[s]&(1<<i));
 const score=i=>marks.filter((_,s)=>has(i,s)).length;
 const count=()=>lessons.filter((_,i)=>score(i)===8).length;
@@ -244,7 +282,7 @@ function home(){
    '<small>'+completed+' / 4</small>'+(open?'⌃':'⌄')+'</button></h3>'+
    '<progress class="animated-meter module-meter" aria-label="Lecciones completadas en '+esc(name)+'" max="4" value="'+completed+
    '"></progress>';
-  html+='<div class="module-fold" '+(open?'':'inert')+'><div><ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessonTitle(i))+'<small class="row-info">'+score(i)+'/8 <span>· '+readingLabel(lessons[i][1])+'</span></small>›</button></li>').join('')+'</ol></div></div>';
+  html+='<div class="module-fold" '+(open?'':'inert')+'><div><ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessonTitle(i))+(courseLanguage==='en'&&!englishQuestions[i]?'<small class="quiz-language-tag" title="Quiz in Spanish">ES</small>':'')+'<small class="row-info">'+score(i)+'/8 <span>· '+readingLabel(lessons[i][1])+'</span></small>›</button></li>').join('')+'</ol></div></div>';
   html+='</article>'
  });
  renderModuleList(((selectedTier!==-1||pending||q)?'<div class="results" role="status">'+(n===0?languageText('Sin coincidencias','No matches'):n===1?languageText('1 lección','1 lesson'):n+languageText(' lecciones',' lessons'))+'<button data-act="clear">'+languageText('Quitar filtros','Clear filters')+'</button></div>':'')+html)
@@ -264,7 +302,7 @@ const lessonTitles=lessons.map(([title])=>title)
 const tutorProgress=()=>courseProgressSummary(marks,last,lessonTitles)
 function openShell(from){
  fromExercise=from;
- show('lab','Consola de Python 3','<div id="lab-root"></div>');
+ show('lab',languageText('Consola de Python 3','Python 3 console'),'<p class="lesson-language-note only-english" lang="en">The console controls, challenges and tutor are in Spanish.</p><div id="lab-root" lang="es"></div>');
  stopConsole=mountPractice($('#lab-root'),lessons,from?idx:last,'',tutorProgress);
 }
 function closeView(){
@@ -282,7 +320,7 @@ function book(n,from=false){
  const original = pdf
    ? '<button data-act="pdf">Descargar PDF original</button>'
    : '<a href="pythonlearn.pdf" target="_blank" rel="noopener">PDF</a>';
- show('reader','Python para todos','<div class="book-head"><span>Charles R. Severance · '+bookPages+' páginas</span><div>'+(from?'<button data-act="close">‹ Lección</button>':'')+original+'</div></div><div class="reader-format"><button data-act="format" aria-pressed="false">Texto adaptable</button></div><div class="paper"><div class="book-sheet"><img alt=""></div><div class="book-text" lang="es" hidden></div></div><div class="tools"><button data-act="prev" aria-label="Página anterior">‹</button><label><input id="page" type="number" min="1" max="'+bookPages+'" aria-label="Página"> / '+bookPages+'</label><button data-act="next" aria-label="Página siguiente">›</button><button data-act="zoom"></button><select aria-label="Índice del libro"><option value="">Índice</option><option value="1">Portada</option>'+lessons.filter(([,p])=>p).map(([name,p])=>'<option value="'+p+'">'+esc(name)+' · pág. '+p+'</option>').join('')+'<option value="258">Índice analítico</option></select></div>');
+ show('reader','Python para todos','<p class="lesson-language-note only-english" lang="en">This reader uses the Spanish edition. <a href="https://www.py4e.com/book" target="_blank" rel="noopener">Read the English edition on Python for Everybody</a>.</p><div class="book-head"><span>Charles R. Severance · '+bookPages+' páginas</span><div>'+(from?'<button data-act="close">‹ Lección</button>':'')+original+'</div></div><div class="reader-format"><button data-act="format" aria-pressed="false">Texto adaptable</button></div><div class="paper"><div class="book-sheet"><img alt=""></div><div class="book-text" lang="es" hidden></div></div><div class="tools"><button data-act="prev" aria-label="Página anterior">‹</button><label><input id="page" type="number" min="1" max="'+bookPages+'" aria-label="Página"> / '+bookPages+'</label><button data-act="next" aria-label="Página siguiente">›</button><button data-act="zoom"></button><select aria-label="Índice del libro"><option value="">Índice</option><option value="1">Portada</option>'+lessons.filter(([,p])=>p).map(([name,p])=>'<option value="'+p+'">'+esc(name)+' · pág. '+p+'</option>').join('')+'<option value="258">Índice analítico</option></select></div>');
  $('#page').onchange=e=>go(+e.target.value||page);$('#page').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
  $('.tools select').onchange=e=>{if(e.target.value)go(+e.target.value);e.target.value=''};go(n)
 }
@@ -405,6 +443,7 @@ function pagePanel(n){
 const classroomTitle=()=>languageText('Lección ','Lesson ')+pad(idx+1)+languageText(' de 32 · ',' of 32 · ')+
  difficultyLabel(Math.floor(idx/4))+' · '+score(idx)+languageText('/8 aciertos','/8 correct')
 function refreshStudyText(){
+ $('.lesson-language-note').hidden=courseLanguage!=='en'||Boolean(englishQuestions[idx])
  const translation=englishWalkthroughs[idx]
  const [walkthrough,,,tip]=lessonExplanations[idx]
  $('.study-notes h2').textContent=lessonTitle(idx)
@@ -425,7 +464,12 @@ function refreshStudyText(){
 function study(){
  const [title,,desc,code]=lessons[idx];
  const [walkthrough,example,expected,tip]=lessonExplanations[idx]
- const explanation='<details class="lesson-explanation" open><summary data-en="Step-by-step explanation">Explicación paso a paso</summary>'+
+ const firstCommand=idx===0?`<section class="first-command">
+  <h3 data-en="Your first line in Python">Tu primera línea en Python</h3>
+  <pre><code class="language-python">print('Hola')</code></pre>
+  <p data-en="print shows the text inside the quotes. This line displays Hola.">print muestra el texto entre comillas. Esta línea muestra Hola.</p>
+ </section>`:''
+ const explanation='<details class="lesson-explanation"><summary data-en="Step-by-step explanation">Explicación paso a paso</summary>'+
   '<p class="lesson-walkthrough">'+esc(walkthrough)+'</p>'+
   '<div class="lesson-example-title"><h3 data-i18n="study.example">Ejemplo en Python</h3>'+
   '<button type="button" class="reading-jump" data-act="copy" data-i18n="study.copy">Copiar ejemplo</button></div>'+
@@ -438,7 +482,7 @@ function study(){
 
  const reading=bank[idx][step][0];
  const bookPanel=reading?'<section class="book-side" aria-label="Lectura del libro"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Abrir lector ampliado</button></section>':'';
- show('classroom',classroomTitle(),'<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p class="lesson-intro">'+esc(desc)+'</p><p class="lesson-objective"><strong data-i18n="study.objective">Objetivo</strong> <span></span></p>'+explanation+(!reading?'<p class="extension-note" data-en="Extra course material · No assigned page in the book.">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note" data-en="Suggested reading for this exercise.">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading" data-en="Read the Spanish book · page '+reading+'">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong data-en="Lesson topics">Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy" data-en="Copy">Copiar</button></div><pre><code class="language-python">'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
+ show('classroom',classroomTitle(),'<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p class="lesson-language-note" lang="en" hidden>The quiz and some explanations for this lesson are in Spanish. The introduction and practice guide are available in English.</p><p class="lesson-intro">'+esc(desc)+'</p><p class="lesson-objective"><strong data-i18n="study.objective">Objetivo</strong> <span></span></p>'+firstCommand+'<button type="button" class="reading-jump" data-act="questions" data-en="Jump to questions">Ir a las preguntas</button>'+explanation+(!reading?'<p class="extension-note" data-en="Extra course material · No assigned page in the book.">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note" data-en="Suggested reading for this exercise.">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading" data-en="Read the Spanish book · page '+reading+'">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong data-en="Lesson topics">Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy" data-en="Copy">Copiar</button></div><pre><code class="language-python">'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
  if(step===3&&drills.some(d=>d[0]===idx)){
   const labButton=document.createElement('button');labButton.className='try-shell';labButton.dataset.act='challenge';labButton.textContent='Practicar en la consola';
   $('.snippet').after(labButton);
@@ -539,16 +583,25 @@ function renderQuiz(submitted=false,streakReached=false,moveFocus=true){
  }else $('.explain').classList.remove('try-again')
 }
 function progress(){
- const title=count()===lessons.length?'¡Misión cumplida!':Math.round(100*solved()/256)+'% completado'
+ const complete=count()===lessons.length
+ const title=complete?languageText('¡Misión cumplida!','Mission complete!'):Math.round(100*solved()/256)+'% '+languageText('completado','complete')
+ const badges=[
+  [solved()>0,'Primer acierto','First correct answer','✓'],
+  [count()>0,'Primera lección','First lesson','🚀'],
+  [modules.some((_,i)=>perModule(i)===4),'Primer módulo','First module','🪐'],
+ ].filter(([earned])=>earned).map(([,es,en,icon])=>'<li><span aria-hidden="true">'+icon+'</span> '+languageText(es,en)+'</li>').join('')
+ const milestones=badges?'<h3 data-en="Badges">Insignias</h3><ul class="progress-badges">'+badges+'</ul>':''
+ const certificate=complete?'<button class="resume" data-act="certificate" data-en="Print completion certificate">Imprimir certificado del curso</button>':''
  const modulesList=modules.map((name,i)=>'<button class="summary" data-act="jump" data-i="'+i+'">'+esc(name)+'<small>'+perModule(i)+' / 4</small>›</button>').join('')
  const reset=solved()?'<button class="reset" data-act="reset">Reiniciar progreso</button>':''
  show('panel','Mi progreso','<div class="content stats"><h2>'+title+'</h2><p>Llevas '+solved()+' de 256 preguntas correctas y '+count()+' de 32 lecciones completas.</p>'+
-  '<h3>Copia de progreso</h3><div class="transfer"><div><button data-act="export">Exportar</button><label>Importar<input type="file" accept=".json,application/json" aria-label="Importar progreso"></label></div><p role="status">Tu avance se guarda en este navegador. Exporta una copia para llevarlo a otro dispositivo. Importar combina los aciertos de ambas versiones. Los fallos se retiran al acertar en una ronda de repaso.</p></div>'+
-  modulesList+'<button class="resume" data-act="start">'+startLabel()+' →</button>'+reset+'</div>');
+  '<h3 data-en="Progress backup">Copia de progreso</h3><div class="transfer"><p class="storage-status" role="status"></p><div><button data-act="export">Exportar</button><label>Importar<input type="file" accept=".json,application/json" aria-label="Importar progreso"></label></div><p role="status">Exporta una copia para llevarla a otro dispositivo. Importar combina los aciertos de ambas versiones. Los fallos se retiran al acertar en una ronda de repaso.</p></div>'+
+  milestones+modulesList+certificate+'<button class="resume" data-act="start">'+startLabel()+' →</button>'+reset+'</div>');
+ reflectStorage()
  $('.transfer input').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{if(f.size>4096)throw Error();validate(JSON.parse(await f.text()));save();pickModule();home();progress();$('.transfer p').textContent='Progreso combinado. Se han conservado todos tus aciertos.'}
-  catch{$('.transfer p').textContent='Archivo no válido. Selecciona un progreso de Mr.Mars.'}
+  try{if(f.size>4096)throw Error();validate(JSON.parse(await f.text()));save();pickModule();home();progress();$('.transfer p:not(.storage-status)').textContent='Progreso combinado. Se han conservado todos tus aciertos.'}
+  catch{$('.transfer p:not(.storage-status)').textContent='Archivo no válido. Selecciona un progreso de Mr.Mars.'}
  }
 }
 const pool=bank.flatMap((rows,i)=>rows.map((_,j)=>i*8+j))
@@ -585,7 +638,8 @@ function remember(id,ok,exam=false){
 }
 function startRound(errors){
  reviewing=errors
- const list=errors?[...mistakes]:pool.slice()
+ const englishPool=pool.filter(id=>englishQuestions[Math.floor(id/8)]?.[id%8])
+ const list=errors?[...mistakes]:courseLanguage==='en'?englishPool:pool.slice()
  if(!list.length)return
  for(let i=list.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1))
@@ -600,7 +654,7 @@ function showCard(){
  const optionList=written?writtenForm(done?$('#written-value')?.value:'',done):opts.map((item,k)=>'<button data-act="pick" data-i="'+k+'" '+(done?'disabled':'')+' class="'+(done?(k===right?'yes':choice===k?'no':''):'')+'"><b>'+'ABC'[k]+'</b><span>'+esc(item)+'</span></button>').join('')
  const result=done?'<div role="status" class="round-feedback '+(choice===right?'':'answer-shake')+'"><b>'+(choice===right?'<span class="answer-check" aria-hidden="true">✓</span> ¡Correcto!':written?'Respuesta esperada: '+esc(written[2][0])+'.':'La respuesta es la '+ 'ABC'[right]+'.')+'</b> '+esc(why)+'</div><button data-act="advance" class="forward">'+(turn+1===round.length?'Ver resultado':'Siguiente pregunta →')+'</button>':''
  const snippet=j===3?'<pre><code class="language-python">'+esc(lessons[i][3])+'</code></pre>':''
- show('panel round',reviewing?'Repasar fallos':'Prueba rápida','<div class="content"><div class="round-line"><span>'+(turn+1)+' de '+round.length+'</span><span>'+readingLabel(pg)+'</span></div><progress max="'+round.length+'" value="'+(turn+Number(done))+'"></progress><p class="round-sub">'+esc(lessonTitle(i))+' · '+esc(topic)+'</p>'+snippet+'<h3>'+esc(displayedPrompt(i,j,q))+'</h3><div class="options">'+optionList+'</div>'+result+'</div>')
+ show('panel round',reviewing?languageText('Repasar fallos','Review mistakes'):languageText('Prueba rápida','Quick quiz'),'<div class="content">'+(courseLanguage==='en'&&!englishQuestions[i]?'<p class="lesson-language-note" lang="en">This question is in Spanish.</p>':'')+'<div class="round-line"><span>'+(turn+1)+' de '+round.length+'</span><span>'+readingLabel(pg)+'</span></div><progress max="'+round.length+'" value="'+(turn+Number(done))+'"></progress><p class="round-sub">'+esc(lessonTitle(i))+' · '+esc(topic)+'</p>'+snippet+'<h3>'+esc(displayedPrompt(i,j,q))+'</h3><div class="options">'+optionList+'</div>'+result+'</div>')
  if(done){$('.round .forward').focus({preventScroll:true});$('.round-feedback').scrollIntoView({block:'nearest'})}
 }
 dlg.addEventListener('submit',event=>{
@@ -623,6 +677,14 @@ function endRound(){
  show('panel round','Resultado','<div class="content"><h2>'+(round.length-bad.length)+' de '+round.length+' aciertos</h2><p>'+(bad.length?'Vuelve al libro para revisar estas preguntas.':'¡Ronda completada sin errores!')+'</p>'+recap+'<div class="round-buttons">'+(mistakes.size?'<button data-act="errors" class="resume">Repasar fallos · '+mistakes.size+'</button>':'')+'<button data-act="round" class="read">Otra prueba</button></div></div>')
 }
 
+const headerLayout=matchMedia('(max-width:860px)')
+const headerLanguage=$('header [data-language]')
+function moveHeaderLanguage(){
+ if(headerLayout.matches)$('header .links').append(headerLanguage)
+ else $('header [data-act="progress"]').before(headerLanguage)
+}
+moveHeaderLanguage()
+headerLayout.addEventListener('change',moveHeaderLanguage)
 function toggleMenu(show){$('.links').classList.toggle('shown',show);$('.hamb').setAttribute('aria-expanded',String(show))}
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&$('.links').classList.contains('shown')){
@@ -633,6 +695,7 @@ document.addEventListener('keydown',event=>{
 document.addEventListener('click',async e=>{
  const button=e.target.closest('[data-act]'),act=button?.dataset.act,i=Number(button?.dataset.i);
  if(act!=='menu')toggleMenu(false);
+ if(act&&act!=='menu')await progressReady;
  if(e.target===dlg){closeView();return}
  switch(act){
  case 'free':openShell(false);$('.free').click();break;
@@ -701,6 +764,7 @@ document.addEventListener('click',async e=>{
  case 'clear':selectedTier=-1;pending=false;$('#query').value='';filter();break;
  case 'close':closeView();break;
  case 'lesson':lesson(i);break;
+ case 'questions':$('.question-title').focus({preventScroll:true});$('.question-title').scrollIntoView({block:'start'});break;
  case 'task':task(i);break;
  case 'expand':book(leaf,true);break;
  case 'prev':go(page-1);break;
@@ -731,6 +795,14 @@ document.addEventListener('click',async e=>{
   break;
  case 'forward':if(upcoming()>=0)task(upcoming());else if(idx<lessons.length-1&&(score(idx+1)<8||review))lesson(idx+1);else if(first()>=0)lesson(first());else progress();break;
  case 'progress':progress();break;
+ case 'certificate':
+  if(count()!==lessons.length)break
+  show('certificate','Mr.Mars Python','<div class="content certificate-sheet"><h2 data-en="Certificate of completion">Certificado de finalización</h2>'+
+   '<p data-en="Complete course · 32 lessons · 256 correct answers">Curso completo · 32 lecciones · 256 aciertos</p>'+
+   '<label><span data-en="Name on the certificate">Nombre en el certificado</span> <input type="text" maxlength="80"></label>'+
+   '<button data-act="print-certificate" data-en="Print">Imprimir</button></div>')
+  break;
+ case 'print-certificate':window.print();break;
  case 'backup':progress();$('[data-act="export"]').focus();break;
  case 'reset':if(confirm('¿Borrar todo tu progreso de esta copia?')){marks=Array(8).fill(0);mistakes.clear();last=-1;page=1;save();pickModule();home();progress()}break;
  case 'export':{
@@ -778,11 +850,12 @@ vid.addEventListener('seeked',schedule);window.addEventListener('scroll',schedul
 const languageNotice=document.createElement('p')
 languageNotice.className='app-alert language-notice'
 languageNotice.lang='en'
-languageNotice.textContent='All lesson introductions and the first four lessons’ quizzes and explanations are available in English. Later lesson details, the book and some practice tools are still in Spanish.'
+languageNotice.textContent='The first module includes English quizzes. All 32 lessons have English introductions and practice guides. Quizzes in later modules, the built-in book and the console are in Spanish.'
 $('#curso').before(languageNotice)
 function applyCourseLanguage(){
  languageNotice.hidden=courseLanguage!=='en'
  translateCourseShell()
+ reflectStorage()
  if(view==='classroom'){
   $('.dialog-top span').textContent=classroomTitle()
   dlg.setAttribute('aria-label',classroomTitle())

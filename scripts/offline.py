@@ -66,6 +66,8 @@ standalone = template[:template.index('<script id="worker-source"')].split('<!--
 language_select = re.search(r'<select class="course-language".*?</select>', html)[0]
 standalone = re.sub(r'<select class="course-language".*?</select>', "", standalone)
 standalone = standalone.replace('<button class="progress"', language_select + '<button class="progress"', 1)
+save_alert = re.search(r'<p id="alert"[^>]*>.*?</p>', html)[0]
+standalone = re.sub(r'<p id="alert"[^>]*>.*?</p>', lambda _: save_alert, standalone)
 course_nav = re.search(r'<nav class="links"[^>]*>.*?</nav>', html, re.S)[0]
 standalone = re.sub(r'<nav class="links"[^>]*>.*?</nav>', lambda _: course_nav, standalone, flags=re.S)
 standalone = standalone.replace("worker-src blob:", "worker-src 'self' blob:")

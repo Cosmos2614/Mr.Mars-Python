@@ -21,3 +21,26 @@ function courseProgressSummary(marks,last,titles=[]){
  return summary+' Para continuar: lección '+(next+1)+(titles[next]?' («'+titles[next]+'»)':'')+
   ', con '+scores[next]+' de '+questionsPerLesson+' aciertos.'
 }
+
+function openProgressBackup(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('mr-mars-course-backup',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('progress')
+  request.onsuccess=()=>resolve(request.result)
+  request.onerror=()=>reject(request.error)
+  request.onblocked=()=>reject(new Error('Progress backup is blocked'))
+ }).catch(()=>null)
+}
+
+async function accessProgressBackup(database,snapshot){
+ const db=await database
+ if(!db)throw new Error('Progress backup is unavailable')
+ return new Promise((resolve,reject)=>{
+  const transaction=db.transaction('progress',snapshot===undefined?'readonly':'readwrite')
+  const store=transaction.objectStore('progress')
+  const request=snapshot===undefined?store.get(courseProgressKey):store.put(snapshot,courseProgressKey)
+  transaction.oncomplete=()=>resolve(request.result)
+  transaction.onabort=()=>reject(transaction.error)
+  transaction.onerror=()=>reject(transaction.error)
+ })
+}
