@@ -175,7 +175,7 @@ function home(){
   html+='<div class="module-fold" '+(open?'':'inert')+'><div><ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessons[i][0])+'<small class="row-info">'+score(i)+'/8 <span>· '+readingLabel(lessons[i][1])+'</span></small>›</button></li>').join('')+'</ol></div></div>';
   html+='</article>'
  });
- $('#modules').innerHTML=((selectedTier!==-1||pending||q)?'<div class="results" role="status">'+(n===0?'Sin coincidencias':n===1?'1 lección':n+' lecciones')+'<button data-act="clear">Quitar filtros</button></div>':'')+html
+ $('#modules').innerHTML=((selectedTier!==-1||pending||q)?'<div class="results" role="status">'+(n===0?languageText('Sin coincidencias','No matches'):n===1?languageText('1 lección','1 lesson'):n+languageText(' lecciones',' lessons'))+'<button data-act="clear">'+languageText('Quitar filtros','Clear filters')+'</button></div>':'')+html
  $('#modules').querySelectorAll('progress').forEach(bar=>fillProgress(bar,bar.value))
 }
 function filter(){expanded=new Set(selectedTier!==-1||pending||normalize($('#query').value)?modules.map((_,i)=>i):[0]);home()}

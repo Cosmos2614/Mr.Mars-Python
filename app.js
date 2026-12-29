@@ -1,16 +1,23 @@
 (()=>{
  const os=document.querySelector('#offline-os')
  if(os)os.onchange=()=>{
+  const english=document.documentElement.lang==='en'
   const downloads={
    windows:['MrMars-Offline.zip','Descargar para Windows (.zip)','Extrae el ZIP y ejecuta Abrir-curso.py con Python 3.'],
-   debian:['mr-mars-python_1.1.6_all.deb','Descargar para Debian (.deb)','Instala con sudo apt install ./mr-mars-python_1.1.6_all.deb y abre Python con Mr.Mars desde el menú.'],
-   arch:['mr-mars-python-1.1.6-1-any.pkg.tar.zst','Descargar para Arch Linux','Instala con sudo pacman -U ./mr-mars-python-1.1.6-1-any.pkg.tar.zst y abre Python con Mr.Mars desde el menú.']
+   debian:['mr-mars-python_1.1.7_all.deb','Descargar para Debian (.deb)','Instala con sudo apt install ./mr-mars-python_1.1.7_all.deb y abre Python con Mr.Mars desde el menú.'],
+   arch:['mr-mars-python-1.1.7-1-any.pkg.tar.zst','Descargar para Arch Linux','Instala con sudo pacman -U ./mr-mars-python-1.1.7-1-any.pkg.tar.zst y abre Python con Mr.Mars desde el menú.']
   }
   const [file,label,help]=downloads[os.value]
   const link=document.querySelector('#download-course')
   link.href=file
-  link.textContent=label
-  document.querySelector('#offline-help').textContent=help
+  const englishDownloads={
+   windows:['Download for Windows (.zip)','Extract the ZIP and run Abrir-curso.py with Python 3.'],
+   debian:['Download for Debian (.deb)','Install with sudo apt install ./'+file+' and open Python with Mr.Mars from the menu.'],
+   arch:['Download for Arch Linux','Install with sudo pacman -U ./'+file+' and open Python with Mr.Mars from the menu.']
+  }
+  const [caption,instructions]=english?englishDownloads[os.value]:[label,help]
+  link.textContent=caption
+  document.querySelector('#offline-help').textContent=instructions
  }
 
  const dialog=document.querySelector('#install-dialog')
@@ -20,7 +27,8 @@
  const standalone=matchMedia('(display-mode: standalone)')
  let promptEvent
  function update(installed=standalone.matches){
-  guide.querySelector('span').textContent=installed?'Estado de la aplicación':'Instalar aplicación'
+  guide.querySelector('span').textContent=document.documentElement.lang==='en'
+   ?(installed?'App status':'Install app'):(installed?'Estado de la aplicación':'Instalar aplicación')
   document.querySelector('#install-steps').hidden=installed
   install.hidden=!promptEvent||installed
  }
@@ -41,6 +49,11 @@
   if((await event.userChoice).outcome==='accepted')dialog.close()
  }
  update()
+ os?.onchange()
+ document.addEventListener('course-language-change',()=>{
+  update()
+  os?.onchange()
+ })
  function openShortcut(){
   if(document.querySelector('#win').open)return
   if(location.hash==='#consola')openShell(false)

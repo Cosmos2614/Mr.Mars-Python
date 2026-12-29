@@ -44,7 +44,7 @@
  </g></svg><span>Mr<span>.</span>Mars</span></a>
 <nav class="links" aria-label="Principal"><a data-en="Home" href="#inicio" aria-current="location">Inicio</a><a data-en="Course" href="#curso">Curso</a><a data-en="Practice" href="#practicar">Practicar</a></nav>
 
-<select class="course-language" data-language aria-label="Idioma / Language"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option></select><button class="progress" data-act="progress" data-en="My progress">Mi progreso</button><button class="hamb" aria-label="Menú" data-act="menu" aria-expanded="false">☰</button></div></header>
+<select class="course-language" data-language aria-label="Idioma"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option></select><button class="progress" data-act="progress" data-en="My progress">Mi progreso</button><button class="hamb" aria-label="Menú" data-act="menu" aria-expanded="false">☰</button></div></header>
 <p id="alert" hidden class="app-alert" role="status">No se pudo guardar en el navegador. Usa «Exportar» en Mi progreso antes de cerrar.</p>
 <main><div class="trip" id="inicio"><section class="flight scroll-scrub">
  <div class="scroll-scrub__stage"><div class="scroll-scrub__media"><video muted playsinline preload="none" class="scroll-scrub__video" poster="marte.png" data-src="viaje.mp4"></video></div></div>
@@ -81,25 +81,25 @@
  </nav>
  <div class="missions" id="practicar">
  <section class="mission">
-  <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4"/><path d="m6 8 4 4-4 4m7 0h5"/></svg>Laboratorio de Python 3</h3>
-  <p>Empieza con la vista rápida. Python 3 completo necesita unos 13 MB la primera vez en la web. Puedes usar el tutor de fichas sin descargar un modelo de IA.</p>
+  <h3 data-en="Python 3 lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4"/><path d="m6 8 4 4-4 4m7 0h5"/></svg>Laboratorio de Python 3</h3>
+  <p data-en="Start with quick practice. Full Python 3 needs about 13 MB on first use online. The tutor cards work without an AI model.">Empieza con la vista rápida. Python 3 completo necesita unos 13 MB la primera vez en la web. Puedes usar el tutor de fichas sin descargar un modelo de IA.</p>
   <div><button data-act="practice" data-en="Open console →">Abrir consola →</button><button data-act="free" data-en="Free practice">Modo libre</button></div>
  </section>
  <section class="mission">
-  <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 20 4m-3 0h3v3"/></svg>Prueba rápida</h3>
-  <p>Responde 10 preguntas al azar, de opción múltiple o de respuesta escrita, y repasa tus fallos.</p>
+  <h3 data-en="Quick quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 20 4m-3 0h3v3"/></svg>Prueba rápida</h3>
+  <p data-en="Answer 10 random multiple-choice or written questions, then review your mistakes.">Responde 10 preguntas al azar, de opción múltiple o de respuesta escrita, y repasa tus fallos.</p>
   <div><button class="review-go" data-act="round" data-en="Start quiz">Empezar prueba</button><button data-act="errors" disabled>Repasar fallos · 0</button></div>
  </section>
 </div>
 <section class="project-list" aria-labelledby="projects-title"><h3 id="projects-title" data-en="Practice projects">Proyectos para practicar</h3><div>
-<button data-act="project" data-i="2"><span class="project-drawing" aria-hidden="true">🧮</span><strong data-en="Calculator">Calculadora</strong> <small>Tras números y operaciones</small></button>
-<button data-act="project" data-i="5"><span class="project-drawing" aria-hidden="true">📋</span><strong data-en="To-do list">Lista de tareas</strong> <small>Tras diccionarios</small></button>
-<button data-act="project" data-i="7"><span class="project-drawing" aria-hidden="true">🎲</span><strong data-en="Guess the number">Adivina el número</strong> <small>Tras bucles · prueba 3, 9 y 7</small></button>
+<button data-act="project" data-i="2"><span class="project-drawing" aria-hidden="true">🧮</span><strong data-en="Calculator">Calculadora</strong> <small data-en="After numbers and operations">Tras números y operaciones</small></button>
+<button data-act="project" data-i="5"><span class="project-drawing" aria-hidden="true">📋</span><strong data-en="To-do list">Lista de tareas</strong> <small data-en="After dictionaries">Tras diccionarios</small></button>
+<button data-act="project" data-i="7"><span class="project-drawing" aria-hidden="true">🎲</span><strong data-en="Guess the number">Adivina el número</strong> <small data-en="After loops · try 3, 9 and 7">Tras bucles · prueba 3, 9 y 7</small></button>
 </div></section>
 <section class="final-mission" aria-labelledby="final-title">
- <h3 id="final-title">Proyecto final · Informe de telemetría</h3>
+ <h3 id="final-title" data-en="Final project · Telemetry report">Proyecto final · Informe de telemetría</h3>
  <p>Usa funciones, listas y condicionales para resumir las lecturas de un sensor marciano. Los números negativos son lecturas inválidas y el cero sí cuenta.</p>
- <details><summary>Guía y casos de prueba</summary>
+ <details><summary data-en="Guide and test cases">Guía y casos de prueba</summary>
   <ol>
    <li>Recorre las lecturas con un bucle y guarda en una lista las que sean mayores o iguales a cero.</li>
    <li>Si la lista queda vacía, devuelve <code>Sin datos</code>. Si hay datos, calcula el máximo y la cantidad de lecturas válidas.</li>
@@ -163,14 +163,14 @@ print("Binaria:", binaria(datos, 127))</template>
  </details>
 </section>
 <section id="avisar" class="course-book report-problem" aria-labelledby="report-title">
- <div><h3 id="report-title">¿Necesitas ayuda?</h3>
+ <div><h3 id="report-title" data-en="Need help?">¿Necesitas ayuda?</h3>
  <p>Para una duda de Python, abre el tutor o la FAQ. Si falla la web o un reto, indica dónde ocurrió y qué esperabas. El aviso en GitHub es público y requiere iniciar sesión. Evita incluir datos personales.</p></div>
- <div class="course-book-actions"><button data-act="tutor">Abrir tutor</button><a href="faq.html">Consultar FAQ</a><a href="https://github.com/Cosmos2614/Mr.Mars-Python">Ver repositorio</a></div>
- <div class="course-book-actions"><a href="https://github.com/Cosmos2614/Mr.Mars-Python/issues/new?title=Problema+en+Mr.Mars+Python&amp;body=%23%23%23+%C2%BFD%C3%B3nde+ocurri%C3%B3%3F%0AIndica+la+secci%C3%B3n%2C+la+lecci%C3%B3n+o+la+pregunta.%0A%0A%23%23%23+%C2%BFQu%C3%A9+pas%C3%B3%3F%0ADescribe+el+problema+y+qu%C3%A9+esperabas+que+ocurriera.%0A%0A%23%23%23+%C2%BFC%C3%B3mo+puedo+reproducirlo%3F%0AEscribe+los+pasos+y%2C+si+ayuda%2C+indica+el+dispositivo+y+el+navegador.%0A" target="_blank" rel="noopener">Avisar de un problema en GitHub ↗</a></div>
+ <div class="course-book-actions"><button data-act="tutor" data-en="Open tutor">Abrir tutor</button><a href="faq.html" data-course-faq data-en="Browse FAQ">Consultar FAQ</a><a href="https://github.com/Cosmos2614/Mr.Mars-Python" data-en="View repository">Ver repositorio</a></div>
+ <div class="course-book-actions"><a href="https://github.com/Cosmos2614/Mr.Mars-Python/issues/new?title=Problema+en+Mr.Mars+Python&amp;body=%23%23%23+%C2%BFD%C3%B3nde+ocurri%C3%B3%3F%0AIndica+la+secci%C3%B3n%2C+la+lecci%C3%B3n+o+la+pregunta.%0A%0A%23%23%23+%C2%BFQu%C3%A9+pas%C3%B3%3F%0ADescribe+el+problema+y+qu%C3%A9+esperabas+que+ocurriera.%0A%0A%23%23%23+%C2%BFC%C3%B3mo+puedo+reproducirlo%3F%0AEscribe+los+pasos+y%2C+si+ayuda%2C+indica+el+dispositivo+y+el+navegador.%0A" target="_blank" rel="noopener" data-en="Report a problem on GitHub ↗">Avisar de un problema en GitHub ↗</a></div>
 </section>
 <section class="offline-download" aria-labelledby="offline-title">
  <div><h3 id="offline-title" data-en="Study offline">Estudia sin conexión</h3>
- <p>Descarga el curso, el libro y el motor de Python 3 para estudiar sin internet. La IA opcional se descarga por separado.</p></div>
+ <p data-en="Download the course, book and Python 3 runtime to study offline. The optional AI download is separate.">Descarga el curso, el libro y el motor de Python 3 para estudiar sin internet. La IA opcional se descarga por separado.</p></div>
  <div class="offline-choice"><label for="offline-os" data-en="Which operating system do you use?">¿Qué sistema operativo tienes?</label>
  <select id="offline-os" aria-describedby="offline-help"><option value="windows">Windows</option><option value="debian">Linux (Debian)</option><option value="arch">Linux (Arch Linux)</option></select>
  <p id="offline-help" role="status">Extrae el ZIP y ejecuta Abrir-curso.py con Python 3.</p>
@@ -184,7 +184,7 @@ print("Binaria:", binaria(datos, 127))</template>
  <div class="app-id"><img src="mars-192.png" width="64" height="64" alt=""><div><h2 id="install-title">Mr.Mars Python</h2><small>Creada por Mr.Mars</small></div></div>
  <p id="offline-state" role="status">Guardando las lecciones, el libro y la práctica rápida en este navegador…</p>
  <div id="install-steps">
- <button id="install-now" hidden>Instalar aplicación</button>
+ <button id="install-now" hidden data-en="Install app">Instalar aplicación</button>
  <p><b>Android</b><br>En Chrome, abre el menú ⋮ y elige «Añadir a pantalla de inicio» y «Instalar».</p>
  <p><b>Windows y Linux</b><br>Abre esta página en Chrome o Edge y pulsa el icono de instalación de la barra de direcciones. También puedes buscar «Instalar» en el menú del navegador.</p>
  </div>

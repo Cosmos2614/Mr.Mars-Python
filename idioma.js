@@ -7,7 +7,7 @@ try{
 }catch{}
 
 const languageText=(spanish,english)=>courseLanguage==='en'?english:spanish
-const languagePicker='<select class="course-language" data-language aria-label="Idioma / Language"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option></select>'
+const languagePicker='<select class="course-language" data-language aria-label="Idioma"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option></select>'
 const spanishLabels=new WeakMap()
 
 function translateLabels(root=document){
@@ -19,7 +19,10 @@ function translateLabels(root=document){
   if(!spanishLabels.has(label))spanishLabels.set(label,text.nodeValue)
   text.nodeValue=languageText(spanishLabels.get(label),label.dataset.en)
  }
- for(const select of root.querySelectorAll('[data-language]'))select.value=courseLanguage
+ for(const select of root.querySelectorAll('[data-language]')){
+  select.value=courseLanguage
+  select.setAttribute('aria-label',languageText('Idioma','Language'))
+ }
 }
 
 function translateCourseShell(){
@@ -36,6 +39,5 @@ document.addEventListener('change',event=>{
  if(!event.target.matches('[data-language]'))return
  courseLanguage=event.target.value==='en'?'en':'es'
  try{localStorage.setItem(languageKey,courseLanguage)}catch{}
- translateCourseShell()
  document.dispatchEvent(new Event('course-language-change'))
 })

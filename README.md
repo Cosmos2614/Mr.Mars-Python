@@ -39,7 +39,7 @@ El Worker comprueba el origen de GitHub Pages y aplica un límite de seis solici
 
 ### Paquete para Debian
 
-Para generar el instalador a partir del ZIP offline del repositorio, ejecuta `sh scripts/debian.sh 1.1.6 ./mr-mars-python_1.1.6_all.deb` en Debian. Instálalo con `sudo apt install ./mr-mars-python_1.1.6_all.deb` y busca **Python con Mr.Mars** en el menú, o ejecuta `mr-mars-python`. El lanzador abre el navegador y muestra una terminal que debe quedar abierta mientras estudias.
+Para generar el instalador a partir del ZIP offline del repositorio, ejecuta `sh scripts/debian.sh 1.1.7 ./mr-mars-python_1.1.7_all.deb` en Debian. Instálalo con `sudo apt install ./mr-mars-python_1.1.7_all.deb` y busca **Python con Mr.Mars** en el menú, o ejecuta `mr-mars-python`. El lanzador abre el navegador y muestra una terminal que debe quedar abierta mientras estudias.
 
 El paquete incluye el libro y el motor de Python en el navegador. Los modelos opcionales de Qwen se descargan por separado. Puedes trasladar el avance de la web con **Mi progreso → Exportar** y luego **Importar** en la versión instalada.
 
@@ -55,4 +55,4 @@ Las lecciones, los textos y los ejercicios originales de Mr.Mars se publican baj
 
 ### Paquete para Arch Linux
 
-El selector «Estudia sin conexión» ofrece un paquete para Arch Linux. Instálalo con `sudo pacman -U ./mr-mars-python-1.1.6-1-any.pkg.tar.zst`. Requiere Python, xdg-utils y un navegador. Para reconstruirlo desde el paquete Debian del repositorio, ejecuta `sh scripts/arch.sh` (requiere dpkg-deb, tar y zstd).
+El selector «Estudia sin conexión» ofrece un paquete para Arch Linux. Instálalo con `sudo pacman -U ./mr-mars-python-1.1.7-1-any.pkg.tar.zst`. Requiere Python, xdg-utils y un navegador. Para reconstruirlo desde el paquete Debian del repositorio, ejecuta `sh scripts/arch.sh` (requiere dpkg-deb, tar y zstd).
