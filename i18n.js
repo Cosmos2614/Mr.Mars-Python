@@ -25,7 +25,7 @@ const courseLocales={
   },
  },
  en:{
-  name:'English',
+  name:'English (beta)',
   faq:'faq-en.html',
   messages:{
    'language.label':'Language',

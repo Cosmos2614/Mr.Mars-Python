@@ -883,7 +883,6 @@ button:not(:disabled):active,.scroll-scrub__actions .read:active{scale:.98}
 
 .course-language{max-width:7rem;padding:5px 4px;color:var(--ink);background:#161f32;border:1px solid var(--edge);border-radius:8px;font:inherit;font-size:.82rem}
 .dialog-top .course-language{margin-left:auto}
-.language-notice{margin:14px auto;max-width:min(94%,900px)}
 @media(max-width:420px){.bar .course-language{max-width:5rem}.bar .progress{font-size:.75rem;padding-inline:5px}}
 
 /* A shared Python palette for Prism examples and the CodeMirror editor. */
@@ -956,4 +955,20 @@ html:not([lang="en"]) .only-english{display:none}
  dialog.certificate .dialog-top select,dialog.certificate button{display:none}
  dialog.certificate .dialog-top{position:static;color:#111;background:#fff}
  dialog.certificate input{color:#111;background:#fff;border:0;border-bottom:1px solid #111}
+}
+
+.language-notice{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;max-width:none;margin:0 0 14px;padding:8px 10px 8px 12px;border:1px solid #3c5167;border-radius:8px;background:#141f30;color:#c8d8e9;text-align:left;font-size:.85rem;line-height:1.45}
+.language-notice[hidden]{display:none}
+.language-notice p{margin:4px 0}
+.language-notice strong{color:#e4edf8}
+.language-notice button{flex:none;min-width:32px;min-height:32px;padding:0;border:1px solid transparent;border-radius:6px;color:#e4edf8;background:transparent;font:inherit;font-size:1.35rem}
+.language-notice button:hover,.language-notice button:focus-visible{border-color:#829ab3;background:#213047}
+.course-map .chapter-route{margin:12px 0 0;padding:10px 0 0;border:0;border-top:1px solid var(--edge);background:none;border-radius:0}
+.course-map .chapter-route h3{margin:0 0 6px;font-size:1rem}
+@media(max-width:600px){
+ #modules{--route-lane:48px}
+ .course-track .module:not(:last-child)::before{left:calc(-1 * var(--route-lane) + 18px);width:12px}
+ .module-planet{width:30px;height:30px;left:calc(-1 * var(--route-lane) + 3px);top:22px}
+ .module:nth-of-type(even) .module-planet{left:calc(-1 * var(--route-lane) + 15px)}
+ .course-track .module h3 .module-planet img{width:25px;height:25px}
 }

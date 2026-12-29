@@ -847,13 +847,26 @@ if(vid.dataset.src&&!reduced.matches&&!connection?.saveData&&!['slow-2g','2g','3
 }
 function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh)}}
 vid.addEventListener('seeked',schedule);window.addEventListener('scroll',schedule,{passive:true});
-const languageNotice=document.createElement('p')
-languageNotice.className='app-alert language-notice'
+const languageNotice=document.createElement('aside')
+languageNotice.className='language-notice'
 languageNotice.lang='en'
-languageNotice.textContent='The first module includes English quizzes. All 32 lessons have English introductions and practice guides. Quizzes in later modules, the built-in book and the console are in Spanish.'
-$('#curso').before(languageNotice)
+languageNotice.hidden=true
+languageNotice.innerHTML='<p><strong>English beta</strong> · Module 1 quizzes and all lesson guides are available in English. Later quizzes, the in-course book and the console are in Spanish.</p>'+
+ '<button type="button" aria-label="Dismiss English beta notice">×</button>'
+$('.route-heading').before(languageNotice)
+const betaNoticeKey='mr-mars-english-beta-dismissed'
+let betaNoticeDismissed=false
+try{betaNoticeDismissed=sessionStorage.getItem(betaNoticeKey)==='1'}catch{}
+languageNotice.querySelector('button').onclick=()=>{
+ betaNoticeDismissed=true
+ languageNotice.hidden=true
+ try{sessionStorage.setItem(betaNoticeKey,'1')}catch{}
+ const heading=$('.route-heading h2')
+ heading.tabIndex=-1
+ heading.focus({preventScroll:true})
+}
 function applyCourseLanguage(){
- languageNotice.hidden=courseLanguage!=='en'
+ languageNotice.hidden=courseLanguage!=='en'||betaNoticeDismissed
  translateCourseShell()
  reflectStorage()
  if(view==='classroom'){
