@@ -325,7 +325,7 @@ const lessonTitles=lessons.map(([title])=>title)
 const tutorProgress=()=>courseProgressSummary(marks,last,lessonTitles)
 function openShell(from){
  fromExercise=from;
- show('lab',languageText('Consola de Python 3','Python 3 console'),'<p class="lesson-language-note only-english" lang="en">Challenge instructions and core console controls are available in English. Some tutor responses are in Spanish.</p><div id="lab-root"></div>');
+ show('lab',languageText('Consola de Python 3','Python 3 console'),'<div id="lab-root"></div>');
  stopConsole=mountPractice($('#lab-root'),lessons,from?idx:last,'',tutorProgress);
 }
 function closeView(){

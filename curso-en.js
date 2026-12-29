@@ -431,7 +431,7 @@ const englishWrittenPrompts=[
 
 
 const englishDrills=[
- ["Add a third message saying «En órbita» after takeoff.", "Write another call to print at the end. The text is enclosed in quotes."],
+ ["Add a third line that prints exactly «En órbita» after the two messages in the editor.", "Write another call to print at the end. The text is enclosed in quotes."],
  ["Change the destination so that the ship greets the Moon.", "Change the text of the destination variable and keep the call to print."],
  ["In addition to full boxes, it shows how many samples are left loose.", "The operador % calcula the rest. Try printing carga % 5 on another line."],
  ["Make the comparison ignore case.", "Use clave.lower() to compare the lowercase word with 'marte'."],

@@ -1029,6 +1029,10 @@ function practiceDrill(index){
  return translation?[original[0],...translation,...original.slice(3)]:original
 }
 
+const consoleNoticeKey='mr-mars-english-console-dismissed'
+let consoleNoticeDismissed=false
+try{consoleNoticeDismissed=sessionStorage.getItem(consoleNoticeKey)==='1'}catch{}
+
 function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=>'') {
   const local = Boolean(localFile)
   const fileOnly = location.protocol==='file:'
@@ -1040,6 +1044,10 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
       <select id="exercisePick" aria-label="Elige una práctica"></select>
       <div class="stages"><button class="guided" data-en="01 · Guided">01 · Guiado</button><button class="extra" data-en="02 · Challenge">02 · Desafío</button><button class="free" data-en="Free practice">Libre</button></div>
       <div class="lab-tools"><strong class="lesson-ref"></strong><button class="jump-tutor" data-en="Ask the tutor ↓">Consultar al tutor ↓</button></div><p class="challenge"></p>
+      <aside class="language-notice only-english console-language-note" lang="en" aria-label="English console note">
+       <p>Keep the original strings when matching a challenge’s expected output. Some tutor replies are in Spanish.</p>
+       <button type="button" aria-label="Dismiss English console note">×</button>
+      </aside>
       <div class="lab-tools"><label for="draft" data-en="Code editor">Código editable</label><button class="restore-code" data-en="Restore example">Restaurar ejemplo</button></div>
       <div class="code-frame"><pre class="line-gutter" aria-hidden="true"></pre><textarea id="draft" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" maxlength="8000" aria-label="Código de Python"></textarea></div><div class="code-keys" aria-label="Atajos para escribir Python"><button type="button" data-key="0" aria-label="Sangría" data-en="Indent">Sangría</button><button type="button" data-key="1" aria-label="( )">( )</button><button type="button" data-key="2" aria-label="Comillas" data-en="Quotes">Comillas</button><button type="button" data-key="3" aria-label="Dos puntos" data-en="Colon">Dos puntos</button><button type="button" data-key="4" aria-label="Corchetes" data-en="Brackets">Corchetes</button><button type="button" data-key="5" aria-label="Borrar sangría" data-en="Remove indent">Borrar sangría</button></div><div class="code-foot"><span class="cursor-pos"></span><span>Ctrl / ⌘ + Intro</span></div>
       <div class="buffer-actions"><button class="play-run" title="Ctrl o ⌘ + Intro" data-en="Run"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>Ejecutar</button><button class="copy-shell" data-en="Copy command">Copiar comando</button><button class="save-code" data-en="Save .py">Guardar .py</button></div>
@@ -1121,6 +1129,14 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
       '</section>'+mentor+'</section></div>'
 
   const select=find('#exercisePick'),editor=find('#draft'),feedback=find('.copy-msg'),fallback=find('.fallback-copy')
+  const consoleNotice=find('.console-language-note')
+  consoleNotice.hidden=consoleNoticeDismissed
+  consoleNotice.querySelector('button').onclick=()=>{
+   consoleNoticeDismissed=true
+   consoleNotice.hidden=true
+   try{sessionStorage.setItem(consoleNoticeKey,'1')}catch{}
+   select.focus({preventScroll:true})
+  }
   for(const [idx] of drills.slice(0,lessons.length))select.add(new Option('',String(idx)))
   function localizePractice(){
    if(typeof translateLabels==='function')translateLabels(root)

@@ -995,3 +995,6 @@ html:not([lang="en"]) .only-english{display:none}
 @media(max-width:600px){
  .lab .code-keys button,.lab .buffer-actions button{min-height:44px}
 }
+
+.lab .console-language-note{max-width:50ch;margin:0 0 12px;padding:4px 8px 4px 10px;font-size:.79rem;line-height:1.35}
+.lab .console-language-note button{justify-content:center;min-height:32px;min-width:32px}
