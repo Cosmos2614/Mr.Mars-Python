@@ -154,12 +154,13 @@ $('.course-map').addEventListener('toggle',event=>{
 const moduleList=$('#modules')
 const moduleEntries=new Map()
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
-let animatedModules,answerAnimation
+let animatedModules,answerAnimation,meterAnimation
 
 function updateModuleMotion(){
  if(motionPreference.matches){
   animatedModules?.disable()
   answerAnimation?.cancel()
+  meterAnimation?.cancel()
  }else if(animatedModules){
   animatedModules.enable()
  }else{
@@ -503,7 +504,14 @@ function renderQuiz(submitted=false,streakReached=false,moveFocus=true){
    fillProgress(feedbackMeter,previousScore)
    feedbackMeter.getBoundingClientRect()
    fillProgress(feedbackMeter,score(idx))
-   if(submitted&&score(idx)>previousScore)feedbackMeter.classList.add('meter-hit')
+   if(submitted&&score(idx)>previousScore&&!motionPreference.matches){
+    if(globalThis.Motion?.animate){
+     meterAnimation?.cancel()
+     meterAnimation=globalThis.Motion.animate(feedbackMeter,{
+      scaleY:[1,1.42,1],boxShadow:['0 0 0 #b6ffb500','0 0 16px #b6ffb5','0 0 0 #b6ffb500'],
+     },{duration:.64,delay:.14,ease:'easeOut'})
+    }else feedbackMeter.classList.add('meter-hit')
+   }
   }
   translateLabels(feedback)
   if(submitted)animateAnswerPanel(feedback)
@@ -556,6 +564,7 @@ function remember(id,ok,exam=false){
    '<span>Lección completada · '+score(i)+' de 8 aciertos</span>'
   feedback.insertBefore(badge,feedback.querySelector('.forward'))
   badge.scrollIntoView({block:'nearest',behavior:'instant'})
+  celebrateWithConfetti(badge.querySelector('.completion-scene'))
  })
 }
 function startRound(errors){
@@ -759,6 +768,7 @@ function applyCourseLanguage(){
 document.addEventListener('course-language-change',applyCourseLanguage)
 renderChapterRoute();applyCourseLanguage();refresh();
 updateModuleMotion()
+startProjectMotion()
 motionPreference.addEventListener('change',updateModuleMotion)
 function openLevel(){
  const i=levels.findIndex(name=>'#'+normalize(name)===location.hash)

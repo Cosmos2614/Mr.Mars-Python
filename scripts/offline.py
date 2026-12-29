@@ -69,7 +69,7 @@ standalone = standalone.replace('<button class="progress"', language_select + '<
 course_nav = re.search(r'<nav class="links"[^>]*>.*?</nav>', html, re.S)[0]
 standalone = re.sub(r'<nav class="links"[^>]*>.*?</nav>', lambda _: course_nav, standalone, flags=re.S)
 standalone = standalone.replace("worker-src blob:", "worker-src 'self' blob:")
-editor_css = Path('vendor/codemirror/codemirror.css').read_text(encoding='utf-8')
+editor_css = Path('vendor/codemirror/codemirror.css').read_text(encoding='utf-8')+'\n'+Path('vendor/aos/aos.css').read_text(encoding='utf-8')
 standalone = re.sub(r'<style>.*?</style>',lambda _: '<style>'+editor_css+'\n'+Path('estilos.css').read_text()+'</style>',standalone,flags=re.S)
 standalone = standalone.replace(
     '<a href="https://github.com/Cosmos2614/Mr.Mars-Python/issues" target="_blank" rel="noopener">Avisar de un fallo ↗</a>',
@@ -106,6 +106,7 @@ local_course = Path('curso.js').read_text().replace("lessons,from?idx:last,'',tu
 explanations = Path('explicaciones.js').read_text(encoding='utf-8')
 english_course = Path("curso-en.js").read_text(encoding="utf-8")
 language_js = Path("i18n.js").read_text(encoding="utf-8")
+animations_js = Path('animaciones.js').read_text(encoding='utf-8')
 progress_js = Path('course-progress.js').read_text(encoding='utf-8')
 worker = Path('practica-worker.js').read_text()
 # Inline the editor and highlighter so the extracted HTML also works with file://.
@@ -117,6 +118,9 @@ for asset,attrs in [
     ('vendor/codemirror/python.js',''),
     ('vendor/motion/motion.js',''),
     ('vendor/auto-animate/auto-animate.js',''),
+    ('vendor/aos/aos.js',''),
+    ('vendor/lottie/lottie.min.js',''),
+    ('vendor/canvas-confetti/confetti.js',''),
 ]:
     code = Path(asset).read_text(encoding='utf-8')
     assert '</script' not in code.lower()
@@ -124,7 +128,7 @@ for asset,attrs in [
 standalone += (
     '<script id="worker-source" type="text/plain">'+worker+'</script>'
     '<script id="data" type="application/json">'+encode(course)+'</script>'
-    '<script>\n'+progress_js+'\n'+console+'\nconst localPython='+encode(native)+';\n'+explanations+'\n' + language_js + '\n' +english_course+'\n'+local_course+'\n</script></body></html>'
+    '<script>\n'+progress_js+'\n'+console+'\nconst localPython='+encode(native)+';\n'+explanations+'\n' + language_js + '\n' +english_course+'\n'+animations_js+'\n'+local_course+'\n</script></body></html>'
 )
 with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.writestr('MrMars.html',standalone)
@@ -140,7 +144,7 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.write('scripts/Abrir-curso.py','Abrir-curso.py')
     out.write('python-worker.js')
     out.write('tutor-cpu.mjs')
-    for name in ['prism','codemirror','motion','auto-animate']:
+    for name in ['prism','codemirror','motion','auto-animate','aos','lottie','canvas-confetti']:
         out.write(Path('vendor') / name / 'LICENSE')
     for asset in sorted(Path('vendor/wllama').iterdir()):
         out.write(asset)

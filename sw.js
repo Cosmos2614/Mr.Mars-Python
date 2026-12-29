@@ -1,8 +1,9 @@
 // Change the version whenever the files in the offline course change.
 const prefix='mr-mars-python-course-'
-const version=prefix+'55'
+const version=prefix+'56'
 const root=self.registration.scope
 const assets=['index.html','faq.html','faq-en.html','course-progress.js','LICENSE-FAQ-PYTHON.txt','estilos.css','curso.js','curso-en.js','i18n.js','explicaciones.js','consola.js','app.js','app.webmanifest',
+ 'animaciones.js','vendor/aos/aos.js','vendor/aos/aos.css','vendor/lottie/lottie.min.js','vendor/canvas-confetti/confetti.js',
  'vendor/motion/motion.js','vendor/auto-animate/auto-animate.js','vendor/codemirror/codemirror.js','vendor/codemirror/codemirror.css','vendor/codemirror/python.js',
  'vendor/prism/prism-core.min.js','vendor/prism/prism-python.min.js','mars-192.png','mars-512.png','marte.png','practica-worker.js','pythonlearn.pdf','libro-texto.json',
  ...Array.from({length:38},(_,i)=>'lectura-'+String(i+1).padStart(2,'0')+'.json')]

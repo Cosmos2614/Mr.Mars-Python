@@ -29,6 +29,7 @@
 <link rel="apple-touch-icon" href="mars-192.png">
 <link rel="stylesheet" href="vendor/codemirror/codemirror.css">
 <script src="app.js" defer></script>
+<link rel="stylesheet" href="vendor/aos/aos.css">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -92,7 +93,7 @@
   <div><button class="review-go" data-act="round" data-en="Start quiz">Empezar prueba</button><button data-act="errors" disabled>Repasar fallos · 0</button></div>
  </section>
 </div>
-<section class="project-list" aria-labelledby="projects-title"><h3 id="projects-title" data-en="Practice projects">Proyectos para practicar</h3><div>
+<section class="project-list" aria-labelledby="projects-title"><h3 id="projects-title" data-en="Practice projects">Proyectos para practicar<span class="project-mascot" aria-hidden="true"><span class="mascot-fallback">🤖</span><span class="mascot-stage"></span></span></h3><div>
 <button data-act="project" data-i="2"><span class="project-drawing" aria-hidden="true">🧮</span><strong data-en="Calculator">Calculadora</strong> <small data-en="After numbers and operations">Tras números y operaciones</small></button>
 <button data-act="project" data-i="5"><span class="project-drawing" aria-hidden="true">📋</span><strong data-en="To-do list">Lista de tareas</strong> <small data-en="After dictionaries">Tras diccionarios</small></button>
 <button data-act="project" data-i="7"><span class="project-drawing" aria-hidden="true">🎲</span><strong data-en="Guess the number">Adivina el número</strong> <small data-en="After loops · try 3, 9 and 7">Tras bucles · prueba 3, 9 y 7</small></button>
@@ -203,4 +204,8 @@ print("Binaria:", binaria(datos, 127))</template>
 <script src="curso-en.js"></script>
 <script src="vendor/motion/motion.js"></script>
 <script src="vendor/auto-animate/auto-animate.js"></script>
+<script src="vendor/aos/aos.js"></script>
+<script src="vendor/lottie/lottie.min.js"></script>
+<script src="vendor/canvas-confetti/confetti.js"></script>
+<script src="animaciones.js"></script>
 <script src="curso.js"></script></body></html>
