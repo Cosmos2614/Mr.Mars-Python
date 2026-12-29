@@ -1,0 +1,39 @@
+name: Publish Linux packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version number, for example 1.2.9
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build packages
+        shell: bash
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          deb="$RUNNER_TEMP/mr-mars-python_${VERSION}_all.deb"
+          arch="$RUNNER_TEMP/mr-mars-python-${VERSION}-1-any.pkg.tar.zst"
+          sh scripts/debian.sh "$VERSION" "$deb"
+          sh scripts/arch.sh "$deb" "$arch"
+          dpkg-deb --fsys-tarfile "$deb" | tar -tf - >/dev/null
+          zstd -t "$arch"
+      - name: Publish release
+        shell: bash
+        run: |
+          deb="$RUNNER_TEMP/mr-mars-python_${VERSION}_all.deb"
+          arch="$RUNNER_TEMP/mr-mars-python-${VERSION}-1-any.pkg.tar.zst"
+          gh release create "v$VERSION" "$deb" "$arch" \
+            --target "$GITHUB_SHA" --title "Mr.Mars Python $VERSION" \
+            --notes "Instaladores sin conexión para Debian y Arch Linux."
