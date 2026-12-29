@@ -409,6 +409,12 @@ function refreshStudyText(){
  const [walkthrough,,,tip]=lessonExplanations[idx]
  $('.study-notes h2').textContent=lessonTitle(idx)
  $('.lesson-intro').textContent=languageText(lessons[idx][2],englishLessons[idx][1])
+ const guide=lessonPracticeGuides[idx]
+ const [objective,trace,experiment,check]=guide[courseLanguage]??guide.es
+ $('.lesson-objective span').textContent=objective
+ $('.lesson-trace p').textContent=trace
+ $('.lesson-experiment').textContent=experiment
+ $('.lesson-check p').textContent=check
  $('.lesson-walkthrough').textContent=languageText(walkthrough,translation?.[0]??walkthrough)
  $('.lesson-tip').textContent=languageText(tip,translation?.[1]??tip)
  for(const selector of ['.lesson-walkthrough','.lesson-tip']){
@@ -420,12 +426,19 @@ function study(){
  const [title,,desc,code]=lessons[idx];
  const [walkthrough,example,expected,tip]=lessonExplanations[idx]
  const explanation='<details class="lesson-explanation" open><summary data-en="Step-by-step explanation">Explicación paso a paso</summary>'+
-  '<p class="lesson-walkthrough">'+esc(walkthrough)+'</p><h3 data-en="Python example">Ejemplo en Python</h3><pre><code class="language-python">'+esc(example)+'</code></pre>'+
-  '<h3 data-en="Expected output">Salida esperada</h3><pre><samp>'+esc(expected)+'</samp></pre><p class="lesson-tip">'+esc(tip)+'</p></details>'
+  '<p class="lesson-walkthrough">'+esc(walkthrough)+'</p>'+
+  '<div class="lesson-example-title"><h3 data-i18n="study.example">Ejemplo en Python</h3>'+
+  '<button type="button" class="reading-jump" data-act="copy" data-i18n="study.copy">Copiar ejemplo</button></div>'+
+  '<pre><code class="language-python">'+esc(example)+'</code></pre>'+
+  '<div class="lesson-trace"><h3 data-i18n="study.trace">Cómo se ejecuta</h3><p></p></div>'+
+  '<h3 data-en="Expected output">Salida esperada</h3><pre><samp>'+esc(expected)+'</samp></pre><p class="lesson-tip">'+esc(tip)+'</p>'+
+  '<section class="lesson-try"><h3 data-i18n="study.try">Prueba un cambio</h3>'+
+  '<p class="lesson-experiment"></p>'+
+  '<details class="lesson-check"><summary data-i18n="study.check">Comprobar mi predicción</summary><p></p></details></section></details>'
 
  const reading=bank[idx][step][0];
  const bookPanel=reading?'<section class="book-side" aria-label="Lectura del libro"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Abrir lector ampliado</button></section>':'';
- show('classroom',classroomTitle(),'<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p class="lesson-intro">'+esc(desc)+'</p>'+explanation+(!reading?'<p class="extension-note" data-en="Extra course material · No assigned page in the book.">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note" data-en="Suggested reading for this exercise.">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading" data-en="Read the Spanish book · page '+reading+'">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong data-en="Lesson topics">Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy" data-en="Copy">Copiar</button></div><pre><code class="language-python">'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
+ show('classroom',classroomTitle(),'<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p class="lesson-intro">'+esc(desc)+'</p><p class="lesson-objective"><strong data-i18n="study.objective">Objetivo</strong> <span></span></p>'+explanation+(!reading?'<p class="extension-note" data-en="Extra course material · No assigned page in the book.">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note" data-en="Suggested reading for this exercise.">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading" data-en="Read the Spanish book · page '+reading+'">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong data-en="Lesson topics">Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy" data-en="Copy">Copiar</button></div><pre><code class="language-python">'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
  if(step===3&&drills.some(d=>d[0]===idx)){
   const labButton=document.createElement('button');labButton.className='try-shell';labButton.dataset.act='challenge';labButton.textContent='Practicar en la consola';
   $('.snippet').after(labButton);
@@ -722,7 +735,20 @@ document.addEventListener('click',async e=>{
  case 'reset':if(confirm('¿Borrar todo tu progreso de esta copia?')){marks=Array(8).fill(0);mistakes.clear();last=-1;page=1;save();pickModule();home();progress()}break;
  case 'export':{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([serialize()],{type:'application/json'}));a.download='Mi-progreso-MrMars.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);break}
- case 'copy':try{await navigator.clipboard.writeText(lessons[idx][3]);button.textContent='Copiado'}catch{const sel=getSelection(),r=document.createRange();r.selectNodeContents($('.snippet pre code'));sel.removeAllRanges();sel.addRange(r);button.textContent='Código seleccionado'}break;
+ case 'copy':{
+  const code=button.closest('.snippet, .lesson-explanation').querySelector('pre code')
+  try{
+   await navigator.clipboard.writeText(code.textContent)
+   button.textContent=languageText('Copiado','Copied')
+  }catch{
+   const selection=getSelection(),range=document.createRange()
+   range.selectNodeContents(code)
+   selection.removeAllRanges()
+   selection.addRange(range)
+   button.textContent=languageText('Código seleccionado','Code selected')
+  }
+  break
+ }
  }
 });
 document.addEventListener('keydown',e=>{if(view==='reader'&&!e.target.matches('select,input')){if(e.key==='ArrowRight')go(page+1);if(e.key==='ArrowLeft')go(page-1)}});

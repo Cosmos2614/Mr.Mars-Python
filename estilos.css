@@ -918,3 +918,14 @@ button:not(:disabled):active,.scroll-scrub__actions .read:active{scale:.98}
  [data-aos]{opacity:1!important;transform:none!important;transition:none!important;pointer-events:auto!important}
  .lesson-confetti{display:none}
 }
+
+.lesson-objective{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:12px 0;color:#d9ebe9}
+.lesson-objective strong{color:#a7ead5}
+.lesson-example-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.lesson-example-title h3,.lesson-example-title .reading-jump{margin:0}
+.lesson-trace,.lesson-try{padding:10px 12px;border-left:3px solid #6ea8a4;background:#18263a;border-radius:4px 8px 8px 4px;margin:12px 0}
+.lesson-trace h3,.lesson-try h3{margin:0 0 6px}
+.lesson-trace p,.lesson-try p{margin:0}
+.lesson-try{border-color:#d6a86a;background:#262435}
+.lesson-check{margin-top:8px}
+.lesson-check p{margin-top:8px}
