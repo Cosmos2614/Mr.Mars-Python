@@ -201,10 +201,13 @@ function animateAnswerPanel(feedback){
  answerAnimation?.cancel()
  if(motionPreference.matches||!globalThis.Motion?.animate)return
  feedback.classList.add('motion-feedback')
- const keyframes=feedback.classList.contains('answer-success')
-  ?{opacity:[0,1],transform:['translateY(34px)','translateY(-3px)','translateY(0)']}
-  :{opacity:[0,1],transform:['translateY(34px)','translateY(0)']}
- answerAnimation=globalThis.Motion.animate(feedback,keyframes,{duration:.42,ease:[.16,1,.3,1]})
+ const correct=feedback.classList.contains('answer-success')
+ const motion=correct
+  ?['translateY(38px) scale(.98)','translateY(-5px)','translateY(0) scale(1)']
+  :['translateY(32px)','translateX(-4px)','translateX(3px)','translateX(0)']
+ answerAnimation=globalThis.Motion.animate(feedback,{
+  opacity:[0,1,1],transform:motion,
+ },{duration:correct ? .46 : .38,ease:[.16,1,.3,1]})
 }
 
 function home(){
@@ -508,8 +511,8 @@ function renderQuiz(submitted=false,streakReached=false,moveFocus=true){
     if(globalThis.Motion?.animate){
      meterAnimation?.cancel()
      meterAnimation=globalThis.Motion.animate(feedbackMeter,{
-      scaleY:[1,1.42,1],boxShadow:['0 0 0 #b6ffb500','0 0 16px #b6ffb5','0 0 0 #b6ffb500'],
-     },{duration:.64,delay:.14,ease:'easeOut'})
+      scaleY:[1,1.35,1],boxShadow:['0 0 0 #b6ffb500','0 0 16px #b6ffb5','0 0 0 #b6ffb500'],
+     },{duration:.55,delay:.30,ease:'easeOut'})
     }else feedbackMeter.classList.add('meter-hit')
    }
   }
@@ -559,12 +562,12 @@ function remember(id,ok,exam=false){
   const badge=document.createElement('p')
   badge.className='lesson-complete'
   badge.setAttribute('role','status')
-  badge.innerHTML='<span class="completion-scene" aria-hidden="true"><span class="completion-rocket">🚀</span>'+
+  badge.innerHTML='<span class="completion-scene" aria-hidden="true"><span class="launch-pad"></span><span class="completion-rocket">🚀</span>'+
    '<span class="completion-stars"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i></span></span>'+
    '<span>Lección completada · '+score(i)+' de 8 aciertos</span>'
   feedback.insertBefore(badge,feedback.querySelector('.forward'))
   badge.scrollIntoView({block:'nearest',behavior:'instant'})
-  celebrateWithConfetti(badge.querySelector('.completion-scene'))
+  playLessonLaunch(badge.querySelector('.completion-scene'))
  })
 }
 function startRound(errors){

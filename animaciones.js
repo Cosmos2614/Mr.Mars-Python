@@ -1,5 +1,15 @@
 'use strict'
 
+function playLessonLaunch(scene){
+ if(motionPreference.matches)return
+ const rocket=scene.querySelector('.completion-rocket')
+ rocket.addEventListener('animationstart',()=>{
+  window.setTimeout(()=>{
+   if(scene.isConnected&&!motionPreference.matches)celebrateWithConfetti(scene)
+  },620)
+ },{once:true})
+}
+
 function celebrateWithConfetti(scene){
  if(!globalThis.confetti||motionPreference.matches)return
  const canvas=document.createElement('canvas')
@@ -10,7 +20,7 @@ function celebrateWithConfetti(scene){
  scene.append(canvas)
  const burst=globalThis.confetti.create(canvas,{disableForReducedMotion:true,useWorker:false})
  Promise.resolve(burst({
-  particleCount:28,spread:85,startVelocity:18,ticks:55,gravity:.8,scalar:.65,
+  particleCount:36,spread:105,startVelocity:19,ticks:65,gravity:.7,scalar:.72,
   origin:{x:.5,y:.83},colors:['#ffd07a','#fa7f84','#64ddcf','#c3a0ff'],
  })).finally(()=>canvas.remove())
 }
