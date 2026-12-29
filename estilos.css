@@ -871,3 +871,8 @@ button:not(:disabled):active,.scroll-scrub__actions .read:active{scale:.98}
  .course-track .module h3 .module-planet img{width:40px;height:40px}
  .project-list>div{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.course-language{max-width:7rem;padding:5px 4px;color:var(--ink);background:#161f32;border:1px solid var(--edge);border-radius:8px;font:inherit;font-size:.82rem}
+.dialog-top .course-language{margin-left:auto}
+.language-notice{margin:14px auto;max-width:min(94%,900px)}
+@media(max-width:420px){.bar .course-language{max-width:5rem}.bar .progress{font-size:.75rem;padding-inline:5px}}

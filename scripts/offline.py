@@ -63,6 +63,9 @@ readme = readme.split('Web y ejercicios de Mr.Mars.')[0] + (
     'Los modelos se descargan de Hugging Face la primera vez. Si el navegador conserva la descarga, puedes activarla sin internet desde el mismo lanzador.\n'
 )
 standalone = template[:template.index('<script id="worker-source"')]
+language_select = re.search(r'<select class="course-language".*?</select>', html)[0]
+standalone = re.sub(r'<select class="course-language".*?</select>', "", standalone)
+standalone = standalone.replace('<button class="progress"', language_select + '<button class="progress"', 1)
 course_nav = re.search(r'<nav class="links"[^>]*>.*?</nav>', html, re.S)[0]
 standalone = re.sub(r'<nav class="links"[^>]*>.*?</nav>', lambda _: course_nav, standalone, flags=re.S)
 standalone = standalone.replace("worker-src blob:", "worker-src 'self' blob:")
@@ -88,8 +91,10 @@ syllabus = syllabus.replace(
 start = standalone.index('<section class="wrap syllabus"')
 end = standalone.index('</section></main>', start)
 standalone = standalone[:start] + syllabus + standalone[end:]
-intro = re.search(r'<p class="scroll-scrub__body">.*?</p>', html)[0]
-standalone = re.sub(r'<p class="scroll-scrub__body">.*?</p>', lambda _: intro, standalone)
+hero_title = re.search(r'<h1 class="scroll-scrub__title"[^>]*>.*?</h1>', html)[0]
+standalone = re.sub(r'<h1 class="scroll-scrub__title"[^>]*>.*?</h1>', lambda _: hero_title, standalone)
+intro = re.search(r'<p class="scroll-scrub__body"[^>]*>.*?</p>', html)[0]
+standalone = re.sub(r'<p class="scroll-scrub__body"[^>]*>.*?</p>', lambda _: intro, standalone)
 actions = re.search(r'<div class="scroll-scrub__actions">.*?</div>', html, re.S)[0]
 standalone = re.sub(r'<div class="scroll-scrub__actions">.*?</div>', lambda _: actions, standalone)
 next_lesson = re.search(r'<p class="hero-next"[^>]*>.*?</p>', html)[0]
@@ -98,12 +103,13 @@ standalone = standalone.replace(actions, actions + '\n' + next_lesson, 1)
 standalone = re.sub(r'<p class="hero-tutor">.*?</p>', '', standalone, flags=re.S)
 local_course = Path('curso.js').read_text().replace("lessons,from?idx:last,'',tutorProgress);","lessons,from?idx:last,localPython,tutorProgress);")
 explanations = Path('explicaciones.js').read_text(encoding='utf-8')
+language_js = Path("idioma.js").read_text(encoding="utf-8")
 progress_js = Path('course-progress.js').read_text(encoding='utf-8')
 worker = Path('practica-worker.js').read_text()
 standalone += (
     '<script id="worker-source" type="text/plain">'+worker+'</script>'
     '<script id="data" type="application/json">'+encode(course)+'</script>'
-    '<script>\n'+progress_js+'\n'+console+'\nconst localPython='+encode(native)+';\n'+explanations+'\n'+local_course+'\n</script></body></html>'
+    '<script>\n'+progress_js+'\n'+console+'\nconst localPython='+encode(native)+';\n'+explanations+'\n' + language_js + '\n' +local_course+'\n</script></body></html>'
 )
 with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.writestr('MrMars.html',standalone)

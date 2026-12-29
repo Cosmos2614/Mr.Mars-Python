@@ -52,17 +52,19 @@ function sameWritten(input,entry){
  return entry[2].some(expected=>clean(input)===clean(expected))
 }
 function writtenForm(value='',done=false){
- return '<form class="written-answer"><label for="written-value">Escribe una respuesta corta</label><div><input id="written-value" type="text" required maxlength="160" spellcheck="false" autocapitalize="off" autocomplete="off" value="'+esc(value)+'" '+(done?'readonly':'')+'>'+(done?'':'<button type="submit">Comprobar</button>')+'</div></form>'
+ return '<form class="written-answer"><label data-en="Write a short answer" for="written-value">Escribe una respuesta corta</label><div><input id="written-value" type="text" required maxlength="160" spellcheck="false" autocapitalize="off" autocomplete="off" value="'+esc(value)+'" '+(done?'readonly':'')+'>'+(done?'':'<button type="submit" data-en="Check">Comprobar</button>')+'</div></form>'
 }
 const levels=['Inicial','Intermedio','Avanzado','Difícil','Experto']
 const tier=m=>m<6?Math.floor(m/2):m-3
 const difficulty=m=>levels[tier(m)]
+const englishLevels=['Beginner','Intermediate','Advanced','Difficult','Expert']
+const difficultyLabel=m=>languageText(difficulty(m),englishLevels[tier(m)])
 let selectedTier=-1
 const picker=document.createElement('div')
 picker.className='level-filter'
 picker.setAttribute('role','group')
 picker.setAttribute('aria-label','Filtrar por dificultad')
-picker.innerHTML=['Todos',...levels].map((name,i)=>'<button data-act="tier" data-i="'+(i-1)+'">'+name+'</button>').join('')
+picker.innerHTML=['Todos',...levels].map((name,i)=>'<button data-act="tier" data-i="'+(i-1)+'" data-en="'+(['All',...englishLevels][i])+'">'+name+'</button>').join('')
 $('#modules').before(picker)
 const terms=lessons.map(([title,,body,code],i)=>normalize([difficulty(Math.floor(i/4)),modules[Math.floor(i/4)],title,body,code,...bank[i].flatMap(([p,name,q])=>[p,name,q])].join(' ')));
 let mistakes=new Set(),marks=Array(8).fill(0),page=1,last=-1,view='',pending=false,expanded=new Set(),idx=0,step=0,leaf=1,answer=-1,review=false,back=false,zoom=false;
@@ -81,7 +83,10 @@ const count=()=>lessons.filter((_,i)=>score(i)===8).length;
 const solved=()=>lessons.reduce((t,_,i)=>t+score(i),0);
 const first=()=>lessons.findIndex((_,i)=>score(i)<8);
 const perModule=m=>[0,1,2,3].filter(j=>score(4*m+j)===8).length;
-const startLabel=()=>count()===lessons.length?'Repasar curso':solved()||last>=0?'Continuar curso':'Empezar curso';
+const startLabel=()=>count()===lessons.length?languageText('Repasar curso','Review course'):
+ solved()||last>=0?languageText('Continuar curso','Continue course'):languageText('Empezar curso','Start course');
+const englishModules=['Python basics','Collections and control flow','Functions and objects','Errors, modules and files','Connections and data','Databases and projects','Data lab','Algorithms and final project']
+const moduleTitle=(name,index)=>languageText(name,englishModules[index]||name)
 function nextLesson(){return last>=0&&score(last)<8?last:Math.max(0,first())}
 function pickModule(){expanded=new Set([Math.floor(nextLesson()/4)])}
 expanded=new Set([0]);
@@ -140,15 +145,15 @@ function home(){
  $('.launch').textContent=startLabel()+' →';
  const next=nextLesson()
  $('.launch').setAttribute('aria-describedby','hero-next');
- $('#hero-next').textContent=count()===lessons.length?'Vuelve a cualquier lección para repasar.':
-  'Lección '+(next+1)+' · '+lessons[next][0];
+ $('#hero-next').textContent=count()===lessons.length?languageText('Vuelve a cualquier lección para repasar.','Revisit any lesson to review.'):
+  languageText('Lección ','Lesson ')+(next+1)+' · '+lessons[next][0];
  const resume=$('#study-resume')
  if(resume){
   resume.querySelector('strong').textContent=lessons[next][0]
-  resume.querySelector('small').textContent=count()===lessons.length?'Curso completo':('Lección '+(next+1)+' · '+score(next)+' de 8 aciertos')
+  resume.querySelector('small').textContent=count()===lessons.length?languageText('Curso completo','Course complete'):(languageText('Lección ','Lesson ')+(next+1)+' · '+score(next)+' '+languageText('de 8 aciertos','of 8 correct'))
   resume.querySelector('button').textContent=startLabel()
  }
- fillProgress($('.meter progress'),solved());$('.meter span').textContent=Math.round(100*solved()/256)+'% completado';
+ fillProgress($('.meter progress'),solved());$('.meter span').textContent=Math.round(100*solved()/256)+'% '+languageText('completado','complete');
  const q=normalize($('#query').value);let html='',n=0;
  $('[data-act="pending"]').setAttribute('aria-pressed',String(pending));
  modules.forEach((name,m)=>{
@@ -162,8 +167,8 @@ function home(){
   html+='<article class="module route-tone-'+m+(current?' module-current':'')+'"><h3>'+
    '<button data-act="module" data-i="'+m+'" aria-expanded="'+open+'">'+
    '<span class="module-planet" aria-hidden="true"><img alt="" src="'+icons[m]+'">'+(completed===4?'<b>✓</b>':'')+'</span>'+
-   '<span>'+pad(m+1)+'. '+esc(name)+(current?' <small class="route-current">En curso</small>':'')+
-   '<em class="difficulty tier-'+tier(m)+'">'+difficulty(m)+'</em></span>'+
+   '<span>'+pad(m+1)+'. '+esc(moduleTitle(name,m))+(current?' <small class="route-current">'+languageText('En curso','In progress')+'</small>':'')+
+   '<em class="difficulty tier-'+tier(m)+'">'+difficultyLabel(m)+'</em></span>'+
    '<small>'+completed+' / 4</small>'+(open?'⌃':'⌄')+'</button></h3>'+
    '<progress class="animated-meter module-meter" aria-label="Lecciones completadas en '+esc(name)+'" max="4" value="'+completed+
    '"></progress>';
@@ -177,7 +182,8 @@ function filter(){expanded=new Set(selectedTier!==-1||pending||normalize($('#que
 $('#query').oninput=filter;
 function show(type,title,html){
  view=type;dlg.className=type;dlg.setAttribute('aria-label',title);
- dlg.firstElementChild.innerHTML='<div class="dialog-top"><span>'+esc(title)+'</span><button aria-label="Cerrar" class="close" data-act="close">✕</button></div>'+html;
+ dlg.firstElementChild.innerHTML='<div class="dialog-top"><span>'+esc(title)+'</span>'+languagePicker+'<button aria-label="Cerrar" class="close" data-act="close">✕</button></div>'+html;
+ translateLabels(dlg)
  if(!dlg.open)dlg.showModal();
  document.body.style.overflow='hidden';dlg.scrollTop=0;$('.close').focus({preventScroll:true})
 }
@@ -324,16 +330,18 @@ function pagePanel(n){
  $('.leafbar').innerHTML='<button data-act="left" aria-label="Página anterior" '+(leaf===1?'disabled':'')+'>‹</button><span>Pág. '+leaf+' <span>de '+bookPages+'</span></span><button data-act="right" aria-label="Página siguiente" '+(leaf===bookPages?'disabled':'')+'>›</button>'+(leaf!==p?'<button class="sync-page" data-act="sync">Volver a pág. '+p+'</button>':'')+'<button class="expand-page" data-act="expand" aria-label="Ampliar página">Ampliar</button>';
  const img=$('.page-window img');$('.page-window .book-highlight')?.remove();img.onload=()=>highlightPage(img,leaf,topic);showPage(img,leaf);$('.page-window').scrollTo(0,0)
 }
+const classroomTitle=()=>languageText('Lección ','Lesson ')+pad(idx+1)+languageText(' de 32 · ',' of 32 · ')+
+ difficultyLabel(Math.floor(idx/4))+' · '+score(idx)+languageText('/8 aciertos','/8 correct')
 function study(){
  const [title,,desc,code]=lessons[idx];
  const [walkthrough,example,expected,tip]=lessonExplanations[idx]
- const explanation='<details class="lesson-explanation" open><summary>Explicación paso a paso</summary>'+
-  '<p>'+esc(walkthrough)+'</p><h3>Ejemplo en Python</h3><pre><code>'+esc(example)+'</code></pre>'+
-  '<h3>Salida esperada</h3><pre><samp>'+esc(expected)+'</samp></pre><p>'+esc(tip)+'</p></details>'
+ const explanation='<details class="lesson-explanation" open><summary data-en="Step-by-step explanation">Explicación paso a paso</summary>'+
+  '<p>'+esc(walkthrough)+'</p><h3 data-en="Python example">Ejemplo en Python</h3><pre><code>'+esc(example)+'</code></pre>'+
+  '<h3 data-en="Expected output">Salida esperada</h3><pre><samp>'+esc(expected)+'</samp></pre><p>'+esc(tip)+'</p></details>'
 
  const reading=bank[idx][step][0];
  const bookPanel=reading?'<section class="book-side" aria-label="Lectura del libro"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Abrir lector ampliado</button></section>':'';
- show('classroom','Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos','<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+explanation+(!reading?'<p class="extension-note">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong>Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
+ show('classroom',classroomTitle(),'<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+explanation+(!reading?'<p class="extension-note">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong data-en="Lesson topics">Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
  if(step===3&&drills.some(d=>d[0]===idx)){
   const labButton=document.createElement('button');labButton.className='try-shell';labButton.dataset.act='challenge';labButton.textContent='Practicar en la consola';
   $('.snippet').after(labButton);
@@ -364,19 +372,20 @@ function renderQuiz(submitted=false,streakReached=false){
  const meter=$('.lesson-meter')
  const previousScore=meter.value
  fillProgress(meter,score(idx))
- $('.dialog-top span').textContent='Lección '+pad(idx+1)+' de 32 · '+difficulty(Math.floor(idx/4))+' · '+score(idx)+'/8 aciertos';
+ $('.dialog-top span').textContent=classroomTitle();
  $('.topic-list').innerHTML=bank[idx].map(([n,t],j)=>'<button class="topic" data-act="task" data-i="'+j+'" '+(step===j?'aria-current="step"':'')+'><span class="'+(has(idx,j)?'earned':'')+'">'+(has(idx,j)?'✓':j+1)+'</span><span>'+esc(t)+'</span><small>'+readingLabel(n)+'</small></button>').join('');
  const written=writtenQuestion(idx,step)
  $('.options').innerHTML=written?writtenForm($('#written-value')?.value,ok):choices.map((opt,j)=>'<button data-act="answer" data-i="'+j+'" class="'+(j===answer?ok?'yes':'no':'')+'" '+(ok?'disabled':'')+'><b>'+'ABC'[j]+'</b><span>'+esc(opt)+'</span></button>').join('');
  const feedback=$('.explain')
  feedback.className='explain'+(answer<0?'':ok?' answer-panel answer-success':' answer-panel answer-error')
  feedback.innerHTML=answer<0?'':ok
-  ?'<p class="feedback"><span class="answer-check" aria-hidden="true">✓</span> <strong>¡Correcto! </strong>'+esc(why)+'</p>'+
+  ?'<p class="feedback"><span class="answer-check" aria-hidden="true">✓</span> <strong data-en="Correct! ">¡Correcto! </strong>'+esc(why)+'</p>'+
    (streakReached?'<p class="answer-streak"><span aria-hidden="true">🚀</span> ¡3 seguidas!</p>':'')+
    '<progress class="animated-meter feedback-meter" aria-label="Aciertos de la lección" max="8" value="'+score(idx)+'"></progress>'+
-   '<button class="forward" data-act="forward">Continuar</button>'
-  :'<p class="feedback"><strong>Revisa tu respuesta.</strong> '+esc(why)+'</p>'+(hint&&hint!==why?'<p>'+esc(hint)+'</p>':'')+
-   '<button class="forward" data-act="retry">Continuar</button>';
+   '<button class="forward" data-act="forward" data-en="Continue">Continuar</button>'
+  :'<p class="feedback"><strong data-en="Review your answer.">Revisa tu respuesta.</strong> '+esc(why)+'</p>'+(hint&&hint!==why?'<p>'+esc(hint)+'</p>':'')+
+   '<button class="forward" data-act="retry" data-en="Continue">Continuar</button>';
+ translateLabels($('.options'))
  if(answer>=0){
   if(!ok){
    feedback.classList.add('try-again')
@@ -414,6 +423,7 @@ function renderQuiz(submitted=false,streakReached=false){
    fillProgress(feedbackMeter,score(idx))
    if(submitted&&score(idx)>previousScore)feedbackMeter.classList.add('meter-hit')
   }
+  translateLabels(feedback)
   const target=$('.explain .forward')
   target?.focus({preventScroll:true})
   feedback.scrollIntoView({block:'center',behavior:'instant'})
@@ -437,9 +447,9 @@ let round=[],turn=0,replies=[],reviewing=false
 const card=id=>bank[Math.floor(id/8)][id%8]
 function updateReview(){
  const btn=$('[data-act="errors"]')
- btn.textContent='Repasar fallos · '+mistakes.size
+ btn.textContent=languageText('Repasar fallos · ','Review mistakes · ')+mistakes.size
  btn.disabled=!mistakes.size
- $('#checkpoint').textContent=solved()+' aciertos'
+ $('#checkpoint').textContent=solved()+languageText(' aciertos',' correct')
 }
 function remember(id,ok,exam=false){
  const i=Math.floor(id/8),j=id%8
@@ -642,7 +652,22 @@ if(vid.dataset.src&&!reduced.matches&&!connection?.saveData&&!['slow-2g','2g','3
 }
 function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh)}}
 vid.addEventListener('seeked',schedule);window.addEventListener('scroll',schedule,{passive:true});
-renderChapterRoute();home();refresh();
+const languageNotice=document.createElement('p')
+languageNotice.className='app-alert language-notice'
+languageNotice.lang='en'
+languageNotice.textContent='You can browse in English. Lessons, exercises, the book and parts of the interface are currently in Spanish.'
+$('#curso').before(languageNotice)
+function applyCourseLanguage(){
+ languageNotice.hidden=courseLanguage!=='en'
+ translateCourseShell()
+ if(view==='classroom'){
+  $('.dialog-top span').textContent=classroomTitle()
+  dlg.setAttribute('aria-label',classroomTitle())
+ }
+ home()
+}
+document.addEventListener('course-language-change',applyCourseLanguage)
+renderChapterRoute();applyCourseLanguage();refresh();
 function openLevel(){
  const i=levels.findIndex(name=>'#'+normalize(name)===location.hash)
  if(i<0)return
