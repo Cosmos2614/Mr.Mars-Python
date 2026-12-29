@@ -103,13 +103,14 @@ standalone = standalone.replace(actions, actions + '\n' + next_lesson, 1)
 standalone = re.sub(r'<p class="hero-tutor">.*?</p>', '', standalone, flags=re.S)
 local_course = Path('curso.js').read_text().replace("lessons,from?idx:last,'',tutorProgress);","lessons,from?idx:last,localPython,tutorProgress);")
 explanations = Path('explicaciones.js').read_text(encoding='utf-8')
+english_course = Path("curso-en.js").read_text(encoding="utf-8")
 language_js = Path("idioma.js").read_text(encoding="utf-8")
 progress_js = Path('course-progress.js').read_text(encoding='utf-8')
 worker = Path('practica-worker.js').read_text()
 standalone += (
     '<script id="worker-source" type="text/plain">'+worker+'</script>'
     '<script id="data" type="application/json">'+encode(course)+'</script>'
-    '<script>\n'+progress_js+'\n'+console+'\nconst localPython='+encode(native)+';\n'+explanations+'\n' + language_js + '\n' +local_course+'\n</script></body></html>'
+    '<script>\n'+progress_js+'\n'+console+'\nconst localPython='+encode(native)+';\n'+explanations+'\n' + language_js + '\n' +english_course+'\n'+local_course+'\n</script></body></html>'
 )
 with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.writestr('MrMars.html',standalone)

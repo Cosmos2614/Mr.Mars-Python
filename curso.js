@@ -66,7 +66,7 @@ picker.setAttribute('role','group')
 picker.setAttribute('aria-label','Filtrar por dificultad')
 picker.innerHTML=['Todos',...levels].map((name,i)=>'<button data-act="tier" data-i="'+(i-1)+'" data-en="'+(['All',...englishLevels][i])+'">'+name+'</button>').join('')
 $('#modules').before(picker)
-const terms=lessons.map(([title,,body,code],i)=>normalize([difficulty(Math.floor(i/4)),modules[Math.floor(i/4)],title,body,code,...bank[i].flatMap(([p,name,q])=>[p,name,q])].join(' ')));
+const terms=lessons.map(([title,,body,code],i)=>normalize([difficulty(Math.floor(i/4)),modules[Math.floor(i/4)],title,body,code,...englishLessons[i],...bank[i].flatMap(([p,name,q])=>[p,name,q])].join(' ')));
 let mistakes=new Set(),marks=Array(8).fill(0),page=1,last=-1,view='',pending=false,expanded=new Set(),idx=0,step=0,leaf=1,answer=-1,review=false,back=false,zoom=false;
 function validate(d){
  if(!d||d.course!==key||!Array.isArray(d.marks)||![4,8].includes(d.marks.length)||!d.marks.every(n=>Number.isInteger(n)&&n>=0&&n<=4294967295)||!Number.isInteger(d.page)||d.page<1||d.page>bookPages||!Number.isInteger(d.last)||d.last< -1||d.last>=lessons.length)throw Error('Datos inválidos');
@@ -87,10 +87,22 @@ const startLabel=()=>count()===lessons.length?languageText('Repasar curso','Revi
  solved()||last>=0?languageText('Continuar curso','Continue course'):languageText('Empezar curso','Start course');
 const englishModules=['Python basics','Collections and control flow','Functions and objects','Errors, modules and files','Connections and data','Databases and projects','Data lab','Algorithms and final project']
 const moduleTitle=(name,index)=>languageText(name,englishModules[index]||name)
+const lessonTitle=i=>languageText(lessons[i][0],englishLessons[i][0])
+function displayedQuestion(lessonIndex,questionIndex){
+ const original=bank[lessonIndex][questionIndex]
+ const translation=englishQuestions[lessonIndex]?.[questionIndex]
+ if(courseLanguage!=='en'||!translation)return original
+ const [topic,question,options,explanation,hint]=translation
+ return [original[0],topic,question,options,original[4],explanation,hint]
+}
+function displayedPrompt(lessonIndex,questionIndex,question){
+ const override=writtenQuestion(lessonIndex,questionIndex)?.[1]
+ return languageText(override??question,englishWrittenPrompts[lessonIndex]?.[questionIndex]??override??question)
+}
 function nextLesson(){return last>=0&&score(last)<8?last:Math.max(0,first())}
 function pickModule(){expanded=new Set([Math.floor(nextLesson()/4)])}
 expanded=new Set([0]);
-const readingLabel=p=>p?'Pág. '+p:'Contenido extra';
+const readingLabel=p=>p?languageText('Pág. ','p. ')+p:languageText('Contenido extra','Extra material');
 function renderChapterRoute(){
  const sectionList=items=>items.map(({title,page,children})=>
   '<li><button data-act="book-page" data-i="'+page+'"><span>'+esc(title)+'</span><small>Pág. '+page+'</small></button>'+
@@ -116,7 +128,7 @@ function renderChapterRoute(){
    '<ul class="chapter-topics">'+sectionList(topics)+'</ul>'+
    (exercises?'<h4>Preguntas del curso relacionadas</h4><ul class="chapter-exercises">'+exercises+'</ul>':'<p class="chapter-empty">Lectura del libro.</p>')+'</details>'
  }).join('')+'<details class="book-chapter"><summary>Contenido extra del curso</summary><ul class="chapter-exercises">'+
- extensions.map(i=>'<li><button data-act="lesson" data-i="'+i+'">'+esc(lessons[i][0])+'</button></li>').join('')+'</ul></details>'
+ extensions.map(i=>'<li><button data-act="lesson" data-i="'+i+'">'+esc(lessonTitle(i))+'</button></li>').join('')+'</ul></details>'
 }
 function fillProgress(bar,value){
  bar.value=value
@@ -125,8 +137,9 @@ function fillProgress(bar,value){
 function renderCourseMap(){
  const map=$('#course-planets')
  const next=count()===lessons.length?-1:nextLesson()
- map.innerHTML=lessons.map(([title],i)=>{
+ map.innerHTML=lessons.map((_,i)=>{
   const progress=score(i)
+  const title=lessonTitle(i)
   return '<li class="route-tone-'+Math.floor(i/4)+'"><button data-act="lesson" data-i="'+i+'" '+(i===next?'aria-current="step"':'')+
    ' aria-label="'+esc(title)+', '+progress+' de 8 aciertos"><span class="planet" aria-hidden="true">'+
    (progress===8?'✓':i+1)+'</span><span>'+esc(title)+'</span></button></li>'
@@ -146,10 +159,10 @@ function home(){
  const next=nextLesson()
  $('.launch').setAttribute('aria-describedby','hero-next');
  $('#hero-next').textContent=count()===lessons.length?languageText('Vuelve a cualquier lección para repasar.','Revisit any lesson to review.'):
-  languageText('Lección ','Lesson ')+(next+1)+' · '+lessons[next][0];
+  languageText('Lección ','Lesson ')+(next+1)+' · '+lessonTitle(next);
  const resume=$('#study-resume')
  if(resume){
-  resume.querySelector('strong').textContent=lessons[next][0]
+  resume.querySelector('strong').textContent=lessonTitle(next)
   resume.querySelector('small').textContent=count()===lessons.length?languageText('Curso completo','Course complete'):(languageText('Lección ','Lesson ')+(next+1)+' · '+score(next)+' '+languageText('de 8 aciertos','of 8 correct'))
   resume.querySelector('button').textContent=startLabel()
  }
@@ -172,7 +185,7 @@ function home(){
    '<small>'+completed+' / 4</small>'+(open?'⌃':'⌄')+'</button></h3>'+
    '<progress class="animated-meter module-meter" aria-label="Lecciones completadas en '+esc(name)+'" max="4" value="'+completed+
    '"></progress>';
-  html+='<div class="module-fold" '+(open?'':'inert')+'><div><ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessons[i][0])+'<small class="row-info">'+score(i)+'/8 <span>· '+readingLabel(lessons[i][1])+'</span></small>›</button></li>').join('')+'</ol></div></div>';
+  html+='<div class="module-fold" '+(open?'':'inert')+'><div><ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessonTitle(i))+'<small class="row-info">'+score(i)+'/8 <span>· '+readingLabel(lessons[i][1])+'</span></small>›</button></li>').join('')+'</ol></div></div>';
   html+='</article>'
  });
  $('#modules').innerHTML=((selectedTier!==-1||pending||q)?'<div class="results" role="status">'+(n===0?languageText('Sin coincidencias','No matches'):n===1?languageText('1 lección','1 lesson'):n+languageText(' lecciones',' lessons'))+'<button data-act="clear">'+languageText('Quitar filtros','Clear filters')+'</button></div>':'')+html
@@ -332,22 +345,33 @@ function pagePanel(n){
 }
 const classroomTitle=()=>languageText('Lección ','Lesson ')+pad(idx+1)+languageText(' de 32 · ',' of 32 · ')+
  difficultyLabel(Math.floor(idx/4))+' · '+score(idx)+languageText('/8 aciertos','/8 correct')
+function refreshStudyText(){
+ const translation=englishWalkthroughs[idx]
+ const [walkthrough,,,tip]=lessonExplanations[idx]
+ $('.study-notes h2').textContent=lessonTitle(idx)
+ $('.lesson-intro').textContent=languageText(lessons[idx][2],englishLessons[idx][1])
+ $('.lesson-walkthrough').textContent=languageText(walkthrough,translation?.[0]??walkthrough)
+ $('.lesson-tip').textContent=languageText(tip,translation?.[1]??tip)
+ for(const selector of ['.lesson-walkthrough','.lesson-tip']){
+  $(selector).lang=courseLanguage==='en'&&translation?'en':'es'
+ }
+ $('.study-label span').textContent=languageText('Pregunta ','Question ')+(step+1)+languageText(' de 8',' of 8')
+}
 function study(){
  const [title,,desc,code]=lessons[idx];
  const [walkthrough,example,expected,tip]=lessonExplanations[idx]
  const explanation='<details class="lesson-explanation" open><summary data-en="Step-by-step explanation">Explicación paso a paso</summary>'+
-  '<p>'+esc(walkthrough)+'</p><h3 data-en="Python example">Ejemplo en Python</h3><pre><code>'+esc(example)+'</code></pre>'+
-  '<h3 data-en="Expected output">Salida esperada</h3><pre><samp>'+esc(expected)+'</samp></pre><p>'+esc(tip)+'</p></details>'
+  '<p class="lesson-walkthrough">'+esc(walkthrough)+'</p><h3 data-en="Python example">Ejemplo en Python</h3><pre><code>'+esc(example)+'</code></pre>'+
+  '<h3 data-en="Expected output">Salida esperada</h3><pre><samp>'+esc(expected)+'</samp></pre><p class="lesson-tip">'+esc(tip)+'</p></details>'
 
  const reading=bank[idx][step][0];
  const bookPanel=reading?'<section class="book-side" aria-label="Lectura del libro"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Abrir lector ampliado</button></section>':'';
- show('classroom',classroomTitle(),'<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+explanation+(!reading?'<p class="extension-note">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong data-en="Lesson topics">Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
+ show('classroom',classroomTitle(),'<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p class="lesson-intro">'+esc(desc)+'</p>'+explanation+(!reading?'<p class="extension-note" data-en="Extra course material · No assigned page in the book.">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note" data-en="Suggested reading for this exercise.">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading" data-en="Read the Spanish book · page '+reading+'">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong data-en="Lesson topics">Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy" data-en="Copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
  if(step===3&&drills.some(d=>d[0]===idx)){
   const labButton=document.createElement('button');labButton.className='try-shell';labButton.dataset.act='challenge';labButton.textContent='Practicar en la consola';
   $('.snippet').after(labButton);
  }
- const written=writtenQuestion(idx,step)
- if(written?.[1])$('.question-title').textContent=written[1]
+ refreshStudyText()
  if(reading)pagePanel(leaf)
  const bar=$('.lesson-meter');bar.classList.add('meter-initial');renderQuiz();bar.getBoundingClientRect();bar.classList.remove('meter-initial')
  const extraSection={20:'#profundizar-sql',30:'#profundizar-busqueda'}[idx]
@@ -367,13 +391,16 @@ function lessonFeedback(correct){
  streakQuestions.add(step)
  return ++answerStreak===3
 }
-function renderQuiz(submitted=false,streakReached=false){
- const [p,name,q,choices,k,why,hint]=bank[idx][step],ok=answer===k;
+function renderQuiz(submitted=false,streakReached=false,moveFocus=true){
+ const [p,name,q,choices,k,why,hint]=displayedQuestion(idx,step),ok=answer===k;
+ const questionTitle=$('.question-title')
+ questionTitle.textContent=displayedPrompt(idx,step,q)
+ $('.quiz').lang=courseLanguage==='en'&&englishQuestions[idx]?'en':'es';
  const meter=$('.lesson-meter')
  const previousScore=meter.value
  fillProgress(meter,score(idx))
  $('.dialog-top span').textContent=classroomTitle();
- $('.topic-list').innerHTML=bank[idx].map(([n,t],j)=>'<button class="topic" data-act="task" data-i="'+j+'" '+(step===j?'aria-current="step"':'')+'><span class="'+(has(idx,j)?'earned':'')+'">'+(has(idx,j)?'✓':j+1)+'</span><span>'+esc(t)+'</span><small>'+readingLabel(n)+'</small></button>').join('');
+ $('.topic-list').innerHTML=bank[idx].map(([n,t],j)=>'<button class="topic" data-act="task" data-i="'+j+'" '+(step===j?'aria-current="step"':'')+'><span class="'+(has(idx,j)?'earned':'')+'">'+(has(idx,j)?'✓':j+1)+'</span><span>'+esc(displayedQuestion(idx,j)[1])+'</span><small>'+readingLabel(n)+'</small></button>').join('');
  const written=writtenQuestion(idx,step)
  $('.options').innerHTML=written?writtenForm($('#written-value')?.value,ok):choices.map((opt,j)=>'<button data-act="answer" data-i="'+j+'" class="'+(j===answer?ok?'yes':'no':'')+'" '+(ok?'disabled':'')+'><b>'+'ABC'[j]+'</b><span>'+esc(opt)+'</span></button>').join('');
  const feedback=$('.explain')
@@ -425,8 +452,10 @@ function renderQuiz(submitted=false,streakReached=false){
   }
   translateLabels(feedback)
   const target=$('.explain .forward')
-  target?.focus({preventScroll:true})
-  feedback.scrollIntoView({block:'center',behavior:'instant'})
+  if(moveFocus){
+   target?.focus({preventScroll:true})
+   feedback.scrollIntoView({block:'center',behavior:'instant'})
+  }
  }else $('.explain').classList.remove('try-again')
 }
 function progress(){
@@ -485,12 +514,12 @@ function startRound(errors){
 }
 function showCard(){
  const id=round[turn],i=Math.floor(id/8),j=id%8
- const [pg,topic,q,opts,right,why]=card(id),choice=replies[turn],done=choice!==undefined
+ const [pg,topic,q,opts,right,why]=displayedQuestion(i,j),choice=replies[turn],done=choice!==undefined
  const written=writtenQuestion(i,j)
  const optionList=written?writtenForm(done?$('#written-value')?.value:'',done):opts.map((item,k)=>'<button data-act="pick" data-i="'+k+'" '+(done?'disabled':'')+' class="'+(done?(k===right?'yes':choice===k?'no':''):'')+'"><b>'+'ABC'[k]+'</b><span>'+esc(item)+'</span></button>').join('')
  const result=done?'<div role="status" class="round-feedback '+(choice===right?'':'answer-shake')+'"><b>'+(choice===right?'<span class="answer-check" aria-hidden="true">✓</span> ¡Correcto!':written?'Respuesta esperada: '+esc(written[2][0])+'.':'La respuesta es la '+ 'ABC'[right]+'.')+'</b> '+esc(why)+'</div><button data-act="advance" class="forward">'+(turn+1===round.length?'Ver resultado':'Siguiente pregunta →')+'</button>':''
  const snippet=j===3?'<pre><code>'+esc(lessons[i][3])+'</code></pre>':''
- show('panel round',reviewing?'Repasar fallos':'Prueba rápida','<div class="content"><div class="round-line"><span>'+(turn+1)+' de '+round.length+'</span><span>'+readingLabel(pg)+'</span></div><progress max="'+round.length+'" value="'+(turn+Number(done))+'"></progress><p class="round-sub">'+esc(lessons[i][0])+' · '+esc(topic)+'</p>'+snippet+'<h3>'+esc(written?.[1]??q)+'</h3><div class="options">'+optionList+'</div>'+result+'</div>')
+ show('panel round',reviewing?'Repasar fallos':'Prueba rápida','<div class="content"><div class="round-line"><span>'+(turn+1)+' de '+round.length+'</span><span>'+readingLabel(pg)+'</span></div><progress max="'+round.length+'" value="'+(turn+Number(done))+'"></progress><p class="round-sub">'+esc(lessonTitle(i))+' · '+esc(topic)+'</p>'+snippet+'<h3>'+esc(displayedPrompt(i,j,q))+'</h3><div class="options">'+optionList+'</div>'+result+'</div>')
  if(done){$('.round .forward').focus({preventScroll:true});$('.round-feedback').scrollIntoView({block:'nearest'})}
 }
 dlg.addEventListener('submit',event=>{
@@ -655,7 +684,7 @@ vid.addEventListener('seeked',schedule);window.addEventListener('scroll',schedul
 const languageNotice=document.createElement('p')
 languageNotice.className='app-alert language-notice'
 languageNotice.lang='en'
-languageNotice.textContent='You can browse in English. Lessons, exercises, the book and parts of the interface are currently in Spanish.'
+languageNotice.textContent='All lesson introductions and the first four lessons’ quizzes and explanations are available in English. Later lesson details, the book and some practice tools are still in Spanish.'
 $('#curso').before(languageNotice)
 function applyCourseLanguage(){
  languageNotice.hidden=courseLanguage!=='en'
@@ -663,6 +692,11 @@ function applyCourseLanguage(){
  if(view==='classroom'){
   $('.dialog-top span').textContent=classroomTitle()
   dlg.setAttribute('aria-label',classroomTitle())
+  refreshStudyText()
+  const streak=Boolean($('.answer-streak'))
+  const celebration=$('.lesson-complete')
+  renderQuiz(false,streak,false)
+  if(celebration)$('.explain').prepend(celebration)
  }
  home()
 }
