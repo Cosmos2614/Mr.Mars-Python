@@ -17,6 +17,8 @@ Curso de Python 3 en español creado por **Mr.Mars**. Incluye 32 lecciones junto
 
 El selector usa el registro de idiomas y los diccionarios de interfaz de `i18n.js`. Para añadir un idioma, registra su código y su nombre en `courseLocales` e incorpora sus traducciones por clave. Las claves sin traducir usan el español. Las vistas anteriores también admiten atributos por idioma como `data-en` para los textos que todavía no usan claves. El contenido en inglés vive en `curso-en.js` y conserva los índices de lecciones y preguntas del curso original.
 
+El resaltado de los ejemplos usa Prism 1.30.0 y el editor usa CodeMirror 5.65.21 con modo Python. Las bibliotecas y sus licencias están en `vendor/`.
+
 ## Tutor de la web
 
 La IA experimental usa Qwen2.5 Coder 0.5B Instruct en CPU mediante WebAssembly. Puedes elegir Q2_K (415 MB), Q4_K_M (491 MB) o FP16 (1,27 GB). Los pesos se descargan por tramos desde https://huggingface.co/Ian26/Qwen_2.5_Coder_0.5B y el navegador puede conservarlos en caché. Si informa de 2 GB de memoria o menos, se mantienen las fichas. En el ZIP, abre Abrir-curso.py con Python 3 para elegir y descargar una variante. Si el navegador conserva los pesos completos, puedes usarla después sin internet desde el mismo lanzador.
@@ -43,7 +45,7 @@ El Worker comprueba el origen de GitHub Pages y aplica un límite de seis solici
 
 ### Paquete para Debian
 
-Para generar el instalador a partir del ZIP offline del repositorio, ejecuta `sh scripts/debian.sh 1.1.9 ./mr-mars-python_1.1.9_all.deb` en Debian. Instálalo con `sudo apt install ./mr-mars-python_1.1.9_all.deb` y busca **Python con Mr.Mars** en el menú, o ejecuta `mr-mars-python`. El lanzador abre el navegador y muestra una terminal que debe quedar abierta mientras estudias.
+Para generar el instalador a partir del ZIP offline del repositorio, ejecuta `sh scripts/debian.sh 1.2.0 ./mr-mars-python_1.2.0_all.deb` en Debian. Instálalo con `sudo apt install ./mr-mars-python_1.2.0_all.deb` y busca **Python con Mr.Mars** en el menú, o ejecuta `mr-mars-python`. El lanzador abre el navegador y muestra una terminal que debe quedar abierta mientras estudias.
 
 El paquete incluye el libro y el motor de Python en el navegador. Los modelos opcionales de Qwen se descargan por separado. Puedes trasladar el avance de la web con **Mi progreso → Exportar** y luego **Importar** en la versión instalada.
 
@@ -59,4 +61,4 @@ Las lecciones, los textos y los ejercicios originales de Mr.Mars se publican baj
 
 ### Paquete para Arch Linux
 
-El selector «Estudia sin conexión» ofrece un paquete para Arch Linux. Instálalo con `sudo pacman -U ./mr-mars-python-1.1.9-1-any.pkg.tar.zst`. Requiere Python, xdg-utils y un navegador. Para reconstruirlo desde el paquete Debian del repositorio, ejecuta `sh scripts/arch.sh` (requiere dpkg-deb, tar y zstd).
+El selector «Estudia sin conexión» ofrece un paquete para Arch Linux. Instálalo con `sudo pacman -U ./mr-mars-python-1.2.0-1-any.pkg.tar.zst`. Requiere Python, xdg-utils y un navegador. Para reconstruirlo desde el paquete Debian del repositorio, ejecuta `sh scripts/arch.sh` (requiere dpkg-deb, tar y zstd).

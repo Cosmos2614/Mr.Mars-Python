@@ -1,9 +1,10 @@
 // Change the version whenever the files in the offline course change.
 const prefix='mr-mars-python-course-'
-const version=prefix+'53'
+const version=prefix+'54'
 const root=self.registration.scope
 const assets=['index.html','faq.html','faq-en.html','course-progress.js','LICENSE-FAQ-PYTHON.txt','estilos.css','curso.js','curso-en.js','i18n.js','explicaciones.js','consola.js','app.js','app.webmanifest',
- 'mars-192.png','mars-512.png','marte.png','practica-worker.js','pythonlearn.pdf','libro-texto.json',
+ 'vendor/codemirror/codemirror.js','vendor/codemirror/codemirror.css','vendor/codemirror/python.js',
+ 'vendor/prism/prism-core.min.js','vendor/prism/prism-python.min.js','mars-192.png','mars-512.png','marte.png','practica-worker.js','pythonlearn.pdf','libro-texto.json',
  ...Array.from({length:38},(_,i)=>'lectura-'+String(i+1).padStart(2,'0')+'.json')]
 const paths=new Set(assets.map(name=>new URL(name,root).href))
 const pythonCache='mr-mars-pyodide-0.27.7-1'

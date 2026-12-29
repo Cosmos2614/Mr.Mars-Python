@@ -733,14 +733,18 @@ function renderTutorAnswer(target,text){
    target.append(inline)
   }
  }
- const fence=/(?:^|\n)```[\w+-]*[ \t]*\r?\n([\s\S]*?)(?:\r?\n```[ \t]*(?=\r?\n|$)|$)/g
+ const fence=/(?:^|\n)```([\w+-]*)[ \t]*\r?\n([\s\S]*?)(?:\r?\n```[ \t]*(?=\r?\n|$)|$)/g
  let offset=0
  for(const match of text.matchAll(fence)){
   appendProse(text.slice(offset,match.index))
   const pre=doc.createElement('pre')
   const code=doc.createElement('code')
-  code.textContent=match[1]
+  code.textContent=match[2]
   pre.append(code)
+  if(/^(?:python|py)$/i.test(match[1])){
+   code.classList.add('language-python')
+   globalThis.Prism?.highlightElement(code)
+  }
   pre.tabIndex=0
   target.append(pre)
   offset=match.index+match[0].length
@@ -1023,7 +1027,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
       <div class="buffer-actions"><button class="play-run" title="Ctrl o ⌘ + Intro"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>Ejecutar</button><button class="copy-shell">Copiar comando</button><button class="save-code">Guardar .py</button></div>
       <p class="copy-msg" role="status"></p>
       <textarea class="fallback-copy" aria-label="Comando para copiar" rows="2" readonly hidden></textarea>
-      <div class="lab-help"><details class="idea-step"><summary>1. Idea</summary><p class="hint-msg"></p><button type="button" class="next-hint">Ver una línea de ayuda</button></details><details class="code-step" hidden><summary>2. Fragmento de código</summary><pre class="code-hint"></pre><button type="button" class="next-solution">Ver la solución</button></details><details><summary>Resultado esperado</summary><pre class="goal-msg"></pre></details><details class="answer-step" hidden><summary>3. Solución</summary><pre class="solution-msg"></pre></details></div>
+      <div class="lab-help"><details class="idea-step"><summary>1. Idea</summary><p class="hint-msg"></p><button type="button" class="next-hint">Ver una línea de ayuda</button></details><details class="code-step" hidden><summary>2. Fragmento de código</summary><pre class="code-hint language-python"></pre><button type="button" class="next-solution">Ver la solución</button></details><details><summary>Resultado esperado</summary><pre class="goal-msg"></pre></details><details class="answer-step" hidden><summary>3. Solución</summary><pre class="solution-msg language-python"></pre></details></div>
       <details class="check-output"><summary>Comprobar mi resultado</summary>
        <label for="result-text">Pega solo la salida de tu programa, sin &gt;&gt;&gt;.</label>
        <textarea id="result-text" maxlength="2000" rows="2" spellcheck="false"></textarea>
@@ -1102,6 +1106,32 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
   const panel=find('.terminal-pane'),log=find('.run-log'),entry=find('#entry'),notice=find('.verdict')
   const board=find('.workbench'),state=find('.run-state'),inputBox=find('.stdin')
   const numbers=find('.line-gutter'),runButton=find('.play-run')
+  const codeMirror=globalThis.CodeMirror?.fromTextArea(editor,{
+    mode:'python',lineNumbers:true,indentUnit:4,tabSize:4,indentWithTabs:false,
+    inputStyle:'textarea',spellcheck:false,
+    extraKeys:{
+      'Ctrl-Enter':()=>runButton.click(),
+      'Cmd-Enter':()=>runButton.click(),
+      Tab:cm=>cm.somethingSelected()?cm.indentSelection('add'):globalThis.CodeMirror.Pass,
+    },
+  })
+  if(codeMirror){
+    numbers.hidden=true
+    codeMirror.getInputField().setAttribute('aria-label','Código de Python')
+    codeMirror.on('beforeChange',(cm,change)=>{
+      const length=cm.getValue().length-cm.indexFromPos(change.to)+cm.indexFromPos(change.from)+change.text.join('\n').length
+      if(length>8000)change.cancel()
+    })
+    codeMirror.on('change',cm=>{
+      if(cm.getValue()===editor.value)return
+      cm.save()
+      editor.dispatchEvent(new Event('input',{bubbles:true}))
+    })
+  }
+  function focusDraft(){(codeMirror??editor).focus()}
+  function syncDraft(){
+    if(codeMirror&&codeMirror.getValue()!==editor.value)codeMirror.setValue(editor.value)
+  }
   let pending=null,objectURL,timeoutId,inputs=[],errorLine=0
   let fullMode=false,pythonWorker,pythonTimer
   function groupView(full){
@@ -1119,6 +1149,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
   find('.full-tab').onclick=()=>groupView(true)
   function wide(enlarge){
     board.classList.toggle('max-console',enlarge)
+    if(!enlarge)codeMirror?.refresh()
     const b=find('.wide')
     b.setAttribute('aria-pressed',String(enlarge))
     b.title=enlarge?'Volver al editor':'Ampliar panel'
@@ -1173,6 +1204,13 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
     wide(false)
     const lines=editor.value.split('\n'),pos=Math.max(0,Math.min(lines.length-1,errorLine-1))
     const offset=lines.slice(0,pos).reduce((a,s)=>a+s.length+1,0)
+    if(codeMirror){
+      codeMirror.setSelection({line:pos,ch:0},{line:pos,ch:lines[pos].length})
+      codeMirror.scrollIntoView({line:pos,ch:0})
+      codeMirror.getWrapperElement().scrollIntoView({block:'center'})
+      focusDraft()
+      return
+    }
     editor.focus()
     editor.setSelectionRange(offset,offset+lines[pos].length)
     editor.scrollTop=Math.max(0,(pos-1)*parseFloat(getComputedStyle(editor).lineHeight))
@@ -1279,7 +1317,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
   find('.model-load').onclick=()=>find('.model-file').click()
   find('.guided').onclick=()=>{if(level!==0){level=0;loadExercise()}}
   find('.extra').onclick=()=>{if(level!==1){level=1;loadExercise()}}
-  find('.free').onclick=()=>{if(level!==2){level=2;loadExercise();editor.focus()}}
+  find('.free').onclick=()=>{if(level!==2){level=2;loadExercise();focusDraft()}}
   find('.check-now').onclick=()=>{
    const norm=s=>s.trim().replace(/\r\n/g,'\n')
    const actual=norm(find('#result-text').value),expected=norm(drills[selected()][3])
@@ -1305,12 +1343,14 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
     find('.extra').setAttribute('aria-pressed',String(level===1))
     find('.lesson-ref').textContent=free?'Modo libre':'Reto '+(idx+1)+(lessons[idx%lessons.length][1]?' · Pág. '+lessons[idx%lessons.length][1]:' · Contenido extra')
     find('.solution-msg').textContent=solution
+    globalThis.Prism?.highlightElement(find('.solution-msg'))
     find('#result-text').value=''
     find('.checked-msg').textContent=''
     resetTutor()
     find('.challenge').textContent=goal
     const originalLines=new Set(starter.split('\n'))
     find('.code-hint').textContent=solution.split('\n').find(line=>line.trim()&&!originalLines.has(line))||solution.split('\n')[0]
+    globalThis.Prism?.highlightElement(find('.code-hint'))
     for(const step of board.querySelectorAll('.lab-help details'))step.open=false
     find('.code-step').hidden=find('.answer-step').hidden=true
     find('.hint-msg').textContent=hint
@@ -1318,6 +1358,8 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
     root.querySelectorAll('.exercise-pane details').forEach(d=>d.open=false)
     if(local)find('.local-id').textContent=idx+1
     editor.value=drafts.get(idx)??starter
+    syncDraft()
+    codeMirror?.clearHistory()
     editor.rows=Math.max(7,Math.min(12,editor.value.split('\n').length+1))
     updateLines();wipe();clear()
   }
@@ -1337,21 +1379,29 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
    const button=event.target.closest('button')
    if(!button)return
    const key=Number(button.dataset.key)
-   let start=editor.selectionStart
-   const end=editor.selectionEnd
+   const selectionStart=codeMirror?codeMirror.indexFromPos(codeMirror.getCursor('from')):editor.selectionStart
+   const end=codeMirror?codeMirror.indexFromPos(codeMirror.getCursor('to')):editor.selectionEnd
+   let start=selectionStart
    if(key===5){
     const spaces=editor.value.slice(0,start).match(/ {1,4}$/)
     if(spaces)start-=spaces[0].length
    }
    const insert=['    ','()', "''",':','[]',''][key]
    const pair=[1,2,4].includes(key)
-   editor.setRangeText(pair?insert[0]+editor.value.slice(editor.selectionStart,end)+insert[1]:insert,start,end,'end')
-   if(pair&&start===end)editor.setSelectionRange(start+1,start+1)
-   editor.dispatchEvent(new Event('input'))
-   editor.focus()
+   const text=pair?insert[0]+editor.value.slice(selectionStart,end)+insert[1]:insert
+   if(editor.value.length-end+start+text.length>8000)return
+   if(codeMirror){
+    codeMirror.replaceRange(text,codeMirror.posFromIndex(start),codeMirror.posFromIndex(end),'+input')
+    codeMirror.setCursor(codeMirror.posFromIndex(start+(pair&&start===end?1:text.length)))
+   }else{
+    editor.setRangeText(text,start,end,'end')
+    if(pair&&start===end)editor.setSelectionRange(start+1,start+1)
+    editor.dispatchEvent(new Event('input'))
+   }
+   focusDraft()
   }
   select.onchange=()=>{if(level===2)level=0;loadExercise()}
-  editor.oninput=()=>{drafts.set(selected(),editor.value);clear();updateLines();wipe()}
+  editor.oninput=()=>{syncDraft();drafts.set(selected(),editor.value);clear();updateLines();wipe()}
   editor.onkeydown=e=>{
     if(e.isComposing)return
     if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runButton.click();return}
@@ -1368,7 +1418,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
       if(spaces&&editor.value.length+spaces.length<8000){e.preventDefault();editor.setRangeText('\n'+spaces,editor.selectionStart,editor.selectionEnd,'end');editor.oninput()}
     }
   }
-  find('.restore-code').onclick=()=>{drafts.delete(selected());loadExercise();editor.focus()}
+  find('.restore-code').onclick=()=>{drafts.delete(selected());loadExercise();focusDraft()}
   function download(text,filename){
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
@@ -1442,6 +1492,6 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
     }
   }
   loadExercise()
-  return ()=>{done();finishPython(null,true);resetTutor(true)}
+  return ()=>{done();finishPython(null,true);resetTutor(true);codeMirror?.toTextArea()}
 }
 

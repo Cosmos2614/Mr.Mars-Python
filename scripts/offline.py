@@ -62,14 +62,15 @@ readme = readme.split('Web y ejercicios de Mr.Mars.')[0] + (
     'Para elegir Q2_K, Q4_K_M o FP16, usa el mismo lanzador y abre Consola → Tutor de Python → IA experimental.\n'
     'Los modelos se descargan de Hugging Face la primera vez. Si el navegador conserva la descarga, puedes activarla sin internet desde el mismo lanzador.\n'
 )
-standalone = template[:template.index('<script id="worker-source"')]
+standalone = template[:template.index('<script id="worker-source"')].split('<!-- Course editor libraries -->')[0]
 language_select = re.search(r'<select class="course-language".*?</select>', html)[0]
 standalone = re.sub(r'<select class="course-language".*?</select>', "", standalone)
 standalone = standalone.replace('<button class="progress"', language_select + '<button class="progress"', 1)
 course_nav = re.search(r'<nav class="links"[^>]*>.*?</nav>', html, re.S)[0]
 standalone = re.sub(r'<nav class="links"[^>]*>.*?</nav>', lambda _: course_nav, standalone, flags=re.S)
 standalone = standalone.replace("worker-src blob:", "worker-src 'self' blob:")
-standalone = re.sub(r'<style>.*?</style>',lambda _: '<style>'+Path('estilos.css').read_text()+'</style>',standalone,flags=re.S)
+editor_css = Path('vendor/codemirror/codemirror.css').read_text(encoding='utf-8')
+standalone = re.sub(r'<style>.*?</style>',lambda _: '<style>'+editor_css+'\n'+Path('estilos.css').read_text()+'</style>',standalone,flags=re.S)
 standalone = standalone.replace(
     '<a href="https://github.com/Cosmos2614/Mr.Mars-Python/issues" target="_blank" rel="noopener">Avisar de un fallo ↗</a>',
     '<a href="#avisar">Ayuda</a>',
@@ -107,6 +108,17 @@ english_course = Path("curso-en.js").read_text(encoding="utf-8")
 language_js = Path("i18n.js").read_text(encoding="utf-8")
 progress_js = Path('course-progress.js').read_text(encoding='utf-8')
 worker = Path('practica-worker.js').read_text()
+# Inline the editor and highlighter so the extracted HTML also works with file://.
+standalone += '<!-- Course editor libraries -->'
+for asset,attrs in [
+    ('vendor/prism/prism-core.min.js',' data-manual'),
+    ('vendor/prism/prism-python.min.js',''),
+    ('vendor/codemirror/codemirror.js',''),
+    ('vendor/codemirror/python.js',''),
+]:
+    code = Path(asset).read_text(encoding='utf-8')
+    assert '</script' not in code.lower()
+    standalone += '<script'+attrs+'>'+code+'</script>'
 standalone += (
     '<script id="worker-source" type="text/plain">'+worker+'</script>'
     '<script id="data" type="application/json">'+encode(course)+'</script>'
@@ -126,6 +138,8 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.write('scripts/Abrir-curso.py','Abrir-curso.py')
     out.write('python-worker.js')
     out.write('tutor-cpu.mjs')
+    for name in ['prism','codemirror']:
+        out.write(Path('vendor') / name / 'LICENSE')
     for asset in sorted(Path('vendor/wllama').iterdir()):
         out.write(asset)
     for asset in sorted(Path('vendor/pyodide').iterdir()):

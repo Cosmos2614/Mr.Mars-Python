@@ -876,3 +876,19 @@ button:not(:disabled):active,.scroll-scrub__actions .read:active{scale:.98}
 .dialog-top .course-language{margin-left:auto}
 .language-notice{margin:14px auto;max-width:min(94%,900px)}
 @media(max-width:420px){.bar .course-language{max-width:5rem}.bar .progress{font-size:.75rem;padding-inline:5px}}
+
+/* A shared Python palette for Prism examples and the CodeMirror editor. */
+.token.comment,.lab .cm-comment{color:#a7b3c9}
+.token.keyword,.lab .cm-keyword{color:#d7acff}
+.token.string,.lab .cm-string,.lab .cm-string-2{color:#a5e8b3}
+.token.number,.token.boolean,.lab .cm-number,.lab .cm-atom{color:#ffd196}
+.token.function,.token.builtin,.lab .cm-builtin,.lab .cm-def{color:#9edbff}
+.token.operator,.token.punctuation,.lab .cm-operator{color:#c3cee2}
+.lab .code-frame .CodeMirror{flex:1;min-width:0;height:clamp(150px,30vh,360px);font:15px/1.6 Plex,monospace;color:#e5edfc;background:#080e1a}
+.lab .code-frame .CodeMirror pre{font:inherit}
+.lab .CodeMirror-gutters{background:#121b2b;border-color:#354058}
+.lab .CodeMirror-linenumber{color:#a7b3c9}
+.lab .CodeMirror-cursor{border-left-color:#a1ffe5}
+.lab .CodeMirror-selected,.lab .CodeMirror-focused .CodeMirror-selected{background:#364968}
+.lab .code-frame:focus-within{border-color:#9edbff}
+@media(max-width:860px){.lab .code-frame .CodeMirror{font-size:16px}}

@@ -197,6 +197,7 @@ function show(type,title,html){
  view=type;dlg.className=type;dlg.setAttribute('aria-label',title);
  dlg.firstElementChild.innerHTML='<div class="dialog-top"><span>'+esc(title)+'</span>'+languagePicker+'<button aria-label="Cerrar" data-i18n-label="nav.close" class="close" data-act="close">✕</button></div>'+html;
  translateLabels(dlg)
+ dlg.querySelectorAll('code.language-python').forEach(code=>globalThis.Prism?.highlightElement(code))
  if(!dlg.open)dlg.showModal();
  document.body.style.overflow='hidden';dlg.scrollTop=0;$('.close').focus({preventScroll:true})
 }
@@ -361,12 +362,12 @@ function study(){
  const [title,,desc,code]=lessons[idx];
  const [walkthrough,example,expected,tip]=lessonExplanations[idx]
  const explanation='<details class="lesson-explanation" open><summary data-en="Step-by-step explanation">Explicación paso a paso</summary>'+
-  '<p class="lesson-walkthrough">'+esc(walkthrough)+'</p><h3 data-en="Python example">Ejemplo en Python</h3><pre><code>'+esc(example)+'</code></pre>'+
+  '<p class="lesson-walkthrough">'+esc(walkthrough)+'</p><h3 data-en="Python example">Ejemplo en Python</h3><pre><code class="language-python">'+esc(example)+'</code></pre>'+
   '<h3 data-en="Expected output">Salida esperada</h3><pre><samp>'+esc(expected)+'</samp></pre><p class="lesson-tip">'+esc(tip)+'</p></details>'
 
  const reading=bank[idx][step][0];
  const bookPanel=reading?'<section class="book-side" aria-label="Lectura del libro"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Abrir lector ampliado</button></section>':'';
- show('classroom',classroomTitle(),'<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p class="lesson-intro">'+esc(desc)+'</p>'+explanation+(!reading?'<p class="extension-note" data-en="Extra course material · No assigned page in the book.">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note" data-en="Suggested reading for this exercise.">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading" data-en="Read the Spanish book · page '+reading+'">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong data-en="Lesson topics">Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy" data-en="Copy">Copiar</button></div><pre><code>'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
+ show('classroom',classroomTitle(),'<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p class="lesson-intro">'+esc(desc)+'</p>'+explanation+(!reading?'<p class="extension-note" data-en="Extra course material · No assigned page in the book.">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note" data-en="Suggested reading for this exercise.">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading" data-en="Read the Spanish book · page '+reading+'">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong data-en="Lesson topics">Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy" data-en="Copy">Copiar</button></div><pre><code class="language-python">'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
  if(step===3&&drills.some(d=>d[0]===idx)){
   const labButton=document.createElement('button');labButton.className='try-shell';labButton.dataset.act='challenge';labButton.textContent='Practicar en la consola';
   $('.snippet').after(labButton);
@@ -518,7 +519,7 @@ function showCard(){
  const written=writtenQuestion(i,j)
  const optionList=written?writtenForm(done?$('#written-value')?.value:'',done):opts.map((item,k)=>'<button data-act="pick" data-i="'+k+'" '+(done?'disabled':'')+' class="'+(done?(k===right?'yes':choice===k?'no':''):'')+'"><b>'+'ABC'[k]+'</b><span>'+esc(item)+'</span></button>').join('')
  const result=done?'<div role="status" class="round-feedback '+(choice===right?'':'answer-shake')+'"><b>'+(choice===right?'<span class="answer-check" aria-hidden="true">✓</span> ¡Correcto!':written?'Respuesta esperada: '+esc(written[2][0])+'.':'La respuesta es la '+ 'ABC'[right]+'.')+'</b> '+esc(why)+'</div><button data-act="advance" class="forward">'+(turn+1===round.length?'Ver resultado':'Siguiente pregunta →')+'</button>':''
- const snippet=j===3?'<pre><code>'+esc(lessons[i][3])+'</code></pre>':''
+ const snippet=j===3?'<pre><code class="language-python">'+esc(lessons[i][3])+'</code></pre>':''
  show('panel round',reviewing?'Repasar fallos':'Prueba rápida','<div class="content"><div class="round-line"><span>'+(turn+1)+' de '+round.length+'</span><span>'+readingLabel(pg)+'</span></div><progress max="'+round.length+'" value="'+(turn+Number(done))+'"></progress><p class="round-sub">'+esc(lessonTitle(i))+' · '+esc(topic)+'</p>'+snippet+'<h3>'+esc(displayedPrompt(i,j,q))+'</h3><div class="options">'+optionList+'</div>'+result+'</div>')
  if(done){$('.round .forward').focus({preventScroll:true});$('.round-feedback').scrollIntoView({block:'nearest'})}
 }
@@ -654,7 +655,7 @@ document.addEventListener('click',async e=>{
  case 'reset':if(confirm('¿Borrar todo tu progreso de esta copia?')){marks=Array(8).fill(0);mistakes.clear();last=-1;page=1;save();pickModule();home();progress()}break;
  case 'export':{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([serialize()],{type:'application/json'}));a.download='Mi-progreso-MrMars.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);break}
- case 'copy':try{await navigator.clipboard.writeText(lessons[idx][3]);button.textContent='Copiado'}catch{const sel=getSelection(),r=document.createRange();r.selectNodeContents($('pre code'));sel.removeAllRanges();sel.addRange(r);button.textContent='Código seleccionado'}break;
+ case 'copy':try{await navigator.clipboard.writeText(lessons[idx][3]);button.textContent='Copiado'}catch{const sel=getSelection(),r=document.createRange();r.selectNodeContents($('.snippet pre code'));sel.removeAllRanges();sel.addRange(r);button.textContent='Código seleccionado'}break;
  }
 });
 document.addEventListener('keydown',e=>{if(view==='reader'&&!e.target.matches('select,input')){if(e.key==='ArrowRight')go(page+1);if(e.key==='ArrowLeft')go(page-1)}});
