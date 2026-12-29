@@ -78,8 +78,30 @@ function validate(d,replace=false){
 const serialize=(savedAt)=>JSON.stringify({course:key,edition:'py4e-es',marks,page,last,mistakes:[...mistakes],savedAt})
 const backupDatabase=openProgressBackup()
 let savedVersion=0,progressUnsaved=false
+const storageToast=$('#alert')
+let warningShown=false,warningTimer
+function dismissStorageToast(){
+ if(storageToast.matches(':hover, :focus-within')){
+  warningTimer=setTimeout(dismissStorageToast,2000)
+  return
+ }
+ storageToast.hidden=true
+}
+function placeStorageToast(){
+ const parent=dlg.open?dlg:document.body
+ if(storageToast.parentElement!==parent)parent.append(storageToast)
+}
 function reflectStorage(){
- $('#alert').hidden=!progressUnsaved
+ if(!progressUnsaved){
+  warningShown=false
+  clearTimeout(warningTimer)
+  storageToast.hidden=true
+ }else if(!warningShown){
+  warningShown=true
+  placeStorageToast()
+  storageToast.hidden=false
+  warningTimer=setTimeout(dismissStorageToast,10000)
+ }
  $('#alert span').textContent=languageText(
   'El navegador ha bloqueado el guardado. Conserva una copia antes de cerrar.',
   'The browser blocked saving. Download a copy before closing.')
@@ -295,6 +317,7 @@ function show(type,title,html){
  translateLabels(dlg)
  dlg.querySelectorAll('code.language-python').forEach(code=>globalThis.Prism?.highlightElement(code))
  if(!dlg.open)dlg.showModal();
+ if(progressUnsaved)placeStorageToast()
  document.body.style.overflow='hidden';dlg.scrollTop=0;$('.close').focus({preventScroll:true})
 }
 let fromExercise=false,stopConsole;
@@ -309,7 +332,10 @@ function closeView(){
  if(view==='lab'){stopConsole?.();stopConsole=null}
  if(view==='lab'&&fromExercise){fromExercise=false;study();$('.quiz').scrollIntoView({block:'nearest'});return}
  if(view==='reader'&&back){leaf=page;back=false;study();return}
- dlg.close();view='';document.body.style.overflow='';home()
+ dlg.close();view='';document.body.style.overflow=''
+ if(location.hash.startsWith('#leccion/'))history.replaceState(null,'','#curso')
+ placeStorageToast()
+ home()
 }
 dlg.oncancel=e=>{e.preventDefault();closeView()};
 let textMode=matchMedia('(max-width:730px)').matches
@@ -421,7 +447,12 @@ function updateBookZoom(){
 }
 let answerStreak=0,streakLesson=-1
 const streakQuestions=new Set()
+function lessonPath(index){
+ const slug=normalize(lessons[index][0]).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+ return '#leccion/'+pad(index+1)+'-'+slug
+}
 function lesson(i,question){
+ if(location.hash!==lessonPath(i))history.replaceState(null,'',lessonPath(i))
  if(streakLesson!==i){answerStreak=0;streakQuestions.clear();streakLesson=i}
  idx=i;last=i;save();review=score(i)===8;expanded.add(Math.floor(i/4));task(question??(review?0:bank[i].findIndex((_,j)=>!has(i,j))))
 }
@@ -482,7 +513,7 @@ function study(){
 
  const reading=bank[idx][step][0];
  const bookPanel=reading?'<section class="book-side" aria-label="Lectura del libro"><div class="leafbar"></div><div class="page-window" tabindex="0"><img width="960" height="1358" alt=""></div><button class="original-page" data-act="expand">Abrir lector ampliado</button></section>':'';
- show('classroom',classroomTitle(),'<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><p class="lesson-language-note" lang="en" hidden>The quiz and some explanations for this lesson are in Spanish. The introduction and practice guide are available in English.</p><p class="lesson-intro">'+esc(desc)+'</p><p class="lesson-objective"><strong data-i18n="study.objective">Objetivo</strong> <span></span></p>'+firstCommand+'<button type="button" class="reading-jump" data-act="questions" data-en="Jump to questions">Ir a las preguntas</button>'+explanation+(!reading?'<p class="extension-note" data-en="Extra course material · No assigned page in the book.">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note" data-en="Suggested reading for this exercise.">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading" data-en="Read the Spanish book · page '+reading+'">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong data-en="Lesson topics">Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy" data-en="Copy">Copiar</button></div><pre><code class="language-python">'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
+ show('classroom',classroomTitle(),'<div class="study-grid"><div class="content study-notes"><h2>'+esc(title)+'</h2><a class="lesson-share" href="'+lessonPath(idx)+'" data-act="share-lesson" data-en="Copy lesson link">Copiar enlace de la lección</a><p class="lesson-language-note" lang="en" hidden>The quiz and some explanations for this lesson are in Spanish. The introduction and practice guide are available in English.</p><p class="lesson-intro">'+esc(desc)+'</p><p class="lesson-objective"><strong data-i18n="study.objective">Objetivo</strong> <span></span></p>'+firstCommand+'<button type="button" class="reading-jump" data-act="questions" data-en="Jump to questions">Ir a las preguntas</button>'+explanation+(!reading?'<p class="extension-note" data-en="Extra course material · No assigned page in the book.">Contenido extra del curso · Sin página asignada en el libro.</p>':(extensions.includes(idx)?'<p class="extension-note" data-en="Suggested reading for this exercise.">Lectura previa del libro para este ejercicio.</p>':'')+'<button class="reading-jump" data-act="reading" data-en="Read the Spanish book · page '+reading+'">Ver lectura · página '+reading+'</button>')+'<div class="study-label"><strong data-en="Lesson topics">Temario</strong><span>Pregunta '+(step+1)+' de 8</span></div><progress class="animated-meter lesson-meter" aria-label="Aciertos de la lección" max="8" value="0"></progress><div class="topic-list"></div><div class="quiz">'+(step===3?'<div class="snippet"><div>Python 3 <button data-act="copy" data-en="Copy">Copiar</button></div><pre><code class="language-python">'+esc(code)+'</code></pre></div>':'')+'<h3 tabindex="-1" class="question-title">'+esc(bank[idx][step][2])+'</h3><div class="options"></div><div class="explain" role="status"></div></div></div>'+bookPanel+'</div>');
  if(step===3&&drills.some(d=>d[0]===idx)){
   const labButton=document.createElement('button');labButton.className='try-shell';labButton.dataset.act='challenge';labButton.textContent=languageText('Practicar en la consola','Practice in the console');
   $('.snippet').after(labButton);
@@ -693,6 +724,7 @@ document.addEventListener('keydown',event=>{
 })
 document.addEventListener('click',async e=>{
  const button=e.target.closest('[data-act]'),act=button?.dataset.act,i=Number(button?.dataset.i);
+ if(act==='share-lesson')e.preventDefault();
  if(act!=='menu')toggleMenu(false);
  if(act&&act!=='menu')await progressReady;
  if(e.target===dlg){closeView();return}
@@ -763,6 +795,19 @@ document.addEventListener('click',async e=>{
  case 'clear':selectedTier=-1;pending=false;$('#query').value='';filter();break;
  case 'close':closeView();break;
  case 'lesson':lesson(i);break;
+ case 'share-lesson':{
+  try{
+   await navigator.clipboard.writeText(button.href)
+   button.textContent=languageText('Enlace copiado','Link copied')
+  }catch{
+   const range=document.createRange(),selection=getSelection()
+   button.textContent=button.href
+   range.selectNodeContents(button)
+   selection.removeAllRanges()
+   selection.addRange(range)
+  }
+  break
+ }
  case 'questions':$('.question-title').focus({preventScroll:true});$('.question-title').scrollIntoView({block:'start'});break;
  case 'task':task(i);break;
  case 'expand':book(leaf,true);break;
@@ -889,6 +934,17 @@ function openLevel(){
  if(i<0)return
  selectedTier=i;filter();picker.scrollIntoView({block:'center'})
 }
-window.addEventListener('hashchange',openLevel)
-openLevel()
-
+async function openCourseLocation(){
+ const direct=location.hash.match(/^#leccion\/(\d{1,2})-/)
+ if(direct){
+  await progressReady
+  const index=Number(direct[1])-1
+  if(index>=0&&index<lessons.length&&(view!=='classroom'||idx!==index))lesson(index)
+  return
+ }
+ openLevel()
+}
+window.addEventListener('hashchange',openCourseLocation)
+openCourseLocation()
+const solutionCode=$('.telemetry-solution code')
+if(solutionCode)globalThis.Prism?.highlightElement(solutionCode)

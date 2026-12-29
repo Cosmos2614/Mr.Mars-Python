@@ -813,7 +813,15 @@ function setupTutor(root,lessons,current,download,fileOnly=false,getProgress=()=
   }
  }
  let loadingCPU,queued=''
- const status=text=>{if(!closed)aiStatus.textContent=text}
+ const modelProgress=get('.model-progress')
+ const status=text=>{
+  if(closed)return
+  aiStatus.textContent=text
+  if(!modelProgress)return
+  const percent=text.match(/(\d+)\s*%/)
+  modelProgress.hidden=!percent
+  if(percent)modelProgress.value=Number(percent[1])
+ }
  if(fileOnly||lowMemory){
   aiLoad.hidden=true
   modelVariant.disabled=true
@@ -1065,7 +1073,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
          <ul class="ai-variants-info"><li><strong>Q4_K_M:</strong> equilibrio entre fidelidad y memoria.</li><li><strong>Q2_K:</strong> menor descarga y memoria para los pesos, con mayor pérdida de calidad.</li><li><strong>FP16:</strong> conserva más precisión y requiere más memoria. La velocidad depende del dispositivo.</li></ul>
          <p data-en="To switch models, free memory, choose another variant and enable it.">Para cambiar de modelo, pulsa «Liberar memoria», elige otra variante y actívala.</p>
          <div class="quick-ask"><button class="ai-load" data-en="Enable experimental AI">Activar IA experimental</button><button class="ai-release" hidden data-en="Free memory">Liberar memoria</button><button class="ai-clear" data-en="New conversation">Nueva conversación</button><button class="ai-stop" hidden data-en="Stop response">Detener respuesta</button></div>
-         <p class="ai-status" role="status" data-en="Reference cards · AI off">Modo fichas · IA desactivada</p>
+         <progress class="model-progress" hidden max="100" aria-label="Descarga del modelo" data-i18n-label="download.model"></progress><p class="ai-status" role="status" data-en="Reference cards · AI off">Modo fichas · IA desactivada</p>
         </details>
         ${cloudEndpoint?`<section class="cloud-tutor">
          <strong>IA en línea · Sin descargar modelos</strong>
@@ -1084,7 +1092,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
       <section class="quick-view">
        <div class="run-window">
         <div class="run-header"><span class="run-state" data-en="Ready">Listo</span><button class="copy-out" data-en="Copy">Copiar</button><button class="clear-out" data-en="Clear">Limpiar</button></div>
-        <pre class="run-log" tabindex="0" aria-label="Salida del programa"></pre>
+        <pre class="run-log" role="region" tabindex="0" aria-label="Salida del programa"></pre>
         <form class="stdin" hidden autocomplete="off"><label for="entry"></label><div><span>&gt;</span><input id="entry" maxlength="400" spellcheck="false"><button data-en="Send">Enviar</button></div></form>
         <div class="run-bottom"><span data-en="Quick mode · Basic Python">Vista rápida · Python básico</span><button class="stop-run" hidden data-en="Stop">Detener</button></div>
        </div>
@@ -1107,7 +1115,8 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
        <textarea id="python-stdin" rows="3" maxlength="4000"></textarea>
       </details>
       <div class="lab-tools"><strong class="python-status" role="status" data-en="Python 3 · Ready">Python 3 · Listo</strong><button class="python-stop" hidden data-en="Stop">Detener</button></div>
-      <pre class="run-log python-output" tabindex="0" aria-label="Salida de Python 3"></pre>
+      <progress class="python-load" hidden aria-label="Carga de Python 3" data-i18n-label="download.python"></progress>
+      <pre class="run-log python-output" role="region" tabindex="0" aria-label="Salida de Python 3"></pre>
       ${local?'':'<button class="python-offline" data-en="Save Python 3 offline · 13 MB">Guardar Python 3 sin conexión · 13 MB</button><p class="python-cache-status" role="status"></p>'}`)+
       '</section>'+mentor+'</section></div>'
 
@@ -1485,7 +1494,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
     clearTimeout(pythonTimer)
     if(reset){pythonWorker?.terminate();pythonWorker=null}
     if(status)find('.python-status').textContent=status
-    if(!fileOnly)find('.python-stop').hidden=true
+    if(!fileOnly){find('.python-stop').hidden=true;find('.python-load').hidden=true}
     runButton.disabled=false
   }
   function runFullPython(){
@@ -1495,6 +1504,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
     done()
     find('.python-status').textContent=consoleText('Preparando Python 3…','Preparing Python 3…')
     find('.python-stop').hidden=false
+    find('.python-load').hidden=Boolean(pythonWorker)
     runButton.disabled=true
     reveal()
     const failed=()=>finishPython('Python 3 no se pudo cargar. En la web, guarda el motor antes de desconectarte.',true)
@@ -1503,6 +1513,7 @@ function mountPractice(root, lessons, initial, localFile = "", getProgress = ()=
       pythonWorker.onerror=failed
       pythonWorker.onmessage=({data})=>{
         if(data.type==='running'){
+          find('.python-load').hidden=true
           clearTimeout(pythonTimer)
           find('.python-status').textContent=consoleText('Ejecutando…','Running…')
           pythonTimer=setTimeout(()=>finishPython(consoleText('Tiempo agotado. Revisa los bucles.','Time limit reached. Check the loops.'),true),10000)

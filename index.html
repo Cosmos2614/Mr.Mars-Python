@@ -11,9 +11,34 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KXGM3H2R"></script>
 <!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090d19">
-<meta name="author" content="Mr.Mars"><meta name="description" content="Aprende Python 3 con Mr.Mars. 32 lecciones junto al libro de Charles R. Severance, 256 preguntas, 64 retos y consola interactiva."><title>Python con Mr.Mars</title>
+<meta name="author" content="Mr.Mars"><meta name="description" content="Aprende Python desde cero con 32 lecciones, 256 preguntas, 64 retos y una consola en el navegador. Practica y descarga el curso para verlo sin conexión."><title>Python con Mr.Mars</title>
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABxUlEQVR4nGPk5JVkoCVgoqnpoxYMfQsYGWlmARPE7P80s4CFmYGBgaHRUMDHkJOASvIsmJERIHvq4vNL7+t+fMevkhwfVORn+Ycn3Pr6+6nka2bmf/iNINkCPw+XuobSa38/qiaG7/sv+vcv0z+86kkLImVFue6mojMn939+/fLApdu7H7wnqIU0C7qbSr58/1DVPO314zePXj0jRgsJQdRclW9prrN7795H955df3Dn+49f1LQgMtg7Kdpnz75d0pxcWVlmTEwsTExEZDOCQWSgzcL7ltHU0S4xI+7s5TMcP74v3Lj/NdtHZmamv3/xxy4RFhj8/u349PdXdlEnL9eHb588uXn36PErW05cIcZcwhbIi/7RZfjzmvOXvqvTV262lweO/n358fXTFySZjs8CRnGGQ5+YNfU0eHVVvpy/Inz6/EdGHhEWooKFKAseXGFhYGB48fwNL8sZi4fP/314+ebH+6+Cb5kYGf//ZySilIMCAqmIkYGRkeHpNfHnp8z+fPzx8tydf/9IMZ2BgYGRYKuCiZHh338GQc6/fL/+PfzLSorhxFnAwMDAyMjwnyRnIwGiMhrZphNrASVg1IJRCygHANthpwzg0rOgAAAAAElFTkSuQmCC">
 <link rel="manifest" href="app.webmanifest">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "name": "Mr.Mars Python",
+  "description": "Aprende Python desde cero con 32 lecciones, 256 preguntas, 64 retos y una consola en el navegador. Practica y descarga el curso para verlo sin conexión.",
+  "url": "https://cosmos2614.github.io/Mr.Mars-Python/",
+  "provider": {
+    "@type": "Person",
+    "name": "Mr.Mars"
+  },
+  "inLanguage": [
+    "es",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Beginner through advanced",
+  "timeRequired": "PT10H",
+  "hasCourseInstance": {
+    "@type": "CourseInstance",
+    "courseMode": "online",
+    "courseWorkload": "PT10H"
+  }
+}
+</script>
 <link rel="canonical" href="https://cosmos2614.github.io/Mr.Mars-Python/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
@@ -21,7 +46,7 @@
 <meta property="og:url" content="https://cosmos2614.github.io/Mr.Mars-Python/">
 <meta property="og:title" content="Mr.Mars Python · Aprende Python desde cero">
 <meta property="og:description" content="Curso gratuito en español con 32 lecciones, 256 preguntas, 64 retos y una consola de Python en el navegador.">
-<meta property="og:image" content="https://cosmos2614.github.io/Mr.Mars-Python/marte.png">
+<meta property="og:image" content="https://cosmos2614.github.io/Mr.Mars-Python/marte.webp">
 <meta property="og:image:width" content="1024">
 <meta property="og:image:height" content="576">
 <meta property="og:image:alt" content="Un cohete sobre Marte, portada de Mr.Mars Python">
@@ -49,7 +74,7 @@
 <select class="course-language" data-language aria-label="Idioma"></select><button class="progress" data-act="progress" data-i18n="nav.progress">Mi progreso</button><button class="hamb" aria-label="Menú" data-act="menu" aria-expanded="false">☰</button></div></header>
 <p id="alert" hidden class="app-alert" role="status"><span>El navegador ha bloqueado el guardado.</span> <button type="button" data-act="export">Exportar progreso</button></p>
 <main><div class="trip" id="inicio"><section class="flight scroll-scrub">
- <div class="scroll-scrub__stage"><div class="scroll-scrub__media"><video muted playsinline preload="none" class="scroll-scrub__video" poster="marte.png" data-src="viaje.mp4"></video></div></div>
+ <div class="scroll-scrub__stage"><div class="scroll-scrub__media"><video aria-hidden="true" muted playsinline preload="none" class="scroll-scrub__video" poster="marte.webp" data-src="viaje.mp4"></video></div></div>
  <div class="scroll-scrub__story"><article class="scroll-scrub__chapter"><div class="scroll-scrub__chapter-pin"><div class="scroll-scrub__copy">
  <h1 class="scroll-scrub__title" data-en="Learn Python">Aprende Python</h1>
  <p class="scroll-scrub__body" data-en="Learn from scratch in your browser. Write your first programs and explore the basics of databases and algorithms.">Aprende desde cero en tu navegador. Escribe tus primeros programas y explora los fundamentos de las bases de datos y los algoritmos.</p>
@@ -59,6 +84,7 @@
  </div></div></article></div></section><a class="down" href="#curso" aria-label="Ir al curso">↓</a></div>
 <section class="wrap syllabus" id="curso">
  <div class="route-heading"><h2 data-en="Learning path">Ruta de aprendizaje</h2><span data-en="32 lessons · 256 questions · 64 challenges">32 lecciones · 256 preguntas · 64 retos</span></div>
+ <p class="course-plan" data-en="Each lesson has 8 questions and 2 challenges. Allow about 15–25 minutes per lesson, or 8–13 hours for the route.">Cada lección incluye 8 preguntas y 2 retos. Calcula unos 15–25 minutos por lección, o de 8 a 13 horas para la ruta.</p>
  <div class="course-layout"><div class="course-track">
  <section id="study-resume" class="study-resume" aria-label="Continuar el curso">
   <div><small>Lección 1</small><strong>¿Qué es Python?</strong></div>
@@ -78,7 +104,14 @@
  <div class="course-shortcuts"><button data-act="backup" data-en="Back up or restore progress">Guardar o recuperar progreso</button></div>
  <details class="course-filters"><summary data-en="Search and filters">Buscar y filtrar</summary> <div class="filters"><label><input id="query" type="search" data-i18n-label="search.label" data-i18n-placeholder="search.placeholder" aria-label="Buscar lecciones" placeholder="Buscar"></label><button data-act="pending" aria-pressed="false" data-en="Only unfinished lessons">Solo lecciones por completar</button></div></details>
  <div id="modules"></div>
- </div></div>
+ </div>
+ <nav class="study-index" aria-label="Índice de secciones">
+  <strong data-en="On this page">En esta página</strong>
+  <a href="#modules" data-en="Lessons">Lecciones</a>
+  <a href="#practicar" data-en="Python lab and quiz">Laboratorio y prueba</a>
+  <a href="#projects-title" data-en="Projects">Proyectos</a>
+  <a href="#avisar" data-en="Help">Ayuda</a>
+ </nav></div>
  <nav class="course-resources" aria-label="Recursos del curso">
   <button id="libro-del-curso" class="resource-access" type="button" data-act="book" data-en="Book"><span aria-hidden="true">📖</span>Libro</button>
   <a class="resource-access" data-course-faq href="faq.html"><span aria-hidden="true">❔</span>FAQ</a>
@@ -114,6 +147,24 @@
 [-3, -1] → Sin datos
 [0] → Válidas: 1 · Máximo: 0</code></pre>
   <p>Para ampliar el proyecto, devuelve un diccionario con el número de descartes y la media de las lecturas válidas.</p>
+ </details>
+ <details class="telemetry-solution"><summary data-en="See a worked solution">Ver una solución comentada</summary>
+  <p data-en="First collect the valid readings. Check whether the list is empty before using max().">Primero guarda las lecturas válidas. Comprueba si la lista está vacía antes de usar max().</p>
+  <pre><code class="language-python">def informe(lecturas):
+    validas = []
+    for lectura in lecturas:
+        if lectura &gt;= 0:
+            validas.append(lectura)
+
+    if not validas:
+        return "Sin datos"
+
+    return f"Válidas: {len(validas)} · Máximo: {max(validas)}"
+
+print(informe([4, -1, 0, 7]))
+print(informe([-3, -1]))
+print(informe([0]))</code></pre>
+  <p data-en="The first call keeps 4, 0 and 7, so len() returns 3 and max() returns 7. The second keeps nothing, so it returns Sin datos. The third keeps 0 as a valid reading.">La primera llamada conserva 4, 0 y 7. Por eso len() devuelve 3 y max() devuelve 7. La segunda no conserva ninguna lectura y devuelve Sin datos. La tercera cuenta el cero como válido.</p>
  </details>
  <button class="review-go" data-act="final-mission">Abrir plantilla en la consola</button>
 </section>
@@ -173,6 +224,12 @@ print("Binaria:", binaria(datos, 127))</template>
  <div class="course-book-actions"><button data-act="tutor" data-en="Open tutor">Abrir tutor</button><a href="faq.html" data-course-faq data-en="Browse FAQ">Consultar FAQ</a><a href="https://github.com/Cosmos2614/Mr.Mars-Python" data-en="View repository">Ver repositorio</a></div>
  <div class="course-book-actions"><a href="https://github.com/Cosmos2614/Mr.Mars-Python/issues/new?title=Problema+en+Mr.Mars+Python&amp;body=%23%23%23+%C2%BFD%C3%B3nde+ocurri%C3%B3%3F%0AIndica+la+secci%C3%B3n%2C+la+lecci%C3%B3n+o+la+pregunta.%0A%0A%23%23%23+%C2%BFQu%C3%A9+pas%C3%B3%3F%0ADescribe+el+problema+y+qu%C3%A9+esperabas+que+ocurriera.%0A%0A%23%23%23+%C2%BFC%C3%B3mo+puedo+reproducirlo%3F%0AEscribe+los+pasos+y%2C+si+ayuda%2C+indica+el+dispositivo+y+el+navegador.%0A" target="_blank" rel="noopener" data-en="Report a problem on GitHub ↗">Avisar de un problema en GitHub ↗</a></div>
 </section>
+<details class="privacy-note" id="privacidad">
+ <summary data-en="Privacy and study data">Privacidad y datos del curso</summary>
+ <p data-en="Correct answers, mistakes to review and your reading position are saved in this browser. You can export, import or reset them from My progress. The course does not send this progress to a server.">Los aciertos, los fallos para repasar y la posición de lectura se guardan en este navegador. Puedes exportarlos, importarlos o reiniciarlos desde Mi progreso. El curso no envía ese avance a un servidor.</p>
+ <p data-en="Google Analytics may receive visit information online, separately from your progress. If you enable the optional tutor, Hugging Face serves the model files and Qwen runs on your device. Your questions and editor code stay on the device when using Qwen.">Google Analytics puede recibir información sobre las visitas con conexión, por separado del progreso. Si activas el tutor opcional, Hugging Face sirve los archivos del modelo y Qwen se ejecuta en tu dispositivo. Al usar Qwen, tus preguntas y el código del editor permanecen en el dispositivo.</p>
+ <p><a href="https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct/blob/main/LICENSE" data-en="Qwen 2.5 Coder model license">Licencia del modelo Qwen 2.5 Coder</a></p>
+</details>
 <section class="offline-download" aria-labelledby="offline-title">
  <div><h3 id="offline-title" data-en="Study offline">Estudia sin conexión</h3>
  <p data-en="Download the course, book and Python 3 runtime to study offline. The optional AI download is separate.">Descarga el curso, el libro y el motor de Python 3 para estudiar sin internet. La IA opcional se descarga por separado.</p></div>
