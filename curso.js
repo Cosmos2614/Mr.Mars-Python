@@ -151,6 +151,61 @@ $('.course-map').addEventListener('toggle',event=>{
  const next=track.querySelector('[aria-current]')
  if(next)track.scrollLeft=next.getBoundingClientRect().left-track.getBoundingClientRect().left+track.scrollLeft
 })
+const moduleList=$('#modules')
+const moduleEntries=new Map()
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
+let animatedModules,answerAnimation
+
+function updateModuleMotion(){
+ if(motionPreference.matches){
+  animatedModules?.disable()
+  answerAnimation?.cancel()
+ }else if(animatedModules){
+  animatedModules.enable()
+ }else{
+  animatedModules=globalThis.autoAnimate?.(moduleList,{duration:220,easing:'ease-out'})
+ }
+}
+
+function renderModuleList(html){
+ const template=document.createElement('template')
+ template.innerHTML=html
+ const keys=new Set()
+ let position=moduleList.firstElementChild
+ for(const incoming of template.content.children){
+  const key=incoming.querySelector('[data-act="module"]')?.dataset.i??'results'
+  keys.add(key)
+  let current=moduleEntries.get(key)
+  if(current){
+   current.className=incoming.className
+   if(current.innerHTML!==incoming.innerHTML)current.innerHTML=incoming.innerHTML
+  }else{
+   current=incoming.cloneNode(true)
+   moduleEntries.set(key,current)
+  }
+  if(current!==position)moduleList.insertBefore(current,position)
+  position=current.nextElementSibling
+ }
+ for(const [key,element] of moduleEntries){
+  if(keys.has(key))continue
+  element.inert=true
+  element.querySelectorAll('[data-act]').forEach(button=>button.removeAttribute('data-act'))
+  element.remove()
+  moduleEntries.delete(key)
+ }
+ moduleList.querySelectorAll('progress').forEach(bar=>fillProgress(bar,bar.value))
+}
+
+function animateAnswerPanel(feedback){
+ answerAnimation?.cancel()
+ if(motionPreference.matches||!globalThis.Motion?.animate)return
+ feedback.classList.add('motion-feedback')
+ const keyframes=feedback.classList.contains('answer-success')
+  ?{opacity:[0,1],transform:['translateY(34px)','translateY(-3px)','translateY(0)']}
+  :{opacity:[0,1],transform:['translateY(34px)','translateY(0)']}
+ answerAnimation=globalThis.Motion.animate(feedback,keyframes,{duration:.42,ease:[.16,1,.3,1]})
+}
+
 function home(){
  renderCourseMap()
  picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.i)===selectedTier)))
@@ -188,8 +243,7 @@ function home(){
   html+='<div class="module-fold" '+(open?'':'inert')+'><div><ol>'+ids.map(i=>'<li><button data-act="lesson" data-i="'+i+'"><span class="dot '+(score(i)===8?'checked':'')+'">'+(score(i)===8?'✓':'')+'</span>'+esc(lessonTitle(i))+'<small class="row-info">'+score(i)+'/8 <span>· '+readingLabel(lessons[i][1])+'</span></small>›</button></li>').join('')+'</ol></div></div>';
   html+='</article>'
  });
- $('#modules').innerHTML=((selectedTier!==-1||pending||q)?'<div class="results" role="status">'+(n===0?languageText('Sin coincidencias','No matches'):n===1?languageText('1 lección','1 lesson'):n+languageText(' lecciones',' lessons'))+'<button data-act="clear">'+languageText('Quitar filtros','Clear filters')+'</button></div>':'')+html
- $('#modules').querySelectorAll('progress').forEach(bar=>fillProgress(bar,bar.value))
+ renderModuleList(((selectedTier!==-1||pending||q)?'<div class="results" role="status">'+(n===0?languageText('Sin coincidencias','No matches'):n===1?languageText('1 lección','1 lesson'):n+languageText(' lecciones',' lessons'))+'<button data-act="clear">'+languageText('Quitar filtros','Clear filters')+'</button></div>':'')+html)
 }
 function filter(){expanded=new Set(selectedTier!==-1||pending||normalize($('#query').value)?modules.map((_,i)=>i):[0]);home()}
 $('#query').oninput=filter;
@@ -452,6 +506,7 @@ function renderQuiz(submitted=false,streakReached=false,moveFocus=true){
    if(submitted&&score(idx)>previousScore)feedbackMeter.classList.add('meter-hit')
   }
   translateLabels(feedback)
+  if(submitted)animateAnswerPanel(feedback)
   const target=$('.explain .forward')
   if(moveFocus){
    target?.focus({preventScroll:true})
@@ -703,6 +758,8 @@ function applyCourseLanguage(){
 }
 document.addEventListener('course-language-change',applyCourseLanguage)
 renderChapterRoute();applyCourseLanguage();refresh();
+updateModuleMotion()
+motionPreference.addEventListener('change',updateModuleMotion)
 function openLevel(){
  const i=levels.findIndex(name=>'#'+normalize(name)===location.hash)
  if(i<0)return

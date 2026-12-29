@@ -115,6 +115,8 @@ for asset,attrs in [
     ('vendor/prism/prism-python.min.js',''),
     ('vendor/codemirror/codemirror.js',''),
     ('vendor/codemirror/python.js',''),
+    ('vendor/motion/motion.js',''),
+    ('vendor/auto-animate/auto-animate.js',''),
 ]:
     code = Path(asset).read_text(encoding='utf-8')
     assert '</script' not in code.lower()
@@ -138,7 +140,7 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.write('scripts/Abrir-curso.py','Abrir-curso.py')
     out.write('python-worker.js')
     out.write('tutor-cpu.mjs')
-    for name in ['prism','codemirror']:
+    for name in ['prism','codemirror','motion','auto-animate']:
         out.write(Path('vendor') / name / 'LICENSE')
     for asset in sorted(Path('vendor/wllama').iterdir()):
         out.write(asset)
