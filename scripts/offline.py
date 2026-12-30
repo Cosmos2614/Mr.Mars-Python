@@ -71,8 +71,10 @@ standalone = re.sub(r'<p id="alert"[^>]*>.*?</p>', lambda _: save_alert, standal
 course_nav = re.search(r'<nav class="links"[^>]*>.*?</nav>', html, re.S)[0]
 standalone = re.sub(r'<nav class="links"[^>]*>.*?</nav>', lambda _: course_nav, standalone, flags=re.S)
 standalone = standalone.replace("worker-src blob:", "worker-src 'self' blob:")
+standalone = re.sub(r'<script id="course-theme">.*?</script>', '', standalone, flags=re.S)
+standalone = standalone.replace('<body>', '<script id="course-theme">'+Path('tema.js').read_text(encoding='utf-8')+'</script><body>', 1)
 editor_css = Path('vendor/codemirror/codemirror.css').read_text(encoding='utf-8')+'\n'+Path('vendor/aos/aos.css').read_text(encoding='utf-8')
-standalone = re.sub(r'<style>.*?</style>',lambda _: '<style>'+editor_css+'\n'+Path('estilos.css').read_text()+'</style>',standalone,flags=re.S)
+standalone = re.sub(r'<style>.*?</style>',lambda _: '<style>'+editor_css+'\n'+Path('estilos.css').read_text()+'\n'+Path('tema.css').read_text()+'</style>',standalone,flags=re.S)
 standalone = standalone.replace(
     '<a href="https://github.com/Cosmos2614/Mr.Mars-Python/issues" target="_blank" rel="noopener">Avisar de un fallo ↗</a>',
     '<a href="#avisar">Ayuda</a>',
@@ -141,6 +143,8 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
         faq = re.sub(r'<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->\n?', '', faq, flags=re.S)
         out.writestr(filename,faq)
     out.write('estilos.css')
+    out.write('tema.css')
+    out.write('tema.js')
     out.write('course-progress.js')
     out.write('LICENSE-FAQ-PYTHON.txt')
     out.write('scripts/Abrir-curso.py','Abrir-curso.py')

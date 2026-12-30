@@ -110,9 +110,9 @@ def render(lang):
 <html lang="{lang}"><head>
 {google_tag}
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · Mr.Mars Python</title><link rel="stylesheet" href="estilos.css"></head>
+<title>{title} · Mr.Mars Python</title><script src="tema.js"></script><link rel="stylesheet" href="estilos.css"><link rel="stylesheet" href="tema.css"></head>
 <body><header><div class="wrap bar">{brand}
-<nav class="faq-language" aria-label="{'Idiomas' if es else 'Languages'}">{languages}</nav></div></header>
+<nav class="faq-language" aria-label="{'Idiomas' if es else 'Languages'}">{languages}<button type="button" class="theme-toggle" data-theme-toggle aria-label="{'Modo claro' if es else 'Light mode'}" aria-pressed="false"><span aria-hidden="true">☀</span></button></nav></div></header>
 <main class="wrap faq-main"><h1>{title}</h1>
 <p>{intro}</p>
 {section(lang)}

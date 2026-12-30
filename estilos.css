@@ -46,8 +46,8 @@ header{height:var(--bar);background:#0b101ef7;position:sticky;top:0;z-index:10;b
 .flight .scroll-scrub__body{font-size:clamp(18px,1.48vw,23px);line-height:1.55;max-width:min(23em,40vw);color:#cbd1dd;margin-top:24px;text-wrap:pretty}
 .flight .scroll-scrub__actions{margin-top:32px;gap:16px}
 .flight .scroll-scrub__actions button{height:54px;padding:0 25px;justify-content:center;gap:12px;border-radius:14px;font-weight:570}
-.launch,.forward,.resume{background:#e53c44;color:white;box-shadow:inset 0 1px 0 #ffffff35}
-.launch:hover,.resume:hover,.forward:hover{background:#f54a50;transform:translateY(-2px)}
+.launch,.forward,.resume{background:#b92a3b;color:white;box-shadow:inset 0 1px 0 #ffffff35}
+.launch:hover,.resume:hover,.forward:hover{background:#a72134;transform:translateY(-2px)}
 .launch svg,.read svg{transition:transform .24s}
 .launch:hover svg{transform:translateX(4px)}
 .read{border:1px solid #ffffff65;background:#0a101b99}

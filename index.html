@@ -55,7 +55,9 @@
 <link rel="stylesheet" href="vendor/codemirror/codemirror.css">
 <script src="app.js" defer></script>
 <link rel="stylesheet" href="vendor/aos/aos.css">
+<script src="tema.js"></script>
 <link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="tema.css">
 </head>
 <body>
 <header><div class="wrap bar"><a href="#inicio" class="brand" aria-label="Mr.Mars, inicio">
@@ -69,7 +71,7 @@
  <circle cx="42" cy="15" r="4.3" fill="var(--night)"/>
  <path d="M36 6Q38 2 42 -1Q46 2 48 6Z" fill="var(--red)"/>
  </g></svg><span>Mr<span>.</span>Mars</span></a>
-<nav class="links" aria-label="Principal"><a data-i18n="nav.home" href="#inicio" aria-current="location">Inicio</a><a data-i18n="nav.course" href="#curso">Curso</a><a data-i18n="nav.practice" href="#practicar">Practicar</a><button type="button" class="nav-tool" data-act="nav-console" data-i18n="nav.console">Consola</button><button type="button" class="nav-tool" data-act="nav-book" data-i18n="nav.book">Libro</button></nav>
+<nav class="links" aria-label="Principal"><a data-i18n="nav.home" href="#inicio" aria-current="location">Inicio</a><a data-i18n="nav.course" href="#curso">Curso</a><a data-i18n="nav.practice" href="#practicar">Practicar</a><button type="button" class="nav-tool" data-act="nav-console" data-i18n="nav.console">Consola</button><button type="button" class="nav-tool" data-act="nav-book" data-i18n="nav.book">Libro</button><button type="button" class="theme-toggle" data-theme-toggle aria-label="Modo claro" aria-pressed="false"><span aria-hidden="true">☀</span></button></nav>
 
 <select class="course-language" data-language aria-label="Idioma"></select><button class="progress" data-act="progress" data-i18n="nav.progress">Mi progreso</button><button class="hamb" aria-label="Menú" data-act="menu" aria-expanded="false">☰</button></div></header>
 <p id="alert" hidden class="app-alert" role="status"><span>El navegador ha bloqueado el guardado.</span> <button type="button" data-act="export">Exportar progreso</button></p>
@@ -143,14 +145,14 @@
    <li>Si la lista queda vacía, devuelve <code>Sin datos</code>. Si hay datos, calcula el máximo y la cantidad de lecturas válidas.</li>
    <li>Imprime los resultados de estos tres casos. Después añade un caso propio con el máximo al principio.</li>
   </ol>
-  <pre><code>[4, -1, 0, 7] → Válidas: 3 · Máximo: 7
+  <pre tabindex="0"><code>[4, -1, 0, 7] → Válidas: 3 · Máximo: 7
 [-3, -1] → Sin datos
 [0] → Válidas: 1 · Máximo: 0</code></pre>
   <p>Para ampliar el proyecto, devuelve un diccionario con el número de descartes y la media de las lecturas válidas.</p>
  </details>
  <details class="telemetry-solution"><summary data-en="See a worked solution">Ver una solución comentada</summary>
   <p data-en="First collect the valid readings. Check whether the list is empty before using max().">Primero guarda las lecturas válidas. Comprueba si la lista está vacía antes de usar max().</p>
-  <pre><code class="language-python">def informe(lecturas):
+  <pre tabindex="0"><code class="language-python">def informe(lecturas):
     validas = []
     for lectura in lecturas:
         if lectura &gt;= 0:

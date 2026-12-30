@@ -1,0 +1,114 @@
+.theme-toggle {
+ display: inline-grid;
+ place-items: center;
+ justify-self: start;
+ width: 44px;
+ height: 44px;
+ padding: 0;
+ border: 1px solid var(--edge);
+ border-radius: 10px;
+ color: var(--ink);
+ font-size: 1.3rem;
+}
+.links.shown .theme-toggle {
+ width: auto;
+ padding-inline: 12px;
+ grid-auto-flow: column;
+ gap: 8px;
+}
+.links.shown .theme-toggle::after {
+ content: attr(aria-label);
+ font-size: .875rem;
+}
+.theme-toggle:hover { background: #ffffff12 }
+.theme-toggle[aria-pressed=true] {
+ background: #f9e3ce;
+ border-color: #b28a68;
+ color: #692e19;
+}
+
+html[data-theme=light] {
+ color-scheme: light;
+ --night: #f8f6f2;
+ --ink: #1c2536;
+ --muted: #46536a;
+ --edge: #a7afbd;
+ --red: #a22d3f;
+ --light-surface: #fffdfa;
+ --light-subtle: #eceff4;
+ --light-hover: #e4e9f1;
+ --light-link: #84402d;
+}
+[data-theme=light] :is(.trip, .lab) {
+ color-scheme: dark;
+ --night: #090d19;
+ --ink: #f8f9ff;
+ --muted: #b8c0d0;
+ --edge: #2b3345;
+ --red: #fa5054;
+ color: var(--ink);
+}
+[data-theme=light] header { background: #fcfaf6f7; border-color: var(--edge) }
+[data-theme=light] :is(.links, .course-plan, .study-index a, #checkpoint, .syllabus .module .row-info, .course-track .study-resume small, .course-map .chapter-route p, .offline-download p, .mission p, .topic small, .options b) {
+ color: var(--muted);
+}
+[data-theme=light] .links.shown { background: var(--light-surface) }
+[data-theme=light] :is(.progress, .course-language:not(.lab .course-language), .resource-access, .course-track .module, .mission, .mission:last-child, .offline-download, .offline-choice select, .privacy-note, .course-deep-dives details, #avisar, .faq-main details, dialog:not(.lab), dialog:not(.lab) .dialog-top, .paper, .first-command, .lesson-explanation) {
+ background: var(--light-surface);
+ color: var(--ink);
+ border-color: var(--edge);
+}
+[data-theme=light] :is(.course-track .study-resume, .project-list, .final-mission, .lesson-try) {
+ background: #f5e9e3;
+ color: var(--ink);
+ border-color: var(--edge);
+}
+[data-theme=light] .course-track .module h3>[aria-expanded=true] {
+ background: color-mix(in srgb,var(--route-color) 20%,var(--light-surface));
+}
+[data-theme=light] :is(.project-list button, .faq-language a[aria-current], .lesson-trace, .book-side, .tools input, .tools select, .filters label, .filters button, .transfer label, .transfer button, .written-answer input, .mission button:not(.review-go), .topic>span:first-child) {
+ background: var(--light-subtle);
+ color: var(--ink);
+}
+[data-theme=light] .project-list small { color: var(--muted) }
+[data-theme=light] :is(.links>[aria-current], .links>*:hover, .bar .nav-tool:hover, .foot strong, .foot>a, .confirm button, .content p, .module li button, .topic, .filters input) { color: var(--ink) }
+[data-theme=light] :is(.resource-access, .progress, .module button, .book-chapter button, .options button:enabled, .final-mission button, .leafbar button:enabled, .original-page, dialog:not(.lab) .close, .filters button, .transfer label, .transfer button):hover {
+ background-color: var(--light-hover);
+ color: var(--ink);
+}
+[data-theme=light] :is(.faq-main a, .lesson-share, .page-link, .leafbar .sync-page, .study-notes .reading-jump, .book-chapter button small, .book-chapter h4, .route-current, .course-shortcuts button, .course-deep-dives button, .final-mission summary, .answer-example summary) { color: var(--light-link) }
+[data-theme=light] :is(.mission svg, .lesson-objective strong, .study-notes .feedback strong) { color: #175a54 }
+[data-theme=light] :is(.mission:last-child svg, .mission-icon) { color: var(--red) }
+[data-theme=light] .lesson-objective { color: var(--ink) }
+[data-theme=light] :is(.lesson-language-note, .quiz-language-tag) { color: #6f4011; background: #faedce }
+[data-theme=light] :is(.answer-success, .options .yes) { --feedback-bg: #def1e7; background-color: #def1e7 }
+[data-theme=light] :is(.answer-error, .options .no, .topic[aria-current], .filters button[aria-pressed=true]) {
+ --feedback-bg: #f8e0e5;
+ background-color: #f8e0e5;
+ color: var(--ink);
+}
+[data-theme=light] :is(.lesson-complete,.progress-badges li) { color: #16483d; background: #e4f2ec }
+[data-theme=light] :is(.first-command pre, .lesson-explanation pre, .snippet, .faq-main pre, .final-mission pre) {
+ color: #edf2ff;
+ background: #101725;
+}
+[data-theme=light] .book-text pre { background: var(--light-subtle) }
+[data-theme=light] .book-text u { text-decoration-color: #a35816 }
+[data-theme=light] :is(#alert,.get-zip) { color: #fff }
+[data-theme=light] :is(button,a,input,select,summary,textarea,[contenteditable=true]):focus-visible,
+[data-theme=light] :is(.filters label,.transfer label):focus-within { outline-color: #6343a0 }
+[data-theme=light] :is(.lab,.trip) :focus-visible { outline-color: #fff }
+
+[data-theme=light] .lesson-share { text-decoration: underline; text-underline-offset: .15em }
+[data-theme=light] .tier-1 { color: #295984 }
+[data-theme=light] .tier-2 { color: #594584 }
+[data-theme=light] .tier-3 { color: #744610 }
+[data-theme=light] :is(.tier-4,.module h3 .expert) { color: #962e3e }
+[data-theme=light] #download-course { color: #175a54 }
+[data-theme=light] #install-dialog :is(b,.dismiss) { color: var(--ink) }
+[data-theme=light] #install-dialog :is(p,.app-id small) { color: var(--muted) }
+[data-theme=light] #install-dialog a { color: var(--light-link); text-decoration: underline }
+[data-theme=light] #install-dialog #offline-state { background: var(--light-subtle) }
+[data-theme=light] #install-dialog #offline-state.ready { color: #16483d; background: #e4f2ec }
+[data-theme=light] #avisar p { color: var(--muted) }
+[data-theme=light] #avisar a { color: var(--light-link); text-decoration: underline }
