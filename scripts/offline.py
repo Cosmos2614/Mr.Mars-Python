@@ -63,6 +63,10 @@ readme = readme.split('Web y ejercicios de Mr.Mars.')[0] + (
     'Los modelos se descargan de Hugging Face la primera vez. Si el navegador conserva la descarga, puedes activarla sin internet desde el mismo lanzador.\n'
 )
 standalone = template[:template.index('<script id="worker-source"')].split('<!-- Course editor libraries -->')[0]
+standalone = standalone.replace('<body>', '<body id="arriba"><a class="skip-content" href="#contenido" data-en="Skip to content">Saltar al contenido</a>', 1)
+standalone = standalone.replace('<main>', '<main id="contenido" tabindex="-1">', 1)
+if 'class="site-tools"' not in standalone:
+    standalone = standalone.replace('</footer>', '<div class="wrap site-tools"><a href="#arriba" data-en="Back to top">Volver arriba ↑</a></div></footer>', 1)
 language_select = re.search(r'<select class="course-language".*?</select>', html)[0]
 standalone = re.sub(r'<select class="course-language".*?</select>', "", standalone)
 standalone = standalone.replace('<button class="progress"', language_select + '<button class="progress"', 1)
@@ -72,7 +76,7 @@ course_nav = re.search(r'<nav class="links"[^>]*>.*?</nav>', html, re.S)[0]
 standalone = re.sub(r'<nav class="links"[^>]*>.*?</nav>', lambda _: course_nav, standalone, flags=re.S)
 standalone = standalone.replace("worker-src blob:", "worker-src 'self' blob:")
 standalone = re.sub(r'<script id="course-theme">.*?</script>', '', standalone, flags=re.S)
-standalone = standalone.replace('<body>', '<script id="course-theme">'+Path('tema.js').read_text(encoding='utf-8')+'</script><body>', 1)
+standalone = standalone.replace('<body id="arriba">', '<script id="course-theme">'+Path('tema.js').read_text(encoding='utf-8')+'</script><body id="arriba">', 1)
 editor_css = Path('vendor/codemirror/codemirror.css').read_text(encoding='utf-8')+'\n'+Path('vendor/aos/aos.css').read_text(encoding='utf-8')
 standalone = re.sub(r'<style>.*?</style>',lambda _: '<style>'+editor_css+'\n'+Path('estilos.css').read_text()+'\n'+Path('tema.css').read_text()+'</style>',standalone,flags=re.S)
 standalone = standalone.replace(
@@ -140,7 +144,8 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as out:
     out.writestr('LEEME.txt',readme)
     for filename in ['faq.html','faq-en.html']:
         faq = Path(filename).read_text(encoding='utf-8').replace('href="./"', 'href="MrMars.html"')
-        faq = re.sub(r'<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->\n?', '', faq, flags=re.S)
+        faq = faq.replace('<script defer src="privacidad.js"></script>', '')
+        faq = re.sub(r'<a href="privacidad.html">[^<]*</a>', '', faq)
         out.writestr(filename,faq)
     out.write('estilos.css')
     out.write('tema.css')

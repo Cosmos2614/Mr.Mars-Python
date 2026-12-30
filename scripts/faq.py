@@ -95,7 +95,6 @@ def render(lang):
              "Open a card to read the explanation, see an example and check its output.")
     home = Path("index.html").read_text(encoding="utf-8")
     brand = re.search(r'<a href="#inicio" class="brand".*?</a>', home, re.S)[0]
-    google_tag = re.search(r'<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->', home, re.S)[0]
     brand = brand.replace('href="#inicio"', 'href="./"')
     if not es:
         brand = brand.replace('Mr.Mars, inicio', 'Mr.Mars, home')
@@ -108,19 +107,19 @@ def render(lang):
                "Adapted from the official documentation. Mr.Mars shortened the explanations, rephrased the questions and added short examples. The cards are distributed under the PSF License Version 2 and are excluded from the Mr.Mars CC BY-NC-ND licence. The PSF does not endorse this site.")
     return f"""<!doctype html>
 <html lang="{lang}"><head>
-{google_tag}
+<script defer src="privacidad.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · Mr.Mars Python</title><script src="tema.js"></script><link rel="stylesheet" href="estilos.css"><link rel="stylesheet" href="tema.css"></head>
-<body><header><div class="wrap bar">{brand}
+<body id="arriba"><a class="skip-content" href="#contenido">{'Saltar al contenido' if es else 'Skip to content'}</a><header><div class="wrap bar">{brand}
 <nav class="faq-language" aria-label="{'Idiomas' if es else 'Languages'}">{languages}<button type="button" class="theme-toggle" data-theme-toggle aria-label="{'Modo claro' if es else 'Light mode'}" aria-pressed="false"><span aria-hidden="true">☀</span></button></nav></div></header>
-<main class="wrap faq-main"><h1>{title}</h1>
+<main id="contenido" tabindex="-1" class="wrap faq-main"><h1>{title}</h1>
 <p>{intro}</p>
 {section(lang)}
 <section class="faq-credits"><h2>{'Créditos y licencia' if es else 'Credits and licence'}</h2>
 <p>Copyright © 2001 Python Software Foundation.</p>
 <p>{credits}</p>
 <p><a href="LICENSE-FAQ-PYTHON.txt">{'Texto íntegro de la licencia' if es else 'Full licence text'}</a></p>
-</section></main></body></html>
+</section></main><footer><div class="wrap site-tools"><a href="privacidad.html">{'Privacidad' if es else 'Privacy'}</a><a href="#arriba">{'Volver arriba ↑' if es else 'Back to top ↑'}</a></div></footer></body></html>
 """
 
 

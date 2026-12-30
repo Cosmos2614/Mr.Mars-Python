@@ -852,7 +852,15 @@ document.addEventListener('click',async e=>{
  case 'backup':progress();$('[data-act="export"]').focus();break;
  case 'reset':if(confirm('¿Borrar todo tu progreso de esta copia?')){marks=Array(8).fill(0);mistakes.clear();last=-1;page=1;save();pickModule();home();progress()}break;
  case 'export':{
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([serialize()],{type:'application/json'}));a.download='Mi-progreso-MrMars.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);break}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([serialize()],{type:'application/json'}));a.download='Mi-progreso-MrMars.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+ const scope=button.closest('dialog')||document.body;
+ let notice=scope.querySelector('.export-notice');
+ if(!notice){
+  notice=document.createElement('p');notice.className='export-notice';notice.setAttribute('role','status');
+  button.after(notice);
+ }
+ notice.textContent=languageText('Progreso exportado','Progress exported');
+ break}
  case 'copy':{
   const code=button.closest('.snippet, .lesson-explanation').querySelector('pre code')
   try{

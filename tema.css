@@ -112,3 +112,35 @@ html[data-theme=light] {
 [data-theme=light] #install-dialog #offline-state.ready { color: #16483d; background: #e4f2ec }
 [data-theme=light] #avisar p { color: var(--muted) }
 [data-theme=light] #avisar a { color: var(--light-link); text-decoration: underline }
+
+.skip-content {
+ position: fixed;
+ top: 8px;
+ left: 8px;
+ z-index: 100;
+ padding: 10px 14px;
+ background: var(--night);
+ color: var(--ink);
+ transform: translateY(-160%);
+}
+.skip-content:focus { transform: none }
+.site-tools { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-block: 12px }
+.site-tools :is(a,button) { color: var(--ink); text-decoration: underline; text-underline-offset: .2em }
+.analytics-choice {
+ position: fixed;
+ inset: auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) 12px;
+ margin-inline: auto;
+ max-width: 36rem;
+ padding: 14px;
+ border: 1px solid var(--edge);
+ border-radius: 12px;
+ background: var(--night);
+ color: var(--ink);
+ box-shadow: 0 4px 24px #0005;
+ z-index: 11;
+}
+.analytics-choice p { margin: 0 0 8px }
+.analytics-choice button { padding: 8px 12px; margin: 4px 6px 0 0; border: 1px solid var(--edge); border-radius: 6px }
+[data-theme=light] :is(.answer-streak,.study-notes .feedback strong) { color: #224d42 }
+[data-theme=light] .answer-streak { background: #faedce; color: #614100 }
+.analytics-choice a { display: inline-block; margin: 4px 6px; color: var(--ink); text-decoration: underline }
